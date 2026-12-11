@@ -1,0 +1,81 @@
+/* Gapcursor styling */
+.ProseMirror .ProseMirror-gapcursor {
+  display: none;
+  pointer-events: auto;
+  position: absolute;
+  background: transparent;
+  width: 100%;
+}
+
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+.ProseMirror .ProseMirror-gapcursor:after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -10px;
+  /* Offset to center hit-box */
+  height: 20px;
+  /* Thick hit area */
+  width: 100%;
+  border-top: 4px solid #8b5cf6;
+  /* Thick purple bar */
+  /* Use theme purple */
+  animation: ProseMirror-cursor-blink 1.1s steps(2, start) infinite;
+  cursor: text;
+}
+
+/* Ensure blocks have some vertical spacing to allow clicking in between */
+.ProseMirror>*+* {
+  margin-top: 1.5rem;
+}
+
+/* Make it easier to click between granules */
+[data-type="notion"],
+[data-type="exercice"] {
+  margin-bottom: 1rem;
+}
+
+/* Specific styling for the editor container */
+.editor-focusable {
+  min-height: 800px;
+  padding: 40px;
+  padding-bottom: 200px;
+}
+
+/* Gapcursor horizontal bar should be wide */
+.ProseMirror .ProseMirror-gapcursor:after {
+  width: 100%;
+  left: 0;
+  right: 0;
+}
+/* ─── Curseurs de collaboration Y.js (CollaborationCursor) ─────────────── */
+.collaboration-cursor__caret {
+    border-left: 2px solid var(--user-color, #8B5CF6);
+    border-right: none;
+    margin-left: -1px;
+    margin-right: -1px;
+    pointer-events: none;
+    position: relative;
+    word-break: normal;
+}
+.collaboration-cursor__label {
+    border-radius: 3px 3px 3px 0;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    left: -1px;
+    line-height: normal;
+    padding: 0.1rem 0.3rem;
+    pointer-events: none;
+    position: absolute;
+    top: -1.4em;
+    user-select: none;
+    white-space: nowrap;
+    background-color: var(--user-color, #8B5CF6);
+}
+.collaboration-cursor__selection {
+    opacity: 0.25;
+}

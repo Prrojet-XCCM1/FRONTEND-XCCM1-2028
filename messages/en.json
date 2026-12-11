@@ -1,0 +1,2581 @@
+{
+  "languageSwitcher": {
+    "label": "Choose language",
+    "languages": {
+      "fr": "French",
+      "en": "English"
+    }
+  },
+  "onboarding": {
+    "buttons": {
+      "reviewTutorial": "Review tutorial",
+      "needHelp": "Need help?",
+      "finish": "Finish",
+      "next": "Next",
+      "helpTitle": "Dashboard Guide"
+    },
+    "student": {
+      "steps": {
+        "welcome": {
+          "title": "Welcome to your space!",
+          "description": "Here you can see a summary of your activity and your statistics."
+        },
+        "stats": {
+          "title": "Your Statistics",
+          "description": "Keep an eye on your average and pending exercises."
+        },
+        "courses": {
+          "title": "My Courses",
+          "description": "Quickly access all the courses you are enrolled in."
+        },
+        "todo": {
+          "title": "To Do",
+          "description": "Don't miss any exercise. Your pending tasks are listed here."
+        },
+        "navigation": {
+          "title": "Navigation",
+          "description": "Use the sidebar to move between the different sections."
+        }
+      }
+    },
+    "etu": {
+      "welcomeTitle": "Welcome to your space!",
+      "welcomeDesc": "Here you can see a summary of your activity and statistics.",
+      "statsTitle": "Your Statistics",
+      "statsDesc": "Keep an eye on your average and pending exercises.",
+      "coursesTitle": "My Courses",
+      "coursesDesc": "Quickly access all the courses you are enrolled in.",
+      "pendingTitle": "To Do",
+      "pendingDesc": "Don't miss a single task! Your pending tasks are listed here.",
+      "navTitle": "Navigation",
+      "navDesc": "Use the sidebar to navigate between sections.",
+      "submissionsTitle": "My Submissions",
+      "submissionsDesc": "View the status of your submitted work and your grades.",
+      "quickActionsTitle": "Quick Actions",
+      "quickActionsDesc": "Access your exercises and assignments in one click.",
+      "coursesPageTitle": "Course Management",
+      "coursesPageDesc": "Find all the courses you participate in here.",
+      "exploreLibraryTitle": "Explore Library",
+      "exploreLibraryDesc": "Discover new courses and enrich your knowledge.",
+      "exercisesPageTitle": "Your Exercises",
+      "exercisesPageDesc": "Find all your exercises, whether to do or already graded.",
+      "exercisesStatsTitle": "Overview",
+      "exercisesStatsDesc": "A quick look at your progress and performance.",
+      "exercisesFiltersTitle": "Smart Filtering",
+      "exercisesFiltersDesc": "Easily search for an exercise by name or status.",
+      "exercisesListTitle": "Detailed List",
+      "exercisesListDesc": "Access the content of each exercise and start working.",
+      "submissionsPageTitle": "My Submissions",
+      "submissionsPageDesc": "Find the history of all your submitted assignments and their corrections here.",
+      "submissionsListTitle": "Detailed History",
+      "submissionsListDesc": "Click on a submission to see grade details and teacher feedback.",
+      "deadlinesPageTitle": "Your Deadlines",
+      "deadlinesPageDesc": "Don't miss any more deadlines with your personalized calendar.",
+      "calendarViewTitle": "Interactive Calendar",
+      "calendarViewDesc": "Visualize your upcoming assignments and exams for the month.",
+      "profilePageTitle": "Your Profile",
+      "profilePageDesc": "Manage your personal information and track your academic success.",
+      "profileInfoTitle": "Personal Information",
+      "profileInfoDesc": "Update your information and profile photo.",
+      "profileStatsTitle": "Academic Success",
+      "profileStatsDesc": "Visualize your badges, completed courses, and attendance."
+    },
+    "teacher": {
+      "steps": {
+        "control": {
+          "title": "Control Center",
+          "description": "Manage your courses and enrollments from this dedicated space."
+        },
+        "quickActions": {
+          "title": "Quick Actions",
+          "description": "Create a new course or manage enrollments in one click."
+        },
+        "stats": {
+          "title": "Statistical Overview",
+          "description": "See student engagement across your courses."
+        },
+        "profile": {
+          "title": "Your Expert Profile",
+          "description": "Your teaching performance and information are grouped here."
+        },
+        "exercises": {
+          "title": "Exercise Management",
+          "description": "Quickly access exercise creation and grading."
+        },
+        "navigation": {
+          "title": "Navigation Menu",
+          "description": "Use this sidebar to navigate easily through all sections of your teacher area."
+        }
+      }
+    },
+    "editor": {
+      "steps": {
+        "toc": {
+          "title": "Table of Contents",
+          "description": "View and organize your course structure. Click to navigate instantly."
+        },
+        "main": {
+          "title": "Editing Area",
+          "description": "Write your content here. Formatting is rich and flexible."
+        },
+        "toolbar": {
+          "title": "Toolbar",
+          "description": "Formatting, images, equations, and quick exercises at your fingertips."
+        },
+        "rightBar": {
+          "title": "Panel Menu",
+          "description": "Access advanced tools: structure, exercises, PDF preview, etc."
+        },
+        "structure": {
+          "title": "Structure & Import",
+          "description": "Manage your course hierarchy or import existing knowledge."
+        },
+        "save": {
+          "title": "Save & Publish",
+          "description": "Save your changes or publish your course for your students."
+        },
+        "info": {
+          "title": "Course Information",
+          "description": "Quickly edit your course metadata (title, category, author, and description)."
+        },
+        "preview": {
+          "title": "PDF Preview",
+          "description": "Generate a real-time preview of your course in PDF or Word format."
+        },
+        "feedback": {
+          "title": "Comments & Feedback",
+          "description": "Check what students and peers think about your course and manage their feedback."
+        },
+        "myCourses": {
+          "title": "My Creations",
+          "description": "Easily access your other courses to switch projects or copy content."
+        },
+        "dragDrop": {
+          "title": "Drag and Drop",
+          "description": "Organize your content by dragging elements from the structure panel directly into the editor."
+        },
+        "exercises": {
+          "title": "Exercise Management",
+          "description": "Create and manage exercises associated with your course to test student knowledge."
+        },
+        "grading": {
+          "title": "Grading & Feedback",
+          "description": "Grade student submissions and provide personalized feedback to help them improve."
+        },
+        "workshops": {
+          "title": "Workshops",
+          "description": "Organize collaborative work sessions or practical workshops."
+        },
+        "settings": {
+          "title": "Course Properties",
+          "description": "Configure advanced course settings and properties."
+        }
+      }
+    }
+  },
+  "sidebar": {
+    "online": "Online",
+    "mainMenu": "Main menu",
+    "loading": "Loading...",
+    "roles": {
+      "student": "Student",
+      "teacher": "Teacher"
+    },
+    "student": {
+      "home": "Home",
+      "profile": "My profile",
+      "courses": "My courses",
+      "deadlines": "Deadlines"
+    },
+    "teacher": {
+      "home": "Home",
+      "enrollments": "Enrollments",
+      "classes": "My classes",
+      "exercises": "My exercises",
+      "compositions": "My courses",
+      "notifications": "Notifications"
+    }
+  },
+  "adminSidebar": {
+    "administrator": "Administrator",
+    "overview": "Overview",
+    "students": "Students",
+    "teachers": "Teachers",
+    "courses": "Courses",
+    "enrollments": "Enrollments",
+    "administrators": "Administrators",
+    "logout": "Log out"
+  },
+  "navbar": {
+    "home": "Home",
+    "library": "Library",
+    "edit": "Edit",
+    "help": "Help",
+    "notebook": "Notebooks",
+    "enableLightMode": "Enable light mode",
+    "enableDarkMode": "Enable dark mode",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "student": "Student",
+    "teacher": "Teacher",
+    "myAccount": "My Space",
+    "logout": "Log out",
+    "login": "Sign in",
+    "register": "Sign up"
+  },
+  "notebook": {
+    "title": "AI Notebooks",
+    "all": "All",
+    "myNotebooks": "My notebooks",
+    "selection": "Notebook selection",
+    "create": "Create",
+    "search": "Search...",
+    "recent": "Recent notebooks",
+    "untitled": "Untitled Notebook",
+    "addSource": "Add sources",
+    "searchSources": "Search sources...",
+    "selectAll": "Select all sources",
+    "backToDashboard": "Back to notebooks",
+    "studio": "Studio",
+    "recentActivities": "Recent activities",
+    "noActivity": "No activity",
+    "getStartedTitle": "Start by adding sources",
+    "getStartedDesc": "Upload PDFs or paste web links to power your notebook with AI.",
+    "addSourceBtn": "Add a source",
+    "writeMessage": "Start writing...",
+    "addNote": "Add a note",
+    "sourceCount": "{count} {count, plural, =0 {source} one {source} other {sources}}",
+    "delete": "Delete notebook",
+    "loading": "Creating...",
+    "saving": "Saving...",
+    "newNotebookCreated": "New notebook created",
+    "external": "External",
+    "myCourses": "My courses",
+    "closeActivity": "Close",
+    "selectCourse": "Select a course",
+    "noCourses": "No courses found. You are not enrolled in any courses.",
+    "deleteConfirmTitle": "Delete notebook?",
+    "deleteConfirmDesc": "This action cannot be undone. All associated sources and conversations will be permanently lost.",
+    "deleteConfirmYes": "Yes, delete",
+    "cancel": "Cancel",
+    "tools": {
+      "audio": "Audio summary",
+      "presentation": "Presentation",
+      "video": "Video summary",
+      "mindmap": "Mind map",
+      "reports": "Reports",
+      "flashcards": "Learning cards"
+    }
+  },
+  "footer": {
+    "platform": "Learning platform",
+    "description": "A platform for creating and sharing learning content. Bring modern tools into education with XCCM.",
+    "services": "Services",
+    "courseCreation": "Course creation",
+    "collaborativeSpaces": "Collaborative spaces",
+    "contentLibrary": "Content library",
+    "pricing": "Pricing",
+    "company": "Company",
+    "about": "About",
+    "resources": "Resources",
+    "helpCenter": "Help center",
+    "blogAndGuides": "Blog and guides",
+    "technicalSupport": "Technical support",
+    "newsletterTitle": "Stay informed",
+    "newsletterDescription": "Subscribe to receive our latest news, teaching tips and exclusive resources.",
+    "allRightsReserved": "All rights reserved.",
+    "legalNotices": "Legal notice",
+    "privacyPolicy": "Privacy policy",
+    "termsOfUse": "Terms of use",
+    "cookies": "Cookies"
+  },
+  "newsletter": {
+    "defaultTitle": "Subscribe to our newsletter",
+    "defaultDescription": "Get the latest news, updates and special offers directly in your inbox.",
+    "aria": {
+      "email": "Newsletter email address"
+    },
+    "placeholders": {
+      "email": "Your email",
+      "emailAddress": "Your email address"
+    },
+    "actions": {
+      "subscribeShort": "Subscribe",
+      "subscribe": "Subscribe to the newsletter",
+      "subscribing": "Subscribing..."
+    },
+    "messages": {
+      "invalidEmail": "Please enter a valid email address.",
+      "success": "You are now subscribed to our newsletter.",
+      "unexpectedError": "An unexpected error occurred. Please try again.",
+      "alreadySubscribed": "This email address is already subscribed.",
+      "invalidFormat": "Invalid email address or incorrect format.",
+      "tooManyAttempts": "Too many attempts. Please wait a few minutes and try again.",
+      "serviceUnavailable": "Service temporarily unavailable. Please try again later.",
+      "offline": "You seem to be offline. Check your internet connection.",
+      "confirmationHint": "Check your inbox to confirm your subscription."
+    },
+    "privacyNote": {
+      "text1": "🔒 By subscribing, you agree to receive our newsletters containing news, educational advice, and special offers.",
+      "text2": "You can unsubscribe at any time by clicking on the unsubscribe link in each email. Your data is processed in accordance with our ",
+      "policy": "privacy policy",
+      "security": "Guaranteed security and privacy"
+    }
+  },
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "retry": "Retry"
+  },
+  "contact": {
+    "validation": {
+      "nameRequired": "Name is required",
+      "emailRequired": "Email address is required",
+      "emailInvalid": "Please enter a valid email address",
+      "subjectRequired": "Subject is required",
+      "messageRequired": "Message is required",
+      "messageTooShort": "The message must contain at least 10 characters"
+    },
+    "messages": {
+      "success": "Message sent successfully. Our team will reply within 24 to 48 hours.",
+      "unexpectedError": "An unexpected error occurred. Please try again.",
+      "invalidData": "Invalid data. Please check the information you entered.",
+      "validationError": "Some fields contain validation errors.",
+      "tooManyAttempts": "Too many attempts. Please wait a few minutes and try again.",
+      "serviceUnavailable": "Service temporarily unavailable. Our technical team has been notified.",
+      "offline": "You seem to be offline. Check your internet connection.",
+      "replyHint": "We will reply to"
+    },
+    "fields": {
+      "fullName": "Full name *",
+      "email": "Email address *",
+      "subject": "Subject *",
+      "message": "Message *"
+    },
+    "placeholders": {
+      "name": "Your name",
+      "email": "Your email",
+      "emailExample": "example@email.com",
+      "subject": "Subject of your message",
+      "message": "Describe your request in detail...",
+      "messageShort": "Your message"
+    },
+    "actions": {
+      "sendShort": "Send",
+      "sendingShort": "Sending...",
+      "send": "Send message",
+      "sending": "Sending..."
+    },
+    "alternativeTitle": "Other ways to contact us",
+    "privacy": {
+      "prefix": "By submitting this form, you agree to our",
+      "link": "privacy policy",
+      "suffix": "Your data is secure and will never be shared with third parties."
+    }
+  },
+  "home": {
+    "teacherFallback": "Teacher",
+    "hero": {
+      "titleStart": "Create your courses",
+      "titleAccent": "easily and share",
+      "titleEnd": "your knowledge",
+      "description": "Our platform helps you create, organize and share learning content intuitively.",
+      "demo": "View demo",
+      "register": "Sign up"
+    },
+    "features": {
+      "title": "A new way to build learning content",
+      "subtitle": "Discover the features that transform online course creation",
+      "items": {
+        "editor": {
+          "title": "Intuitive editor",
+          "description": "Create content with our modern WYSIWYG editor. Advanced formatting, images and tables in just a few clicks."
+        },
+        "modular": {
+          "title": "Modular content",
+          "description": "Structure your courses with reusable learning blocks. Assemble and reorganize your content like building blocks."
+        },
+        "collaboration": {
+          "title": "Collaboration",
+          "description": "Work together on your courses. Share your learning blocks and collaborate with other teachers."
+        }
+      }
+    },
+    "specialOffers": {
+      "title": "Featured courses",
+      "defaultDescription": "High-quality course",
+      "views": "{count} views",
+      "viewMore": "See more"
+    },
+    "testimonials": {
+      "title": "Testimonials and reviews",
+      "comment": "Comment",
+      "shareTitle": "Share your experience",
+      "placeholder": "Write your comment here...",
+      "publish": "Publish"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "emailPlaceholder": "Your email address",
+      "passwordPlaceholder": "Your password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "forgotPassword": "Forgot password?",
+      "orWithEmail": "or with email",
+      "continueWithGoogle": "Continue with Google",
+      "continueWithGithub": "Continue with GitHub",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account?",
+      "register": "Sign up",
+      "validation": {
+        "emailRequired": "Email is required",
+        "emailInvalid": "Email is not valid",
+        "passwordRequired": "Password is required"
+      },
+      "messages": {
+        "success": "Signed in successfully!",
+        "unexpected": "An error occurred. Please try again.",
+        "invalidCredentials": "Incorrect email or password",
+        "forbidden": "Access denied",
+        "serverError": "Server error. Please try again later."
+      }
+    },
+    "register": {
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "alreadyHaveAccount": "Already have an account?",
+      "login": "Sign in",
+      "roles": {
+        "student": "Student",
+        "teacher": "Teacher"
+      },
+      "step1": {
+        "title": "Create your account",
+        "next": "Next"
+      },
+      "step2": {
+        "title": "Complete your profile",
+        "back": "Back",
+        "submit": "Sign up",
+        "submitting": "Signing up..."
+      },
+      "grades": {
+        "notSpecified": "Not specified",
+        "other": "Other"
+      },
+      "subjects": {
+        "optionalHint": "This field is optional.",
+        "add": "Add"
+      },
+      "placeholders": {
+        "email": "Your email address",
+        "password": "Your password",
+        "confirmPassword": "Confirm your password",
+        "grade": "Select your grade",
+        "customGrade": "Specify your grade",
+        "customSubject": "Add a custom subject",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "photo": "Add a profile photo",
+        "city": "City",
+        "university": "University",
+        "specialization": "Specialization",
+        "subjects": "Select your subjects"
+      },
+      "validation": {
+        "emailRequired": "Email is required",
+        "emailInvalid": "Email is not valid",
+        "passwordRequired": "Password is required",
+        "passwordTooShort": "Password must contain at least 8 characters",
+        "confirmPasswordRequired": "Please confirm your password",
+        "passwordMismatch": "Passwords do not match",
+        "gradeRequired": "Please select your grade"
+      },
+      "messages": {
+        "photoSuccess": "Photo uploaded successfully",
+        "success": "Registration successful!",
+        "unexpected": "An error occurred during registration.",
+        "invalidData": "Invalid data. Please check your information.",
+        "emailInUse": "This email address is already in use.",
+        "serverError": "Server error. Please try again later."
+      }
+    }
+  },
+  "editor": {
+    "notion": {
+      "keyNotion": "Key notion"
+    },
+    "panels": {
+      "structure": "Structure",
+      "info": "Info",
+      "pdfPreview": "PDF Preview",
+      "feedback": "Feedback",
+      "myCourses": "My Courses",
+      "exercises": "Exercises",
+      "grading": "Grading",
+      "workshops": "Workshops",
+      "properties": "Properties",
+      "recommendations": "AI Recommendations"
+    },
+    "toolbar": {
+      "save": "Save",
+      "publish": "Publish",
+      "hideToc": "Hide table of contents",
+      "showToc": "Show table of contents",
+      "createFirstBeforeLabel": "Create a course first to"
+    },
+    "confirm": {
+      "publishTitle": "Publish course",
+      "saveTitle": "Save course",
+      "publishMessage": "Are you sure you want to publish this course? It will be visible to all students.",
+      "saveMessage": "Do you want to save the current changes?",
+      "publishConfirm": "Publish now",
+      "saveConfirm": "Save"
+    },
+    "info": {
+      "panelTitle": "Course info",
+      "courseTitle": "Course title",
+      "category": "Category",
+      "categoryName": "Category name",
+      "categoryPlaceholder": "Enter a category...",
+      "description": "Description",
+      "descriptionPlaceholder": "Course summary...",
+      "coverImage": "Cover image",
+      "coverImagePlaceholder": "Change cover image",
+      "courseId": "Course ID",
+      "saveInfos": "Save info",
+      "categories": {
+        "computer": "Computer Science",
+        "mathematics": "Mathematics",
+        "physics": "Physics",
+        "languages": "Languages",
+        "other": "Other"
+      }
+    },
+    "feedback": {
+      "panelTitle": "Feedback",
+      "comingSoon": "Section under development",
+      "comingSoonDetail": "Comments and questions coming soon"
+    },
+    "workshops": {
+      "panelTitle": "Workshops",
+      "description": "Exercise management",
+      "hint": "Use the \"Exercises\" panel to create and manage practical work"
+    },
+    "properties": {
+      "panelTitle": "Properties",
+      "description": "Advanced settings",
+      "hint": "Course configuration"
+    },
+    "actionMenu": {
+      "types": {
+        "course": "Course",
+        "section": "Section",
+        "chapter": "Chapter",
+        "paragraph": "Paragraph",
+        "notion": "Notion",
+        "exercise": "Exercise"
+      },
+      "add": "Add",
+      "addSection": "Add a section",
+      "addChapter": "Add a chapter",
+      "addParagraph": "Add a paragraph",
+      "addNotion": "Add a notion",
+      "addExercise": "Add an exercise",
+      "open": "Open",
+      "rename": "Rename",
+      "copy": "Copy",
+      "paste": "Paste",
+      "duplicate": "Duplicate",
+      "move": "Move",
+      "delete": "Delete"
+    },
+    "myCoursesPanel": {
+      "fetchErrorLog": "Error while fetching courses:",
+      "deleteSuccess": "Course deleted successfully.",
+      "deleteError": "Unable to delete the course.",
+      "statusError": "Unable to change the status.",
+      "published": "Course published!",
+      "draft": "Course moved back to draft.",
+      "untitled": "Untitled",
+      "defaultCategory": "Computer science",
+      "unknownDate": "Unknown date",
+      "deleteTitle": "Delete course",
+      "deleteMessage": "Do you really want to delete this course? This action cannot be undone.",
+      "deleteConfirm": "Delete",
+      "unpublishTitle": "Unpublish course",
+      "publishTitle": "Publish course",
+      "unpublishMessage": "Do you want to move this course back to draft? It will no longer be visible to students.",
+      "publishMessage": "Do you want to publish this course? It will become visible to all students.",
+      "unpublishConfirm": "Unpublish",
+      "publishConfirm": "Publish",
+      "header": "My courses",
+      "empty": "No saved courses yet.",
+      "createdOn": "Created on",
+      "publishedBadge": "Published",
+      "draftBadge": "Draft",
+      "loadInEditor": "Load into editor",
+      "deleteAction": "Delete"
+    },
+    "structureDeCours": {
+      "title": "Import Knowledge",
+      "searchPlaceholder": "Search...",
+      "filters": "Filters",
+      "types": {
+        "course": "Course",
+        "section": "Section",
+        "chapter": "Chapter",
+        "paragraph": "Paragraph",
+        "notion": "Notion"
+      },
+      "expertCornerTitle": "Expert Corner",
+      "expertTips": {
+        "optimalStructureName": "Optimal Structure",
+        "optimalStructureAdvice": "Alternate between theoretical concepts and exercises to maximize retention.",
+        "engagementName": "Engagement",
+        "engagementAdvice": "Keep your paragraphs short (< 300 words) for smooth reading."
+      }
+    },
+    "exercises": {
+      "panelTitle": "Exercise management",
+      "noCourse": "Load or create a course to manage exercises",
+      "editTitle": "Edit exercise",
+      "newTitle": "New exercise",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Exercise title",
+      "descLabel": "Description",
+      "descPlaceholder": "Instructions...",
+      "maxScore": "Max score",
+      "status": "Status",
+      "draft": "Draft",
+      "published": "Published",
+      "cancel": "Cancel",
+      "update": "Update",
+      "create": "Create",
+      "newExercise": "New exercise",
+      "statsTotal": "Exercises",
+      "statsPublished": "Published",
+      "statsPending": "To grade",
+      "noExercise": "No exercises for this course",
+      "createFirst": "Create your first exercise",
+      "noDescription": "No description",
+      "deadline": "Deadline",
+      "deadlineNone": "Not set",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "gradingPanel": {
+      "panelTitle": "Exercise grading",
+      "noCourse": "Load or create a course to grade exercises",
+      "selectExercise": "Select an exercise to view submissions",
+      "back": "← Back",
+      "noSubmissions": "No submissions for this exercise",
+      "noExercise": "No exercises to grade",
+      "submittedOn": "Submitted on",
+      "toGrade": "To grade",
+      "grade": "Grade",
+      "submissions": "submissions",
+      "average": "Average",
+      "notGraded": "Not yet graded"
+    },
+    "toast": {
+      "editorNotLoaded": "The editor is not loaded yet.",
+      "notLoggedIn": "You must be logged in to save your course.",
+      "publishSuccess": "Course published successfully!",
+      "updateSuccess": "Course updated!",
+      "createSuccess": "Course created and saved!",
+      "saveError": "Save failed",
+      "exerciseLoadError": "Error loading exercises",
+      "submissionLoadError": "Error loading submissions",
+      "exerciseUpdated": "Exercise updated",
+      "exerciseCreated": "Exercise created",
+      "exerciseSaveError": "Error saving exercise",
+      "exerciseDeleted": "Exercise deleted",
+      "exerciseDeleteError": "Unable to delete exercise",
+      "exerciseDeleteConfirm": "Are you sure you want to delete this exercise?",
+      "gradeSuccess": "Submission graded",
+      "gradeError": "Grading failed",
+      "courseInit": "New course initialized!",
+      "createBeforeExercise": "Please create or load a course before creating an exercise."
+    }
+  },
+  "pdfPreview": {
+    "title": "PDF Preview",
+    "noTitle": "Untitled",
+    "download": "Download",
+    "pdfSuccess": "PDF generated successfully",
+    "pdfError": "Error generating PDF",
+    "docxSuccess": "Word document generated successfully",
+    "docxError": "Error generating Word document",
+    "defaultCategory": "Training",
+    "defaultAuthor": "Author",
+    "structureCourse": "Structure your course to see the preview...",
+    "platform": "Learning Platform",
+    "exercice": "Exercise",
+    "chapterExercise": "Chapter exercise",
+    "sectionExercise": "Section exercise",
+    "page": "page",
+    "pages": "pages"
+  },
+  "exercises": {
+    "editor": {
+      "editTitle": "Exercise editor",
+      "newTitle": "New exercise",
+      "editSubtitle": "Edit the content of your exercise",
+      "newSubtitle": "Create a new exercise",
+      "generalInfo": "General information",
+      "exerciseTitle": "Exercise title *",
+      "exerciseTitlePlaceholder": "E.g. Introduction to programming",
+      "maxScore": "Maximum score *",
+      "description": "Description",
+      "descPlaceholder": "Describe the objective of the exercise...",
+      "dueDate": "Due date",
+      "questionsTitle": "Questions",
+      "questionsSubtitle": "Organize and configure the exercise questions",
+      "addQuestion": "Add a question",
+      "freeText": "Free text",
+      "freeTextSub": "Short or long answer",
+      "multipleChoice": "Multiple choice",
+      "multipleChoiceSub": "MCQ with options",
+      "code": "Code",
+      "codeSub": "Programming exercise",
+      "noQuestion": "No questions",
+      "noQuestionSub": "Start by adding your first question",
+      "questionStatement": "Question statement *",
+      "questionPlaceholder": "Enter your question here...",
+      "answerOptions": "Answer options *",
+      "addOption": "+ Add an option",
+      "correctAnswer": "Correct answer",
+      "selectCorrectAnswer": "Select the correct answer",
+      "explanation": "Explanation (optional)",
+      "explanationPlaceholder": "Explain the answer or give hints...",
+      "summaryTitle": "Exercise summary",
+      "summaryTitleLabel": "Title",
+      "summaryUndefined": "Undefined",
+      "summaryQuestions": "Questions",
+      "summaryTotalScore": "Total score",
+      "summaryOverflow": "Overflow",
+      "summaryDueDate": "Due date",
+      "summaryDueDateNone": "Not set",
+      "summaryQuestionTypes": "Question types",
+      "summaryStatus": "Status",
+      "statusPublished": "Published",
+      "statusDraft": "Draft",
+      "cancel": "Cancel",
+      "preview": "Preview",
+      "previewGenerated": "Preview generated (see console)",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "validationErrors": "Validation errors",
+      "saveErrorToast": "Please fix errors before saving",
+      "saveError": "Error saving",
+      "minOneQuestion": "An exercise must have at least one question",
+      "minTwoOptions": "A multiple choice question must have at least 2 options",
+      "titleRequired": "Title is required",
+      "addAtLeastOne": "Add at least one question",
+      "questionEmpty": "Question {n} is empty",
+      "questionPositivePoints": "Question {n} must have positive points",
+      "questionMinOptions": "Question {n} must have at least 2 options",
+      "optionEmpty": "Option {o} of question {n} is empty",
+      "totalExceedsMax": "Total points ({total}) exceeds maximum score ({max})",
+      "points": "Points:",
+      "optionLabel": "Option"
+    },
+    "stats": {
+      "title": "Exercise statistics",
+      "loading": "Loading...",
+      "loadError": "Unable to load statistics",
+      "retry": "Retry",
+      "lastUpdate": "Last update: Now",
+      "submissions": "Submissions",
+      "participationRate": "Participation rate",
+      "averageScore": "Average score",
+      "performance": "Performance",
+      "averageTime": "Average time",
+      "timePerStudent": "Time per student",
+      "completionRate": "Completion rate",
+      "progression": "Progression",
+      "good": "Good",
+      "toImprove": "Needs improvement",
+      "gradeDistribution": "Grade distribution",
+      "student": "student",
+      "students": "students",
+      "questionPerformance": "Performance by question",
+      "freeAnswer": "Free answer",
+      "multipleChoice": "Multiple choice",
+      "successRate": "Success rate",
+      "commonDifficulties": "Common difficulties:",
+      "unavailable": "Statistics are currently unavailable.",
+      "code": "Code"
+    },
+    "viewer": {
+      "submitErrorLog": "Error while submitting:",
+      "unansweredError": "Please answer all questions ({count} unanswered)",
+      "submitSuccess": "Exercise submitted successfully!",
+      "submitError": "Error submitting",
+      "questionFallback": "Question",
+      "question": "question",
+      "questions": "questions",
+      "point": "point",
+      "points": "points",
+      "progress": "Progress",
+      "answered": "answered",
+      "noQuestions": "This exercise contains no questions.",
+      "freeText": "Text answer",
+      "multipleChoice": "Multiple choice",
+      "code": "Code",
+      "yourAnswer": "Your answer: {points}/{max} points",
+      "expectedAnswer": "Expected answer",
+      "correct": "Your answer is correct!",
+      "checkAnswer": "Check your answer.",
+      "submit": "Submit my answers",
+      "submitting": "Submitting...",
+      "afterSubmit": "After submission, you will no longer be able to edit your answers",
+      "successTitle": "Exercise submitted successfully!",
+      "successText": "Your work has been saved. You will receive a notification once it has been graded.",
+      "yourScore": "Your score",
+      "codeEditorHint": "Use the code editor or write directly below",
+      "codeLanguages": "Languages supported: JavaScript, Python, Java, C++, etc.",
+      "codePlaceholder": "// Write your code here...",
+      "answerPlaceholder": "Your answer...",
+      "unsupportedType": "Unsupported question type"
+    },
+    "grading": {
+      "title": "Grading",
+      "question": "Question",
+      "globalScore": "Global score",
+      "noAnswer": "No answer",
+      "studentAnswer": "Student answer",
+      "assignScore": "Assign a score",
+      "currentScore": "Current score",
+      "quickSelect": "Quick select:",
+      "comment": "Comment",
+      "commentPlaceholder": "Comment for this question...",
+      "generalComment": "General comment",
+      "generalCommentPlaceholder": "Overall comment...",
+      "finalScore": "Final score",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "...",
+      "scoreTooHigh": "Score too high (max: {max})",
+      "gradeSaved": "Grading saved",
+      "gradeError": "Error",
+      "point": "point",
+      "points": "points"
+    },
+    "table": {
+      "student": "Student",
+      "status": "Status",
+      "score": "Score",
+      "submittedOn": "Submitted on",
+      "actions": "Actions",
+      "graded": "Graded",
+      "toGrade": "To grade",
+      "gradedOn": "Graded on",
+      "regrade": "Re-grade",
+      "grade": "Grade",
+      "download": "Download",
+      "found": "found",
+      "founds": "found",
+      "submission": "submission",
+      "submissions": "submissions",
+      "noted": "graded",
+      "noteds": "graded",
+      "toCorrect": "to grade",
+      "selected": "selected",
+      "selecteds": "selected",
+      "noResults": "No submission matches the filters",
+      "modifySearch": "Try modifying your search criteria",
+      "bulkGrade": "Bulk grade",
+      "export": "Export",
+      "cancel": "Cancel",
+      "time": "Time",
+      "min": "min"
+    }
+  },
+  "pages": {
+    "demo": {
+      "titlePrefix": "Discover the power of",
+      "description": "See how our solution can transform your teaching and learning experience in just a few minutes.",
+      "teacherDemo": "Teacher demo",
+      "studentDemo": "Student demo",
+      "teacherVideoTitle": "XCCM demonstration - Teacher",
+      "studentVideoTitle": "XCCM demonstration - Student",
+      "perspective": "Discover XCCM from both the teacher and student perspective",
+      "features": {
+        "interface": {
+          "title": "Intuitive interface",
+          "description": "Get started immediately without technical training."
+        },
+        "analytics": {
+          "title": "Detailed analytics",
+          "description": "Track your students' progress in real time."
+        },
+        "customization": {
+          "title": "Customization",
+          "description": "Adapt the platform to your identity and needs."
+        }
+      }
+    },
+    "about": {
+      "sections": {
+        "intro": "Introduction",
+        "problematique": "Challenges",
+        "solution": "Solution",
+        "tech": "Team",
+        "avenir": "Next steps"
+      },
+      "badge": "ENSPY academic project",
+      "title": "About XCCM",
+      "description": "A modular platform to create, structure and share learning content.",
+      "discover": "Discover the project",
+      "github": "View on GitHub",
+      "highlightsTitle": "Key points",
+      "highlights": {
+        "prototype": {
+          "title": "Open-source prototype",
+          "desc": "Developed by ENSPY students for the GIF4087-1 course."
+        },
+        "granules": {
+          "title": "Learning granules",
+          "desc": "Modular units to structure and reuse content."
+        },
+        "collaboration": {
+          "title": "Collaboration",
+          "desc": "Teamwork, versioning and multi-format export."
+        }
+      },
+      "summary": "Summary",
+      "introTitle": "Introduction",
+      "introParagraph1": "XCCM (eXtensible Content Composition Module) is an innovative project developed as part of the Human-Computer Interaction course (GIF4087-1) at the National Advanced School of Engineering of Yaounde (ENSPY).",
+      "introParagraph2": "Under the supervision of Prof. Bernabe BATCHAKUI, the platform aims to transform learning content creation through a modular approach based on knowledge granules.",
+      "problemTitle": "Challenges",
+      "problems": {
+        "formats": {
+          "title": "Rigid formats",
+          "desc": "PDF/Word files are hard to update."
+        },
+        "modularity": {
+          "title": "Low modularity",
+          "desc": "Reusing a chapter is complex."
+        },
+        "collaboration": {
+          "title": "Limited collaboration",
+          "desc": "Few co-editing tools are available."
+        },
+        "quality": {
+          "title": "Uneven quality",
+          "desc": "Lack of standardization."
+        }
+      },
+      "solutionTitle": "Our solution",
+      "granulesTitle": "The granule concept",
+      "granulesDescription": "A granule is an atomic unit such as a definition, example, exercise or resource, enriched with metadata, versioning and authorship.",
+      "solutionFeatures": {
+        "modular": "Modular",
+        "collaborative": "Collaborative",
+        "exportable": "Exportable"
+      },
+      "teamTitle": "Development team",
+      "teamDescription": "12 fourth-year Computer Engineering students (2025-2026) supervised by Prof. Bernabe BATCHAKUI",
+      "futureTitle": "Future directions",
+      "futureItems": {
+        "ai": "AI integration for granule generation",
+        "multilingual": "Multilingual support (FR, EN, ES)",
+        "mobile": "Mobile app (React Native)",
+        "gamification": "Gamification and badges",
+        "moodle": "Moodle / Google Classroom integration"
+      }
+    },
+    "aide": {
+      "validationRequired": "Please fill in all required fields",
+      "helpItems": {
+        "login": {
+          "title": "Login issue",
+          "solution": "Check your credentials, clear your browser cache, or use the 'forgot password' option. If the issue continues, contact support."
+        },
+        "password": {
+          "title": "Forgot password",
+          "solution": "Click 'Forgot password' on the login page. Follow the instructions sent to your email to reset it."
+        },
+        "customer": {
+          "title": "Customer service",
+          "solution": "Our team is available 24/7. Contact us through live chat or email at support@xccm.com for quick assistance."
+        },
+        "account": {
+          "title": "Switch account",
+          "solution": "Go to account settings, select 'Switch account', and follow the steps to move to another profile."
+        },
+        "firstDoc": {
+          "title": "Create my first document",
+          "solution": "Click the '+' button in your dashboard, choose a template, or start with a blank page."
+        },
+        "share": {
+          "title": "Share my composition",
+          "solution": "Open your composition, click 'Share' in the top-right corner, and choose your preferred sharing method."
+        },
+        "renew": {
+          "title": "Renew my subscription",
+          "solution": "Go to 'Settings → Subscription', select your plan and follow the payment instructions."
+        },
+        "tutorial": {
+          "title": "Global tutorial",
+          "solution": "Explore our full step-by-step guide. Go to 'Help → Tutorials' for videos and detailed guides."
+        }
+      },
+      "faqItems": {
+        "pwd": {
+          "question": "How do I reset my password?",
+          "answer": "Click 'Forgot password' on the login page. You will receive an email with instructions."
+        },
+        "support": {
+          "question": "How do I contact customer support?",
+          "answer": "Our team is available 24/7. You can contact us through live chat or email."
+        },
+        "email": {
+          "question": "Can I change my email address?",
+          "answer": "Yes, you can change your email address in your account settings."
+        },
+        "docs": {
+          "question": "How do I access my documents?",
+          "answer": "Log in to your account and open your dashboard to view your documents."
+        },
+        "fees": {
+          "question": "Are there late fees for subscriptions?",
+          "answer": "Yes, fees may apply if you do not renew your subscription on time."
+        }
+      },
+      "stats": {
+        "satisfaction": {
+          "value": "98%",
+          "label": "Satisfaction"
+        },
+        "support": {
+          "value": "24/7",
+          "label": "Support"
+        },
+        "reviews": {
+          "value": "50k+",
+          "label": "Reviews"
+        },
+        "features": {
+          "value": "200+",
+          "label": "Features"
+        }
+      },
+      "headerTitle": "XCCM help center",
+      "headerDescription": "Your satisfaction is our commitment: simple and fast solutions at your fingertips... Contact us!",
+      "searchPlaceholder": "Search for a solution...",
+      "startTyping": "Start typing to search for a topic...",
+      "resultsFor": "Results for",
+      "noResults": "No results found for",
+      "moreQuestions": "More questions",
+      "faqTitle": "Frequently asked questions (FAQ)",
+      "contactTitle": "Contact our support",
+      "contactDescription": "Our team is here to help. Send us your message and we will reply quickly.",
+      "imageAlt": "Customer support",
+      "feedbackThanksTitle": "Thank you for your feedback!",
+      "feedbackThanksDescription": "Your feedback helps us improve our services.",
+      "feedbackAgain": "Submit another feedback",
+      "contactSuccess": "Your message has been sent successfully! We will get back to you as soon as possible.",
+      "contactError": "An error occurred while sending the message. Please try again.",
+      "invalidFields": "Please check the information entered. Some fields are invalid.",
+      "tooManyAttempts": "Too many attempts. Please wait a few minutes before trying again.",
+      "unavailable": "Service temporarily unavailable. Please try again later."
+    },
+    "faq": {
+      "categories": {
+        "general": "General",
+        "comptes": "Accounts",
+        "contenus": "Content",
+        "export": "Export",
+        "securite": "Security"
+      },
+      "sections": {
+        "general": {
+          "title": "General questions",
+          "items": {
+            "0": {
+              "q": "What is XCCM for?",
+              "a": "XCCM is an academic platform for creating, structuring and sharing learning content as granules."
+            },
+            "1": {
+              "q": "Who can use the platform?",
+              "a": "Teachers and students from ENSPY. Access is restricted to the academic context."
+            },
+            "2": {
+              "q": "Is the platform free?",
+              "a": "Yes. XCCM is a prototype developed for educational use."
+            }
+          }
+        },
+        "comptes": {
+          "title": "Accounts & access",
+          "items": {
+            "0": {
+              "q": "How do I create an account?",
+              "a": "Contact the XCCM team or your academic coordinator to activate your account."
+            },
+            "1": {
+              "q": "I forgot my password. What should I do?",
+              "a": "Use the recovery form or contact the support team."
+            },
+            "2": {
+              "q": "Can I change my role?",
+              "a": "Yes, on request through the XCCM administration."
+            }
+          }
+        },
+        "contenus": {
+          "title": "Content & granules",
+          "items": {
+            "0": {
+              "q": "What is a granule?",
+              "a": "A granule is a knowledge module such as a definition, example, exercise or resource."
+            },
+            "1": {
+              "q": "Can I duplicate a granule?",
+              "a": "Yes, to save time and adapt your courses."
+            },
+            "2": {
+              "q": "Can students edit a course?",
+              "a": "No. Students have read-only access."
+            }
+          }
+        },
+        "export": {
+          "title": "Export & formats",
+          "items": {
+            "0": {
+              "q": "Which formats are available?",
+              "a": "PDF, Word and web version depending on the course."
+            },
+            "1": {
+              "q": "Why is my export incomplete?",
+              "a": "Check that all granules are published and linked to the right module."
+            },
+            "2": {
+              "q": "Can I customize the format?",
+              "a": "Yes, through the export options on the course page."
+            }
+          }
+        },
+        "securite": {
+          "title": "Security & privacy",
+          "items": {
+            "0": {
+              "q": "Is my data protected?",
+              "a": "Yes, passwords are hashed and access is controlled."
+            },
+            "1": {
+              "q": "Is my content public?",
+              "a": "No, it is only accessible to authorized users."
+            },
+            "2": {
+              "q": "How do I report an issue?",
+              "a": "Use the support page or contact the XCCM team."
+            }
+          }
+        }
+      },
+      "title": "Frequently asked questions",
+      "subtitle": "Find quick answers about using XCCM.",
+      "searchPlaceholder": "Search a question...",
+      "results": "Results",
+      "highlightsTitle": "Key points",
+      "highlights": {
+        "support": {
+          "title": "Academic support",
+          "desc": "The XCCM team is available for teachers and students."
+        },
+        "guides": {
+          "title": "Getting started guides",
+          "desc": "Resources to create your first granules."
+        },
+        "securite": {
+          "title": "Security",
+          "desc": "Protected data and controlled access."
+        }
+      },
+      "noResults": "No results. Try another keyword or browse the categories.",
+      "helpTitle": "Need help?",
+      "helpDescription": "Contact the XCCM team for personalized assistance.",
+      "contactSupport": "Contact support",
+      "categoriesTitle": "Categories",
+      "guidesTitle": "Useful guides",
+      "guides": {
+        "0": "Getting started with XCCM",
+        "1": "Granule templates",
+        "2": "Publishing checklist"
+      }
+    },
+    "enrollment": {
+      "loading": "Loading...",
+      "teacherRestricted": "Teachers cannot enroll",
+      "loginRequired": "Log in as student",
+      "teacher": "Teacher",
+      "login": "Log in",
+      "pending": "Pending validation",
+      "completed": "{progress}% completed",
+      "unenroll": "Unenroll",
+      "enroll": "Enroll"
+    },
+    "course": {
+      "sidebar": {
+        "summary": "SUMMARY",
+        "search": "Search...",
+        "noContent": "No content available",
+        "noSection": "No active section",
+        "download": "Download the course"
+      },
+      "by": "By",
+      "views": "views",
+      "likes": "likes",
+      "downloads": "downloads",
+      "addedToFavorites": "Course added to favorites!",
+      "cannotLike": "Unable to like this course",
+      "congratulations": "Congratulations! Exercise passed.",
+      "tryAgain": "Please try again to reach at least 70%.",
+      "loginForCert": "Please log in to get a certificate.",
+      "certGeneration": "Generating your certificate...",
+      "studentStr": "XCCM Student",
+      "certSuccess": "Certificate generated successfully!",
+      "certFail": "Failed to generate certificate.",
+      "errorOccurred": "An error occurred.",
+      "preparationTitle": "This course is under preparation",
+      "preparationDesc": "The content of this course is not yet available. Our educational team is actively working on its creation to offer you the best possible learning experience.",
+      "whatToDo": "What to do in the meantime?",
+      "waitItem1": "Explore other courses available in the library",
+      "waitItem2": "Come back later to discover the new content",
+      "waitItem3": "Subscribe to be notified of its publication",
+      "backToLibrary": "Back to library",
+      "unavailableTitle": "Title unavailable",
+      "unavailableContent": "Content unavailable",
+      "notions": "Notions",
+      "exerciseLabel": "Exercise: {title}",
+      "applicationTitle": "Application",
+      "yourAnswer": "Your answer...",
+      "validateAnswers": "Validate my answers",
+      "resultLabel": "Result: {score}%",
+      "excellent": "Excellent! You have mastered this concept. You can move on.",
+      "fearNot": "Don't worry! Review the lesson and try again to reach the required 70%.",
+      "previous": "Previous",
+      "continue": "Continue",
+      "toExercise": "Go to exercise",
+      "next": "Next",
+      "conclusionTitle": "Course Conclusion",
+      "defaultConclusion": "Thank you for taking this course!",
+      "courseOverview": "Course Overview",
+      "descriptionTitle": "Description",
+      "coursePlan": "Course Plan",
+      "noObjectives": "No learning objectives have been defined for this course.",
+      "rateCourse": "Rate this course",
+      "rateLabel": "Rate this course (out of 5):",
+      "feedbackLabel": "Your feedback:",
+      "feedbackPlaceholder": "What did you think of this course?",
+      "submitRating": "Submit evaluation",
+      "thanksFeedback": "Thank you for your feedback!",
+      "generating": "Generating...",
+      "getCert": "Get your certification",
+      "downloadCourse": "Download course",
+      "progressLabel": "Progress",
+      "finish": "Finish",
+      "reviewTitle": "Review",
+      "courseCompletionTitle": "Congratulations!",
+      "courseCompletedMessage": "Course completed: {title}",
+      "enrollToCertify": "You must be enrolled to obtain a certificate.",
+      "enrollToDownload": "You must be enrolled to download this course.",
+      "pendingEnrollment": "Your enrollment is pending validation.",
+      "requiredPercent": "70% required."
+    },
+    "pricing": {
+      "title": "Adapted Pricing",
+      "subtitle": "to your needs",
+      "description": "Choose the plan that best fits your educational needs. Start for free, upgrade when you want.",
+      "currencyEUR": "EUR (€)",
+      "currencyFCFA": "FCFA",
+      "rateText": "Rate: 1€ = 655 FCFA",
+      "monthlyBilling": "Monthly billing",
+      "annualBilling": "Annual billing",
+      "saveText": "Save 16%",
+      "mostPopular": "Most popular",
+      "perYear": "yr",
+      "perMonth": "mo",
+      "orMonthEur": "Or {price}€/mo",
+      "orMonthFcfa": "Or {price} FCFA/mo",
+      "whatsIncluded": "What's included:",
+      "enterpriseContactTitle": "Custom needs for your institution?",
+      "enterpriseContactDesc": "We offer tailor-made solutions for schools, universities, and educational organizations. Contact us to discuss your specific needs.",
+      "contactSales": "Contact sales team",
+      "seeDemo": "See a demo",
+      "faqTitle": "Frequently Asked Questions",
+      "faqDesc": "Everything you need to know about our pricing and offer.",
+      "moreQuestions": "Have more questions?",
+      "contactOurTeam": "Contact our team",
+      "ctaTitle": "Ready to revolutionize your teaching?",
+      "ctaDesc": "Join thousands of teachers who already use our platform to create engaging courses.",
+      "startFree": "Start for free",
+      "requestDemo": "Request a demo",
+      "plans": {
+        "free": {
+          "name": "Free",
+          "description": "Perfect to discover the platform",
+          "buttonText": "Start for free",
+          "features": {
+            "0": "Up to 3 courses created",
+            "1": "Basic content editor",
+            "2": "1 GB storage",
+            "3": "Email support",
+            "4": "PDF export",
+            "5": "Team collaboration",
+            "6": "Advanced AI assistant",
+            "7": "Advanced statistics",
+            "8": "API integrations"
+          }
+        },
+        "pro": {
+          "name": "Professional",
+          "description": "For active teachers and trainers",
+          "buttonText": "Try for free 14 days",
+          "features": {
+            "0": "Unlimited courses",
+            "1": "Advanced content editor",
+            "2": "10 GB storage",
+            "3": "Priority support",
+            "4": "PDF/DOCX export",
+            "5": "Collaboration (up to 5 people)",
+            "6": "Basic AI assistant",
+            "7": "Basic statistics",
+            "8": "Limited API integrations"
+          }
+        },
+        "enterprise": {
+          "name": "Institution",
+          "description": "For schools and universities",
+          "buttonText": "Contact us",
+          "features": {
+            "0": "Unlimited courses",
+            "1": "Premium content editor",
+            "2": "Unlimited storage",
+            "3": "24/7 support",
+            "4": "All formats export",
+            "5": "Unlimited collaboration",
+            "6": "Advanced AI assistant",
+            "7": "Complete analytics",
+            "8": "Full API integrations"
+          }
+        }
+      },
+      "faqs": {
+        "0": {
+          "question": "Can I change my plan at any time?",
+          "answer": "Yes, you can upgrade or downgrade your plan at any time. Changes are applied immediately and price adjustments are prorated."
+        },
+        "1": {
+          "question": "Are there hidden fees?",
+          "answer": "No, all our prices are transparent. The price shown is the price you pay. No hidden fees, no surprises."
+        },
+        "2": {
+          "question": "What payment methods do you accept?",
+          "answer": "We accept credit/debit cards (Visa, MasterCard, American Express), PayPal, Orange Money, MTN Mobile Money, and bank transfers for Institution plans."
+        },
+        "3": {
+          "question": "Can I cancel my subscription?",
+          "answer": "Yes, you can cancel your subscription at any time. You retain access to your features until the end of your paid period."
+        },
+        "4": {
+          "question": "Do you offer discounts for educational institutions?",
+          "answer": "Yes, we offer special discounts for schools, universities, and non-profit educational organizations. Contact our sales team to learn more."
+        },
+        "5": {
+          "question": "Is my data secure?",
+          "answer": "Absolutely. We use end-to-end encryption and follow security best practices. Your educational data is stored securely."
+        }
+      }
+    },
+    "support": {
+      "title": "Technical Support",
+      "subtitle": "Help Center",
+      "description": "Quickly find answers to your questions or contact our support team",
+      "quickLinks": {
+        "faq": "FAQ",
+        "faqDesc": "Frequently asked questions",
+        "contact": "Contact",
+        "contactDesc": "Contact form",
+        "tickets": "My tickets",
+        "ticketsDesc": "Request tracking",
+        "livechat": "Live chat",
+        "livechatDesc": "Available 9am-6pm",
+        "startChat": "Start chat"
+      },
+      "searchPlaceholder": "Search help...",
+      "faqTitle": "Frequently Asked Questions",
+      "faqFound": "{count} questions found",
+      "usefulness": "{pop}% usefulness",
+      "category": "Category: {cat}",
+      "useful": "Useful",
+      "notUseful": "Not useful",
+      "formTitle": "Contact Form",
+      "nameLabel": "Full name *",
+      "namePlaceholder": "Your name",
+      "emailLabel": "Email *",
+      "emailPlaceholder": "your@email.com",
+      "subjectLabel": "Subject *",
+      "subjectPlaceholder": "Subject of your request",
+      "categoryLabel": "Category *",
+      "categoryOptions": {
+        "general": "General",
+        "technique": "Technical problem",
+        "compte": "Account problem",
+        "paiement": "Billing/Payment",
+        "feature": "Feature request"
+      },
+      "urgencyLabel": "Urgency *",
+      "messageLabel": "Message *",
+      "messagePlaceholder": "Describe your problem or request in detail...",
+      "requiredFields": "* Required fields",
+      "sending": "Sending...",
+      "sendMessage": "Send message",
+      "myTickets": "My tickets",
+      "seeAll": "See all",
+      "lastUpdate": "Last update: {time}",
+      "newRequest": "New request",
+      "contactInfoTitle": "Contact information",
+      "phoneTitle": "Phone",
+      "phoneVal": "+33 1 23 45 67 89",
+      "phoneHours": "Mon-Fri 9am-6pm",
+      "emailTitle": "Email",
+      "emailVal": "support@xccm-platform.com",
+      "emailHours": "Response within 24h",
+      "addressTitle": "Address",
+      "addressVal": "123 Education Street",
+      "addressCity": "75000 Paris, France",
+      "openingHoursTitle": "Opening hours",
+      "mondayFriday": "Monday - Friday",
+      "monFriHours": "9:00 AM - 6:00 PM",
+      "saturday": "Saturday",
+      "satHours": "10:00 AM - 2:00 PM",
+      "sunday": "Sunday",
+      "sunHours": "Closed",
+      "usefulDocs": "Useful resources",
+      "docFull": "Complete documentation",
+      "videoTutorials": "Video tutorials",
+      "blogNews": "Blog & News",
+      "community": "Community",
+      "supportAvail": "Support available",
+      "respTime": "Average response time",
+      "satisfaction": "Customer satisfaction",
+      "resolvedQs": "Questions resolved",
+      "successToast": "Your message has been sent! Our team will respond within 24 hours.",
+      "startTyping": "Start typing...",
+      "noResults": "No results for",
+      "resultsFor": "Results for"
+    },
+    "presse": {
+      "title": "Press",
+      "headline": "News & Media Resources",
+      "description": "Find official information, press releases, and media contacts regarding XCCM.",
+      "contactPress": "Contact Press",
+      "seePartners": "View Partners",
+      "toRememberTitle": "Key Takeaways",
+      "toRemember": {
+        "official": {
+          "title": "Official Message",
+          "desc": "Content validated by the project team."
+        },
+        "media": {
+          "title": "Media Material",
+          "desc": "Resources to facilitate communication."
+        },
+        "directContacts": {
+          "title": "Direct Contacts",
+          "desc": "Points of contact for interviews and press releases."
+        }
+      },
+      "recentReleasesTitle": "Recent Releases",
+      "highlights": [
+        {
+          "title": "Launch Press Release",
+          "date": "November 13, 2025",
+          "desc": "Official presentation of XCCM at ENSPY Yaounde."
+        },
+        {
+          "title": "Academic Partnerships",
+          "date": "November 10, 2025",
+          "desc": "Cooperation with teaching teams and laboratories."
+        },
+        {
+          "title": "Pedagogical Impact",
+          "date": "November 5, 2025",
+          "desc": "Improved content modularity for students."
+        }
+      ],
+      "mediaResourcesTitle": "Media Resources",
+      "resources": [
+        {
+          "title": "Press Kit",
+          "desc": "Talking points, key figures, project calendar."
+        },
+        {
+          "title": "Media Kit",
+          "desc": "Logos, screenshots, brand guidelines."
+        },
+        {
+          "title": "Project Presentation",
+          "desc": "Official slides and roadmap."
+        }
+      ],
+      "download": "Download",
+      "keyFiguresTitle": "Key Figures",
+      "keyFigures": {
+        "courses": "Pilot Courses",
+        "granules": "Published Granules",
+        "contributors": "Contributors"
+      },
+      "mediaBriefTitle": "Media Brief",
+      "mediaBriefDesc": "Get logos, talking points, and official visuals.",
+      "downloadKit": "Download Kit",
+      "pressContactsTitle": "Press Contacts",
+      "contacts": [
+        {
+          "title": "Press & Communication",
+          "name": "XCCM Team",
+          "email": "press@xccm.enspy.cm"
+        },
+        {
+          "title": "Academic Direction",
+          "name": "Prof. Bernabe BATCHAKUI",
+          "email": "bernabe.batchakui@enspy.ucac-icam.cm"
+        }
+      ],
+      "officialRequestsTitle": "Official Requests",
+      "officialRequestsDesc": "For an interview or special feature, contact the communication team.",
+      "contactTeam": "Contact Team"
+    },
+    "coursePage": {
+      "loginRequiredTitle": "Login Required",
+      "loginRequiredMessage": "You must be logged in to access course content. Would you like to log in now?",
+      "loginConfirm": "Log in",
+      "returnHome": "Back to Home",
+      "oops": "Oops!",
+      "courseNotFound": "Course not found",
+      "retry": "Retry",
+      "invalidCourseData": "Invalid course data"
+    }
+  },
+  "studentCourses": {
+    "title": "My courses",
+    "categoryDefault": "Training",
+    "coursePrefix": "Course #",
+    "unknownAuthor": "Unknown",
+    "error": {
+      "loadFailed": "Unable to load your courses. Please try again later.",
+      "title": "Oops!"
+    },
+    "unknownDate": "Unknown date",
+    "unenrollConfirm": "Are you sure you want to unenroll from this course?",
+    "unenrollSuccess": "Unenrolled successfully",
+    "unenrollError": "Error during unenrollment",
+    "studentDefault": "Student",
+    "active": "Active",
+    "pending": "Pending",
+    "progress": "Progress",
+    "enrolledOn": "Enrolled on",
+    "viewCourse": "View course",
+    "unenrollTooltip": "Unenroll",
+    "noCourses": {
+      "title": "You have no courses yet",
+      "description": "Explore the library to find interesting courses and start learning!"
+    },
+    "exploreLibrary": "Explore the library"
+  },
+  "courseExercises": {
+    "coursePrefix": "Course #",
+    "defaultDescription": "Course description...",
+    "defaultInstructor": "Example Professor",
+    "error": {
+      "loadData": "Error loading data",
+      "title": "Loading error",
+      "generic": "Unable to load exercises"
+    },
+    "loading": "Loading...",
+    "studentDefault": "Student",
+    "status": {
+      "graded": "Graded",
+      "submitted": "Submitted",
+      "pending": "Pending"
+    },
+    "instructor": "Instructor",
+    "stats": {
+      "total": "Exercises",
+      "submitted": "Submitted"
+    },
+    "searchPlaceholder": "Search for an exercise...",
+    "filter": {
+      "all": "All exercises",
+      "pending": "Pending",
+      "submitted": "Submitted",
+      "graded": "Graded"
+    },
+    "sort": {
+      "dueDate": "Sort by date",
+      "title": "Sort by title",
+      "points": "Sort by points"
+    },
+    "refresh": "Refresh",
+    "noExercises": {
+      "title": "No exercises found",
+      "filtered": "No exercises match your search criteria.",
+      "empty": "No exercises are available for this course at the moment."
+    },
+    "resetFilters": "Reset filters",
+    "points": "points",
+    "questions": "questions",
+    "dueDate": {
+      "passed": "Due date passed",
+      "label": "Due date"
+    },
+    "yourScore": "Your score",
+    "view": "View",
+    "viewSubmission": "View submission",
+    "start": "Start",
+    "showing": "Showing {count} exercise(s) on {total}",
+    "backToDashboard": "Back to dashboard",
+    "viewFullCourse": "View full course"
+  },
+  "deadlines": {
+    "title": "Deadlines",
+    "description": "Manage your schedule and personal deadlines",
+    "studentDefault": "Student"
+  },
+  "exerciseSubmit": {
+    "unansweredError": "Please answer questions: {numbers}",
+    "submitSuccess": "Exercise submitted successfully!",
+    "submitError": "Error submitting",
+    "notFound": {
+      "title": "Exercise not found",
+      "message": "The requested exercise does not exist or you do not have access."
+    },
+    "backToDashboard": "Back to dashboard",
+    "alreadySubmitted": {
+      "title": "Exercise already submitted",
+      "message": "You already submitted this exercise on {date}."
+    },
+    "viewSubmission": "View my submission",
+    "viewOtherExercises": "View other exercises",
+    "backToExercises": "Back to exercises",
+    "dueDate": "Due date",
+    "maxScore": "Max score",
+    "points": "points",
+    "questions": "questions",
+    "progress": "Progress",
+    "answered": "answered",
+    "questionType": {
+      "text": "Free text",
+      "multipleChoice": "Multiple choice",
+      "code": "Code"
+    },
+    "pointsSingular": "point",
+    "pointsPlural": "points",
+    "textPlaceholder": "Type your answer here...",
+    "codeHint": "Write your code in the language of your choice:",
+    "codePlaceholder": "// Your code here...",
+    "readyToSubmit": "Ready to submit",
+    "submitting": "Submitting...",
+    "submit": "Submit exercise"
+  },
+  "exerciseDetails": {
+    "notFound": {
+      "title": "Exercise not found",
+      "message": "The requested exercise does not exist or is no longer accessible."
+    },
+    "backToList": "Back to list",
+    "exerciseLabel": "Exercise",
+    "noDescription": "No description available for this exercise.",
+    "maxPoints": "Max Points",
+    "dueDate": "Due date",
+    "noDueDate": "No limit",
+    "questions": "Questions",
+    "items": "items",
+    "attempts": "Attempts",
+    "singleAttempt": "1 only",
+    "startExercise": "Start exercise",
+    "cannotSubmit": "You cannot participate in this exercise.",
+    "viewResult": "View my result",
+    "instructions": {
+      "title": "Important instructions",
+      "item1": "Once started, you must complete the exercise for your answers to be saved.",
+      "item2": "Ensure you have a stable connection before starting.",
+      "item3": "Any attempt to leave the page may invalidate your session."
+    }
+  },
+  "studentExercises": {
+    "title": "My exercises",
+    "subtitle": "Track your progress on {total} exercise(s) in {courseCount} approved course(s)",
+    "stats": {
+      "total": "Total",
+      "notStarted": "Not started",
+      "inProgress": "In progress",
+      "submitted": "Submitted",
+      "graded": "Graded"
+    },
+    "searchPlaceholder": "Search for an exercise...",
+    "filter": {
+      "all": "All",
+      "notStarted": "Not started",
+      "inProgress": "In progress",
+      "submitted": "Submitted",
+      "graded": "Graded"
+    },
+    "allCourses": "All courses",
+    "status": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "submitted": "Submitted",
+      "graded": "Graded"
+    },
+    "dueDate": {
+      "passed": "Due date passed",
+      "today": "Today",
+      "days": "{count} day(s)"
+    },
+    "points": "points",
+    "questions": "question(s)",
+    "actions": {
+      "start": "Start",
+      "viewResults": "View results",
+      "viewStats": "Stats",
+      "details": "Details"
+    },
+    "noExercises": {
+      "title": "No exercises found",
+      "filtered": "No exercises match your search criteria.",
+      "noCourses": "You are not enrolled in any approved course."
+    },
+    "resetFilters": "Reset filters",
+    "exploreCourses": "Explore courses",
+    "showing": "Showing {count} exercise(s) of {total}",
+    "averageScore": "Average score",
+    "openDeadlines": "open deadlines",
+    "closedDeadlines": "closed deadlines"
+  },
+  "studentProfile": {
+    "title": "My Student Profile",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveSuccess": "Profile updated successfully!",
+    "saveError": "Error saving profile",
+    "photoInvalidType": "Please select a valid image",
+    "photoTooLarge": "Image must not exceed 5MB",
+    "studentDefault": "Student",
+    "grades": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "passable": "Passable",
+      "poor": "Poor"
+    },
+    "studentId": "Student No.",
+    "firstNamePlaceholder": "First name",
+    "lastNamePlaceholder": "Last name",
+    "specialization": "Specialization",
+    "specializationPlaceholder": "e.g., Computer Science",
+    "notSpecified": "Not specified",
+    "level": "Level",
+    "levelPlaceholder": "e.g., Master 2",
+    "university": "University",
+    "universityPlaceholder": "e.g., ENSPY",
+    "city": "City",
+    "cityPlaceholder": "e.g., Yaoundé",
+    "major": "Major",
+    "majorPlaceholder": "e.g., Artificial Intelligence",
+    "minor": "Minor",
+    "minorPlaceholder": "e.g., Data Science",
+    "stats": {
+      "coursesParticipated": "Number of courses participated",
+      "certifications": "Certifications obtained",
+      "attendance": "Attendance"
+    },
+    "gradeDistribution": {
+      "title": "Grade Distribution"
+    },
+    "interests": "Interests"
+  },
+  "submissionDetails": {
+    "backToSubmissions": "Back to my submissions",
+    "title": "Submission Details",
+    "download": "Download",
+    "viewExercise": "View Exercise",
+    "generalInfo": {
+      "statusTitle": "Submission Status",
+      "graded": "Graded",
+      "pending": "Pending correction",
+      "gradedAt": "Graded on {date}",
+      "gradedBy": " by {name}",
+      "scoreLabel": "Score",
+      "submittedOn": "Submitted on",
+      "timeSpent": "Time spent",
+      "timeSpentValue": "{minutes} min {seconds} sec",
+      "notRecorded": "Not recorded"
+    },
+    "feedbackTitle": "Grader Feedback",
+    "answersTitle": "Submitted Answers",
+    "points": "{value} point{plural}",
+    "yourAnswer": "Your answer:",
+    "noAnswer": "No answer",
+    "feedbackLabel": "Feedback:",
+    "noAnswersAvailable": "No answers available",
+    "studentInfo": {
+      "title": "Student Information",
+      "name": "Name",
+      "email": "Email",
+      "studentId": "Student ID",
+      "defaultUser": "User",
+      "defaultLevel": "Student"
+    },
+    "techMeta": {
+      "title": "Technical Metadata",
+      "ipAddress": "IP Address",
+      "browser": "Browser",
+      "lastModified": "Last Modified"
+    },
+    "actions": {
+      "title": "Actions",
+      "reviewExercise": "Review Exercise",
+      "downloadJson": "Download JSON",
+      "refresh": "Refresh"
+    },
+    "loading": "Loading submission...",
+    "notFoundTitle": "Submission Not Found",
+    "notFoundDesc": "This submission does not exist or you do not have access to it.",
+    "retry": "Retry",
+    "downloadSuccess": "Submission downloaded",
+    "questionLabel": "Question {id}",
+    "exerciseLabel": "Exercise"
+  },
+  "studentDashboard": {
+    "welcome": "Welcome {name}!",
+    "quote": "'Success is not final, failure is not fatal: it is the courage to continue that counts.'",
+    "stats": {
+      "average": "Average",
+      "submissions": "Submissions",
+      "pending": "Pending",
+      "completed": "Completed"
+    },
+    "courses": {
+      "title": "My Courses",
+      "explore": "Explore library →",
+      "active": "Active",
+      "progress": "Progress",
+      "viewExercises": "View exercises",
+      "continue": "Continue",
+      "noCoursesTitle": "No courses available",
+      "noCoursesDesc": "You are not enrolled in any courses.",
+      "discover": "Discover courses"
+    },
+    "exercises": {
+      "pendingTitle": "Pending Exercises",
+      "dueDate": "Due date:",
+      "view": "View",
+      "start": "Start",
+      "viewAll": "View all ({count})",
+      "noPending": "No pending exercises",
+      "noPendingAction": "No pending exercises"
+    },
+    "submissions": {
+      "title": "My Submissions",
+      "submittedOn": "Submitted on",
+      "pending": "Pending",
+      "viewDetails": "View details",
+      "noSubmissions": "No submissions",
+      "viewAvailable": "View available exercises"
+    },
+    "actions": {
+      "title": "Quick Actions",
+      "viewAll": "View all exercises",
+      "startExercise": "Start an exercise"
+    }
+  },
+  "adminDashboard": {
+    "profile": {
+      "title": "My admin profile",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "notSpecified": "Not specified",
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "role": "Administrator",
+        "email": "Email:",
+        "city": "City:",
+        "phone": "Phone:"
+      },
+      "placeholders": {
+        "email": "admin@xccm.tn",
+        "city": "New York",
+        "phone": "+1 XXX XXX XXXX"
+      },
+      "stats": {
+        "totalUsers": "Total users",
+        "adminAccess": "Admin access"
+      },
+      "privileges": {
+        "title": "Administrator privileges",
+        "usersTitle": "User management",
+        "usersDesc": "Create, edit and delete accounts",
+        "coursesTitle": "Course management",
+        "coursesDesc": "Supervise and moderate content",
+        "analyticsTitle": "Complete statistics",
+        "analyticsDesc": "Access to all analytical data",
+        "systemTitle": "System configuration",
+        "systemDesc": "Advanced platform settings"
+      },
+      "unavailable": {
+        "title": "Profile unavailable",
+        "description": "You must be logged in as an administrator to access this page.",
+        "login": "Sign in"
+      },
+      "toast": {
+        "profileUpdated": "Profile updated successfully!",
+        "profileUpdatedLocal": "Profile updated locally",
+        "saveError": "Error while saving profile",
+        "invalidImage": "Please select a valid image",
+        "imageTooLarge": "Image must not exceed 5MB"
+      },
+      "errors": {
+        "loadUserData": "Error loading user data:",
+        "saveProfile": "Error while saving profile:"
+      }
+    },
+    "students": {
+      "title": "Students",
+      "registered": "{count} registered",
+      "searchPlaceholder": "Search a student...",
+      "notAvailable": "N/A",
+      "notSpecifiedF": "Not specified",
+      "table": {
+        "name": "Name",
+        "email": "Email",
+        "university": "University",
+        "actions": "Actions",
+        "empty": "No student found"
+      },
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email",
+        "password": "Password",
+        "confirmPassword": "Confirm password",
+        "university": "University",
+        "specialization": "Specialization",
+        "city": "City"
+      },
+      "placeholders": {
+        "firstName": "John",
+        "lastName": "Doe",
+        "email": "john.doe@student.edu",
+        "university": "University of Science",
+        "specialization": "Computer Science"
+      },
+      "actions": {
+        "add": "Add",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "creating": "Creating...",
+        "addStudent": "Add student"
+      },
+      "modal": {
+        "title": "New student"
+      },
+      "details": {
+        "role": "Student"
+      },
+      "delete": {
+        "confirm": "Are you sure you want to delete this student?"
+      },
+      "toast": {
+        "loadError": "Unable to load students list",
+        "deleteSuccess": "Student deleted successfully",
+        "deleteError": "Error while deleting",
+        "passwordMismatch": "Passwords do not match",
+        "createSuccess": "Student added successfully",
+        "createError": "Error while creating"
+      }
+    },
+    "teachers": {
+      "title": "Teachers management",
+      "registered": "{count} registered teachers",
+      "searchPlaceholder": "Search a teacher...",
+      "notAvailable": "N/A",
+      "notSpecified": "Not specified",
+      "notSpecifiedF": "Not specified",
+      "notSpecifiedP": "Not specified",
+      "table": {
+        "name": "Name",
+        "email": "Email",
+        "subjects": "Subjects",
+        "actions": "Actions",
+        "empty": "No teacher found"
+      },
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email",
+        "password": "Password",
+        "confirmPassword": "Confirm password",
+        "subjects": "Subjects / Specialization",
+        "city": "City",
+        "university": "University",
+        "grade": "Grade"
+      },
+      "placeholders": {
+        "firstName": "Albert",
+        "lastName": "Einstein",
+        "email": "albert.einstein@univ.edu",
+        "subjects": "Physics, Mathematics"
+      },
+      "actions": {
+        "add": "Add",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "creating": "Creating...",
+        "addTeacher": "Add teacher"
+      },
+      "modal": {
+        "title": "Add a teacher"
+      },
+      "details": {
+        "role": "Teacher"
+      },
+      "delete": {
+        "confirm": "Are you sure you want to delete this teacher?"
+      },
+      "toast": {
+        "loadError": "Error loading teachers",
+        "deleteSuccess": "Teacher deleted successfully",
+        "deleteError": "Error while deleting",
+        "passwordMismatch": "Passwords do not match",
+        "createSuccess": "Teacher added successfully",
+        "createError": "Error while creating"
+      }
+    },
+    "courses": {
+      "title": "Course management",
+      "subtitle": "List of all courses created by teachers.",
+      "searchPlaceholder": "Search a course...",
+      "empty": "No course found",
+      "untitled": "Untitled",
+      "unknownTeacher": "Unknown teacher",
+      "uncategorized": "Uncategorized",
+      "stats": {
+        "totalCourses": "Total courses",
+        "activeCourses": "Active courses"
+      },
+      "table": {
+        "title": "Title",
+        "author": "Author",
+        "category": "Category",
+        "status": "Status",
+        "enrolled": "Enrolled",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "draft": "Draft",
+        "archived": "Archived"
+      },
+      "actions": {
+        "delete": "Delete",
+        "cancel": "Cancel"
+      },
+      "delete": {
+        "confirm": "Are you sure you want to delete this course?"
+      },
+      "toast": {
+        "loadError": "Error fetching courses",
+        "deleteSuccess": "Course deleted successfully",
+        "deleteError": "Error while deleting on server"
+      }
+    }
+  },
+  "teacherDashboard": {
+    "home": {
+      "welcome": "Welcome {name}!",
+      "subtitle": "Glad to see you again. Here is the status of your teaching today.",
+      "stats": {
+        "students": "Students",
+        "courses": "Courses",
+        "toGrade": "To grade",
+        "score": "Score"
+      },
+      "quickActions": {
+        "title": "Quick Actions",
+        "newCourse": "New Course",
+        "enrollments": "Enrollments ({count})",
+        "createExercise": "Create an exercise",
+        "createCourseFirst": "Create a course first"
+      },
+      "systemStatus": {
+        "title": "System status",
+        "coursesActive": "{count} active courses",
+        "exercisesCreated": "{count} exercises created"
+      },
+      "courseSelection": {
+        "title": "Select a Class",
+        "description": "Choose the class for which you want to manage exercises:",
+        "participants": "{count} participants",
+        "exercises": "{count} exercise(s)"
+      },
+      "cancel": "Cancel",
+      "retryLoad": "Retry loading",
+      "errorLabel": "Error:",
+      "invalidClassId": "Invalid class ID"
+    },
+    "classes": {
+      "selectClassTitle": "Select a Class",
+      "selectClassDescription": "Choose the class for which you want to manage exercises:",
+      "cancel": "Cancel",
+      "backToDashboard": "Back to dashboard",
+      "manageTitle": "Manage your {type}",
+      "classes": "Classes",
+      "compositions": "Courses",
+      "classesDescription": "Browse and split your courses by creating different classes.",
+      "whatIsAClassTitle": "What is a class?",
+      "whatIsAClassDescription": "A class is a group of students linked to one or more courses. It helps you organize teaching, track enrollments, and manage exercises by cohort.",
+      "compositionsDescription": "Manage your courses and structured course materials.",
+      "myClassesTitle": "My Course Classes",
+      "myCompositionsTitle": "My Courses",
+      "noClasses": "You don't have any classes yet. Create your first class.",
+      "noCompositions": "You don't have any courses yet. Create your first course.",
+      "createClass": "Create a class",
+      "createCourse": "Create a course",
+      "editNotAvailable": "Class editing is not available yet",
+      "invalidClassId": "Invalid class ID",
+      "deleteClassTitle": "Delete class",
+      "deleteClassMessage": "Do you really want to delete this course class? This action is irreversible.",
+      "deleteButton": "Delete",
+      "manageCourses": "Manage courses",
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "inscriptions": {
+      "backToDashboard": "Back to dashboard",
+      "title": "Enrollment management",
+      "subtitle": "Review and validate student access requests to your teaching materials.",
+      "footer": "© {year} XCCM • Intelligent Learning Platform"
+    },
+    "pendingEnrollments": {
+      "loading": "Loading requests...",
+      "emptyTitle": "Everything is up to date!",
+      "emptyDescription": "There are no pending enrollment requests at the moment.",
+      "requestsTitle": "Requests ({count})",
+      "actionRequired": "Action required",
+      "requestedOn": "Requested on {date}",
+      "accept": "Accept",
+      "reject": "Reject",
+      "acceptedSuccess": "Enrollment accepted successfully",
+      "rejectedSuccess": "Enrollment rejected successfully",
+      "operationError": "Operation failed. Please try again.",
+      "student": "Student"
+    },
+    "notifications": {
+      "title": "My Notifications",
+      "subtitle": "Manage your collaboration invitations and other alerts.",
+      "sectionTitle": "Collaboration Invitations",
+      "pendingCount": "{count} pending",
+      "loading": "Loading notifications...",
+      "emptyTitle": "No new notifications",
+      "emptyDescription": "You have no pending invitations at the moment. When a colleague invites you, it will appear here.",
+      "invitedOnCourse": "You have been invited to collaborate on the course",
+      "invitedBy": "Invitation sent by {name}",
+      "receivedOn": "Received on {date}",
+      "untitled": "Untitled",
+      "accept": "Accept",
+      "reject": "Reject",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "acceptSuccess": "Invitation accepted! You can now access the course.",
+      "acceptError": "Error while accepting the invitation.",
+      "rejectSuccess": "Invitation declined.",
+      "rejectError": "Error while declining the invitation."
+    },
+    "manageClassCoursesModal": {
+      "title": "Manage courses in the class",
+      "classLabel": "Class: {name}",
+      "assignedCoursesTitle": "Courses in this class ({count})",
+      "noAssignedCourses": "No course has been added to this class yet.",
+      "availableCoursesTitle": "Available courses ({count})",
+      "noCoursesYet": "You haven't created any courses yet. Please create one first.",
+      "allCoursesAdded": "All your courses are already in this class.",
+      "add": "Add",
+      "remove": "Remove",
+      "published": "Published",
+      "draft": "Draft",
+      "close": "Close",
+      "errorLoading": "Error loading courses",
+      "addSuccess": "Course added to the class",
+      "removeSuccess": "Course removed from the class",
+      "addError": "Unable to add the course to the class",
+      "removeError": "Unable to remove this course"
+    },
+    "createCourseModal": {
+      "move": "Move",
+      "createClassTitle": "Create a class",
+      "createCourseTitle": "Create a course",
+      "description": "Share your knowledge with your students",
+      "titleLabel": "Title {type}",
+      "classType": "for the class",
+      "courseType": "for the course",
+      "titlePlaceholder": "Ex: Systems Architecture",
+      "mainThemeLabel": "Main theme",
+      "selectPlaceholder": "Select...",
+      "customCategoryPlaceholder": "Enter your custom theme",
+      "coverImageLabel": "Cover image",
+      "resourcesLabel": "Resources (PDF, DOC)",
+      "jpgPngHint": "JPG, PNG (Max 2MB)",
+      "removeResource": "Remove",
+      "addResource": "Add a resource",
+      "programDescriptionLabel": "Program description",
+      "programDescriptionPlaceholder": "What will students learn?",
+      "cancel": "Cancel",
+      "createClassAction": "Create class",
+      "createCourseAction": "Create course",
+      "uploadErrorInvalidFile": "Invalid file",
+      "uploadErrorFailed": "Image upload failed",
+      "drag": "Move",
+      "category": {
+        "computerScience": "Computer Science",
+        "mathematics": "Mathematics",
+        "physics": "Physics",
+        "languages": "Languages",
+        "other": "+ Other category"
+      }
+    },
+    "profExercisesCreate": {
+      "loginRequired": "Please sign in",
+      "invalidClassId": "Invalid class ID",
+      "classWithoutCourse": "This class has no course.",
+      "classNotFound": "Class not found.",
+      "classLoadError": "Error while loading class information.",
+      "createSuccess": "Exercise created successfully!",
+      "createError": "Error while creating the exercise",
+      "createUnexpectedError": "Unexpected error while creating the exercise",
+      "cancelConfirm": "Do you really want to cancel creation? All data will be lost.",
+      "previewInfo": "Exercise preview (local data only)",
+      "invalidParamsTitle": "Invalid parameters",
+      "invalidParamsDescription": "The page URL is incorrect.",
+      "backToDashboard": "Back to dashboard",
+      "loadingInfo": "Loading information...",
+      "noCourseTitle": "No linked course",
+      "noCourseDescription": "The class \"{className}\" has no course. Exercises must be linked to a course.",
+      "backToClass": "Back to class",
+      "newExercise": "New exercise",
+      "dashboard": "Dashboard",
+      "createTitle": "Exercise creation",
+      "back": "Back",
+      "preview": "Preview"
+    },
+    "compositionsCard": {
+      "deleteClassTitle": "Delete class",
+      "deleteClassMessage": "Do you really want to delete this course class? This action is irreversible.",
+      "delete": "Delete",
+      "createCourse": "Create a course",
+      "createClass": "Create a class",
+      "manageCourses": "Manage courses",
+      "editCourse": "Edit course",
+      "editClass": "Edit class",
+      "removeCourse": "Remove",
+      "category": "Category:",
+      "theme": "Theme:",
+      "participants": "{count} participants",
+      "courses": "{count} courses",
+      "classes": "{count} classes",
+      "exercises": "{count} exercises",
+      "students": "{count} students",
+      "open": "Open",
+      "closed": "Closed",
+      "archived": "Archived",
+      "draft": "Draft",
+      "totalSummary": "Total : {count} {type} • {exercises} exercises • {students} students"
+    },
+    "profileCard": {
+      "title": "Teacher profile",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "overview": "Overview",
+      "coursesStatsTab": "Course statistics",
+      "photoUploadSuccess": "Photo uploaded successfully!",
+      "photoUploadError": "Photo upload failed",
+      "invalidFile": "Invalid file",
+      "profileUpdateSuccess": "Profile updated successfully!",
+      "profileUpdateError": "Profile save failed",
+      "userIdNotFound": "User ID not found",
+      "nameLabel": "Full name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "city": "City",
+      "university": "University",
+      "grade": "Grade",
+      "certification": "Certification",
+      "current": "Current: {value}",
+      "notSpecified": "Not specified",
+      "students": "{count} students",
+      "publishedCourses": "{count} published courses",
+      "activeStudents": "{count} active students",
+      "participationRate": "Participation rate",
+      "averageProgress": "Average progress",
+      "exercises": "{count} exercises",
+      "completed": "{count} completed",
+      "emailLabel": "Email address",
+      "studentsLabel": "Total students",
+      "none": "None",
+      "nonePublishedCourse": "no published course",
+      "noneActiveStudent": "no active student",
+      "publishedCoursesLabel": "across {count} published courses",
+      "publishedCoursesTitle": "Published courses",
+      "coursesCreated": "courses created",
+      "allCoursesAverage": "average across all courses",
+      "exercisesLabel": "Total exercises",
+      "noneExerciseCreated": "no exercise created",
+      "inCourses": "in {count} courses",
+      "completedStudents": "Completed students",
+      "completedCoursesHint": "have completed their courses",
+      "completionRateLabel": "Completion rate",
+      "completionRateHint": "of students completed",
+      "performanceDistribution": "Student performance distribution",
+      "startTeachingTitle": "Start your teaching journey",
+      "startTeachingDesc": "You have not published any course yet. Create your first course to:",
+      "startTeachingItem1": "Track your students' statistics",
+      "startTeachingItem2": "Analyze learning performance",
+      "startTeachingItem3": "Receive feedback on your content",
+      "startTeachingItem4": "Manage enrollments and participation",
+      "coursesStatsTitle": "Course statistics details",
+      "coursesCount": "{count} courses",
+      "enrolled": "Enrolled",
+      "active": "Active",
+      "participation": "Participation",
+      "progression": "Progress",
+      "rate": "Rate",
+      "completedTitle": "Completed",
+      "exercisesTitle": "Exercises",
+      "enrollments": "Enrollments",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "viewFullDetails": "View full details",
+      "noCourseStats": "No course statistics available",
+      "noCourseStatsHint": "Statistics will appear once your courses have enrolled students.",
+      "createCourse": "Create a course"
+    },
+    "exercises": {
+      "title": "My exercises",
+      "description": "Manage your exercises and monitor grading status.",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing...",
+      "statsExercises": "Exercises",
+      "statsToGrade": "To grade",
+      "statsGraded": "Graded",
+      "searchPlaceholder": "Search an exercise, a course...",
+      "filters": {
+        "all": "All",
+        "pending": "Pending",
+        "graded": "Graded"
+      },
+      "noResults": "No exercises match your search",
+      "noExercises": "No exercises created yet",
+      "createCourseAction": "Create an exercise",
+      "courseUncategorized": "Uncategorized",
+      "noDescription": "No description",
+      "dueDate": "Due date: {date}",
+      "submitted": "Submitted",
+      "pendingSubmissions": "{count} pending",
+      "totalSubmissions": "{count} submissions",
+      "averageScore": "Average",
+      "viewExercises": "Manage",
+      "reviewSubmissions": "Submissions",
+      "editExercise": "Edit",
+      "actions": "Actions",
+      "submissionsStatus": "Submission status",
+      "updates": "Updates",
+      "statusPending": "Pending",
+      "statusGraded": "Graded",
+      "statusOpen": "Open",
+      "statusClosed": "Closed",
+      "statusArchived": "Archived",
+      "loadFailed": "Failed to load exercises",
+      "invalidExercise": "Invalid exercise",
+      "syncSuccess": "{count} exercises refreshed",
+      "backToDashboard": "Back to dashboard",
+      "fallbackCourseTitle": "Untitled course",
+      "foundCount": "{count} exercise(s) found",
+      "lastRefresh": "Last refresh",
+      "lastRefreshSeconds": "{count}s ago",
+      "lastRefreshMinutes": "{count} min ago",
+      "lastRefreshHours": "{count}h ago",
+      "noSubmissions": "No submission",
+      "maxScore": "Max score",
+      "progressSummary": "Submissions: {graded} graded out of {total}",
+      "questionsCount": "{count} questions",
+      "legendPendingHigh": "More than 3 submissions to grade",
+      "legendPendingMedium": "1-3 submissions to grade",
+      "legendPendingDone": "All submissions graded",
+      "legendUpdating": "Updating in progress",
+      "legendUpdated": "Recently updated",
+      "legendAutoRefresh": "Auto-refresh every 30s",
+      "legendActionRefresh": "Click \"Refresh\" to force data refresh",
+      "legendActionSync": "Changes are synchronized across tabs",
+      "legendActionCache": "Exercises are cached for 30s",
+      "statusPublished": "Published"
+    },
+    "exercisePreview": {
+      "loading": "Loading preview...",
+      "notFoundTitle": "Exercise not found",
+      "notFoundDescription": "The requested exercise does not exist or you do not have access to it.",
+      "backToExercises": "Back to exercises",
+      "bannerTitle": "Student Preview Mode",
+      "bannerDescription": "This is a preview of the exercise as students will see it.",
+      "close": "Close",
+      "back": "Back",
+      "dueDate": "Due date: {date}",
+      "maxScore": "Max score: {score} points",
+      "questionCount": "{count} questions",
+      "progressLabel": "Answer progress (simulation)",
+      "progressCount": "{answered} / {total} answered",
+      "typeText": "Free answer",
+      "typeMultipleChoice": "Multiple choice",
+      "typeCode": "Code",
+      "points": "{count} point(s)",
+      "textAnswerPlaceholder": "Type your answer here...",
+      "codeHint": "Write your code in the language of your choice:",
+      "codePlaceholder": "// Your code here...",
+      "questionsAnswered": "{answered} / {total} questions answered",
+      "readyToSubmit": "Ready to submit",
+      "submitDisabledTitle": "Preview mode - submission disabled",
+      "submitPreview": "Submit exercise (Preview)",
+      "previewModeTitle": "Preview Mode",
+      "previewModeDescription": "This is a preview. Entered answers are not saved. This view shows exactly what students will see when opening this exercise."
+    },
+    "exerciseView": {
+      "invalidParamsTitle": "Invalid parameters",
+      "invalidParamsDescription": "The page URL is invalid.",
+      "backToExercises": "Back to exercises",
+      "authRequired": "Please log in",
+      "confirmDelete": "Are you sure you want to delete this exercise? This action is irreversible.",
+      "deleteSuccess": "Exercise deleted successfully",
+      "deleteError": "Error while deleting",
+      "copySuffix": "Copy",
+      "duplicateSuccess": "Exercise duplicated successfully",
+      "duplicateError": "Error while duplicating",
+      "publishInfo": "The exercise is already published (all exercises are published by default).",
+      "publishError": "Error while publishing",
+      "infoMessagePrefix": "Info:",
+      "errorPrefix": "Error:",
+      "closeError": "Error while closing",
+      "downloadPreparing": "Preparing download...",
+      "downloadReady": "File ready for download",
+      "notSet": "Not set",
+      "invalidDate": "Invalid date",
+      "statusUnknown": "Unknown",
+      "statusDraft": "Draft",
+      "statusPublished": "Published",
+      "statusClosed": "Closed",
+      "statusArchived": "Archived",
+      "loadingExercise": "Loading exercise...",
+      "notFoundTitle": "Exercise not found",
+      "notFoundDescription": "The requested exercise does not exist or you do not have access to it.",
+      "retry": "Retry",
+      "backToClass": "Back to class",
+      "breadcrumbs": {
+        "dashboard": "Dashboard",
+        "exercises": "Exercises"
+      },
+      "backToClassExercises": "Back to class exercises",
+      "edit": "Edit",
+      "submissions": "Submissions",
+      "questionCount": "{count} question(s)",
+      "description": "Description",
+      "noDescription": "No description provided.",
+      "maxPoints": "Maximum points",
+      "dueDate": "Due date",
+      "createdOn": "Created on",
+      "questionsTitle": "Questions ({count})",
+      "noQuestion": "No question",
+      "typeText": "Free text",
+      "typeMultipleChoice": "Multiple choice",
+      "typeCode": "Code",
+      "optionsLabel": "Options:",
+      "correctAnswer": "Correct answer:",
+      "manualCorrection": "Manual correction",
+      "manualCorrectionHelp": "The teacher will manually grade this answer.",
+      "explanation": "Explanation:",
+      "noQuestionFound": "No questions found",
+      "noQuestionDescription": "This exercise does not contain any questions yet.",
+      "addQuestions": "Add questions",
+      "actionsTitle": "Actions",
+      "editHelp": "Edit details and questions",
+      "submissionsHelp": "View and grade submissions",
+      "duplicate": "Duplicate",
+      "duplicating": "Duplicating...",
+      "createCopy": "Create a copy",
+      "print": "Print",
+      "linkCopied": "Link copied to clipboard",
+      "share": "Share",
+      "deleting": "Deleting...",
+      "deleteExercise": "Delete exercise"
+    }
+  },
+  "teacherProfile": {
+    "notFoundTitle": "Teacher not found",
+    "notFoundDescription": "This teacher does not exist or has been removed.",
+    "backToLibrary": "Back to library",
+    "teacherFallbackName": "Teacher",
+    "expertTeacher": "Expert teacher",
+    "about": "About",
+    "university": "University / Institution",
+    "location": "Location",
+    "expertiseDomains": "Expertise areas",
+    "academicImpact": "Academic impact",
+    "stats": {
+      "classes": "Classes",
+      "courses": "Courses",
+      "students": "Enrolled students"
+    },
+    "classSectionsTitle": "Course classes",
+    "classesCount": "{count} class(es)",
+    "noClassTitle": "No class available",
+    "noClassDescription": "This teacher has not published any class yet.",
+    "generalTheme": "General",
+    "statusOpen": "Open",
+    "includedCourses": "Included courses ({count})",
+    "noClassCourse": "No course has been added to this class yet.",
+    "freeCoursesTitle": "Free courses",
+    "freeCoursesCount": "{count} course(s)",
+    "freeCoursesDescription": "These courses are published outside of any class and can be accessed directly.",
+    "loadError": "Unable to load profile",
+    "loadErrorToast": "Error while loading profile"
+  },
+  "downloadOptions": {
+    "title": "Download course",
+    "description": "Choose the export format",
+    "pdfOption": {
+      "title": "PDF Format",
+      "description": "Portable document, ideal for printing"
+    },
+    "wordOption": {
+      "title": "Word Format",
+      "description": "Editable document (.docx)"
+    },
+    "pdfOrientation": {
+      "back": "← Back",
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    }
+  }
+}
