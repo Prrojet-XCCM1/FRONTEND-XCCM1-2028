@@ -72,15 +72,12 @@ const MyCoursesPanel: React.FC<MyCoursesPanelProps> = ({ onClose, onLoadCourse }
           accessibleCourseIds.add(enrollment.courseId!);
         });
 
-      const allAccessibleCourses = allCourses.filter((course) =>
-        typeof course.id === 'number' && accessibleCourseIds.has(course.id)
+      // La liste publique donne la version publiée : pour ses propres cours, l'auteur doit voir son brouillon
+      const collaborativeCourses = allCourses.filter((course) =>
+        typeof course.id === 'number' && accessibleCourseIds.has(course.id) && !authorCourses.some((item) => item.id === course.id)
       );
 
-      const fallbackCollaborativeCourses = authorCourses.filter((course) =>
-        typeof course.id === 'number' && accessibleCourseIds.has(course.id) && !allAccessibleCourses.find((item) => item.id === course.id)
-      );
-
-      setCourses([...allAccessibleCourses, ...fallbackCollaborativeCourses]);
+      setCourses([...authorCourses, ...collaborativeCourses]);
     } catch (error) {
       console.error(t('fetchErrorLog'), error);
     } finally {

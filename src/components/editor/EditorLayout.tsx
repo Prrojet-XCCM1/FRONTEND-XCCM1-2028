@@ -304,8 +304,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       });
 
     const mergedCourses = [
-      ...allCourses.filter((course: any) => typeof course.id === 'number' && accessibleCourseIds.has(course.id)),
       ...authorCourses.filter((course: any) => typeof course.id === 'number' && accessibleCourseIds.has(course.id)),
+      ...allCourses.filter((course: any) => typeof course.id === 'number' && accessibleCourseIds.has(course.id)),
     ];
 
     return mergedCourses.filter((course: any, index: number, array: any[]) =>
