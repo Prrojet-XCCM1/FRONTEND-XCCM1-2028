@@ -447,7 +447,6 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       title: '',
       description: '',
       maxScore: 10,
-      dueDate: new Date().toISOString(),
       createdAt: new Date().toISOString(),
       status: 'DRAFT'
     } as ExerciseType;
