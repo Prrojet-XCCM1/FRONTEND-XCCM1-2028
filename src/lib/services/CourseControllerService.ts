@@ -82,6 +82,17 @@ export class CourseControllerService {
         });
     }
     /**
+     * Numéros des cours que la personne connectée aime.
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getLikedCourses(): CancelablePromise<{ data?: Array<number> }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/courses/liked',
+        });
+    }
+    /**
      * @param courseId
      * @returns ApiResponseCourseResponse OK
      * @throws ApiError

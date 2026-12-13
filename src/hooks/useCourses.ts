@@ -1,6 +1,7 @@
 // hooks/useCourses.ts
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { CourseControllerService } from '@/lib';
 
 export interface Course {
@@ -49,29 +50,27 @@ export function useCourses(): UseCoursesReturn {
     const [courses, setCourses] = useState<Course[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const { isAuthenticated, loading: authLoading, user } = useAuth();
     const [localLikes, setLocalLikes] = useState<Set<number>>(new Set());
 
     // Ref pour éviter de re-créer fetchAllCourses à chaque changement de like
     const localLikesRef = useRef<Set<number>>(new Set());
 
-    const saveLikes = useCallback((likes: Set<number>) => {
-        localStorage.setItem('likedCourses', JSON.stringify(Array.from(likes)));
-    }, []);
-
-    // Charger les likes depuis localStorage au démarrage
+    // Les « j'aime » sont ceux du compte connecté, gardés par le serveur
     useEffect(() => {
-        const savedLikes = localStorage.getItem('likedCourses');
-        if (savedLikes) {
-            try {
-                const likedIds = JSON.parse(savedLikes) as number[];
-                const newSet = new Set(likedIds);
-                setLocalLikes(newSet);
-                localLikesRef.current = newSet;
-            } catch (error) {
-                console.error('Erreur lors du chargement des likes:', error);
-            }
+        if (authLoading) return;
+        if (!isAuthenticated) {
+            setLocalLikes(new Set());
+            return;
         }
-    }, []);
+        let annule = false;
+        CourseControllerService.getLikedCourses()
+            .then(response => {
+                if (!annule) setLocalLikes(new Set(response?.data ?? []));
+            })
+            .catch(err => console.error('Erreur lors du chargement des likes:', err));
+        return () => { annule = true; };
+    }, [authLoading, isAuthenticated, user?.id]);
 
     // Synchroniser le ref ET mettre à jour isLiked sur les courses sans re-fetch
     useEffect(() => {
@@ -120,7 +119,7 @@ export function useCourses(): UseCoursesReturn {
         if (localLikesRef.current.has(courseId)) return;
 
         // Optimistic update
-        setLocalLikes(prev => { const s = new Set(prev); s.add(courseId); saveLikes(s); return s; });
+        setLocalLikes(prev => { const s = new Set(prev); s.add(courseId); return s; });
         setCourses(prev => prev.map(c =>
             c.id === courseId ? { ...c, likeCount: (c.likeCount || 0) + 1, isLiked: true } : c
         ));
@@ -134,17 +133,17 @@ export function useCourses(): UseCoursesReturn {
             }
         } catch (err) {
             // Rollback
-            setLocalLikes(prev => { const s = new Set(prev); s.delete(courseId); saveLikes(s); return s; });
+            setLocalLikes(prev => { const s = new Set(prev); s.delete(courseId); return s; });
             setCourses(prev => prev.map(c =>
                 c.id === courseId ? { ...c, likeCount: Math.max(0, (c.likeCount || 0) - 1), isLiked: false } : c
             ));
             throw err;
         }
-    }, [saveLikes]);
+    }, []);
 
     const decrementLike = useCallback(async (courseId: number) => {
         // Optimistic update
-        setLocalLikes(prev => { const s = new Set(prev); s.delete(courseId); saveLikes(s); return s; });
+        setLocalLikes(prev => { const s = new Set(prev); s.delete(courseId); return s; });
         setCourses(prev => prev.map(c =>
             c.id === courseId ? { ...c, likeCount: Math.max(0, (c.likeCount || 0) - 1), isLiked: false } : c
         ));
@@ -158,12 +157,12 @@ export function useCourses(): UseCoursesReturn {
             }
         } catch (err) {
             // Rollback
-            setLocalLikes(prev => { const s = new Set(prev); s.add(courseId); saveLikes(s); return s; });
+            setLocalLikes(prev => { const s = new Set(prev); s.add(courseId); return s; });
             setCourses(prev => prev.map(c =>
                 c.id === courseId ? { ...c, likeCount: (c.likeCount || 0) + 1, isLiked: true } : c
             ));
         }
-    }, [saveLikes]);
+    }, []);
 
     /**
      * Toggle like/unlike — détermine l'action correcte selon l'état actuel
@@ -194,17 +193,11 @@ export function useCourses(): UseCoursesReturn {
     }, []);
 
     const incrementView = useCallback(async (courseId: number) => {
-        const viewedKey = `viewed_${courseId}`;
-        if (sessionStorage.getItem(viewedKey)) return;
-
         try {
-            setCourses(prev => prev.map(course =>
-                course.id === courseId
-                    ? { ...course, viewCount: (course.viewCount || 0) + 1 }
-                    : course
-            ));
-            await CourseControllerService.incrementViewCount(courseId);
-            sessionStorage.setItem(viewedKey, 'true');
+            // Le serveur ne compte qu'une vue par personne : on affiche son total
+            const viewCount = (await CourseControllerService.incrementViewCount(courseId))?.data?.viewCount;
+            if (viewCount === undefined) return;
+            setCourses(prev => prev.map(course => course.id === courseId ? { ...course, viewCount } : course));
         } catch (err) {
             console.error(`❌ Erreur vue cours ${courseId}:`, err);
         }
@@ -248,8 +241,6 @@ export function useCourses(): UseCoursesReturn {
     };
 }
 
-import { useAuth } from '@/contexts/AuthContext';
-
 export function useCourse(courseId: number) {
     const [course, setCourse] = useState<Course | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -259,7 +250,6 @@ export function useCourse(courseId: number) {
     const {
         toggleLike: globalToggleLike,
         incrementDownload: globalIncrementDownload,
-        isLiked: globalIsLiked,
     } = useCourses();
 
     useEffect(() => {
@@ -276,6 +266,7 @@ export function useCourse(courseId: number) {
 
                 const enrichedResponse: any = await CourseControllerService.getEnrichedCourse(courseId);
                 const allResponse: any = await CourseControllerService.getAllCourses();
+                const liked = await CourseControllerService.getLikedCourses().catch(() => null);
 
                 if (enrichedResponse && enrichedResponse.success && enrichedResponse.data) {
                     const enrichedData = enrichedResponse.data;
@@ -287,7 +278,7 @@ export function useCourse(courseId: number) {
                         viewCount: fullCourse?.viewCount ?? enrichedData.viewCount ?? 0,
                         likeCount: fullCourse?.likeCount ?? enrichedData.likeCount ?? 0,
                         downloadCount: fullCourse?.downloadCount ?? enrichedData.downloadCount ?? 0,
-                        isLiked: globalIsLiked(courseId),
+                        isLiked: liked?.data?.includes(Number(courseId)) ?? false,
                     } as Course);
                 }
             } catch (err) {
@@ -299,12 +290,10 @@ export function useCourse(courseId: number) {
         };
 
         const incrementView = async () => {
-            const viewedKey = `viewed_${courseId}`;
-            if (sessionStorage.getItem(viewedKey)) return;
             try {
-                await CourseControllerService.incrementViewCount(courseId);
-                sessionStorage.setItem(viewedKey, 'true');
-                setCourse(prev => prev ? { ...prev, viewCount: (prev.viewCount || 0) + 1 } : prev);
+                // Le serveur ne compte qu'une vue par personne : on affiche son total
+                const viewCount = (await CourseControllerService.incrementViewCount(courseId))?.data?.viewCount;
+                setCourse(prev => prev && viewCount !== undefined ? { ...prev, viewCount } : prev);
             } catch (err) {
                 console.error(`❌ Erreur vue cours ${courseId}:`, err);
             }
