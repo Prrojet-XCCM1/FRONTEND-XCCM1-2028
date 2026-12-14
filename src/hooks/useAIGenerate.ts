@@ -29,6 +29,8 @@ export interface AIGenerateResult {
     agents_used: string[];
     duration_ms: number;
     nodes_generated: Record<string, number>;
+    /** Titles of what the AI could not write: notions, and chapters without all their exercises */
+    missing?: { notions: string[]; exercices: string[] };
   };
 }
 

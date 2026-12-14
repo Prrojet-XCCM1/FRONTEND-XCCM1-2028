@@ -102,6 +102,12 @@ export default function AIGenerateCourseModal({
     reset();
   };
 
+  const missing = result?.generation_meta.missing;
+  const missingParts = [
+    { label: 'Notions à rédiger', titles: missing?.notions ?? [] },
+    { label: 'Chapitres où il manque des exercices', titles: missing?.exercices ?? [] },
+  ].filter(part => part.titles.length > 0);
+
   const showForm = !result && !isGenerating && steps.length === 0;
   const showProgress = isGenerating || (steps.length > 0 && !result);
 
@@ -268,10 +274,28 @@ export default function AIGenerateCourseModal({
           {/* Result preview */}
           {result && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-                <CheckCircle2 size={18} />
-                <span className="text-sm font-semibold">Cours généré avec succès !</span>
-              </div>
+              {missingParts.length === 0 ? (
+                <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                  <CheckCircle2 size={18} />
+                  <span className="text-sm font-semibold">Cours généré avec succès !</span>
+                </div>
+              ) : (
+                <div className="flex items-start gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-amber-800 dark:text-amber-300">
+                  <AlertCircle size={18} className="flex-none mt-0.5" />
+                  <div className="text-sm space-y-2">
+                    <p className="font-semibold">Cours généré, mais il manque des parties</p>
+                    {missingParts.map(part => (
+                      <div key={part.label}>
+                        <p>{part.label} :</p>
+                        <ul className="list-disc pl-5">
+                          {part.titles.map((title, i) => <li key={i}>{title}</li>)}
+                        </ul>
+                      </div>
+                    ))}
+                    <p>Vous pouvez insérer le cours et le compléter vous-même, ou recommencer.</p>
+                  </div>
+                </div>
+              )}
 
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3">
                 <div>
