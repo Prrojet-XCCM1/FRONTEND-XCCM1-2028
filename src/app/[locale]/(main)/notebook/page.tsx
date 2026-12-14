@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
 import { FaPlus, FaSearch, FaBook, FaTrashAlt, FaRegTrashAlt } from 'react-icons/fa';
 import { MdAutoStories } from 'react-icons/md';
 import Image from 'next/image';
-import { NotebookControllerService } from '@/lib';
-import { useAuth } from '@/contexts/AuthContext';
-import { Notebook, Source } from '@/types/notebook';
+import ErreurForum from '@/components/forum/ErreurForum';
+import { Notebook, NotebookService } from '@/lib/services/NotebookService';
+import { getApiErrorMessage } from '@/utils/apiError';
 import toast from 'react-hot-toast';
 
 const NB_BG_IMAGES = [
@@ -24,65 +24,35 @@ const NB_BG_IMAGES = [
 
 const NotebookDashboard = () => {
   const t = useTranslations('notebook');
-  const { user } = useAuth();
+  const format = useFormatter();
+  const router = useRouter();
   const [recentNotebooks, setRecentNotebooks] = useState<Notebook[]>([]);
   const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [notebookIdToDelete, setNotebookIdToDelete] = useState<string | null>(null);
 
-  const fetchNotebooks = async () => {
-    if (!user?.id) return;
+  const charger = useCallback(() => {
+    NotebookService.list().then(r => {
+      setRecentNotebooks(r.data ?? []);
+      setErreur(null);
+    }).catch(error => setErreur(getApiErrorMessage(error, t('loadError')))).finally(() => setLoading(false));
+  }, [t]);
+
+  useEffect(charger, [charger]);
+
+  const creer = async () => {
+    setCreating(true);
     try {
-      setLoading(true);
-      const response = await NotebookControllerService.getUserNotebooks(user.id);
-
-      const mapped: Notebook[] = response.map(nb => {
-        let metadata = { chatHistory: [], studioActivities: [] };
-        try {
-          if (nb.metadata) metadata = JSON.parse(nb.metadata);
-        } catch { /* ignore */ }
-        return {
-          id: nb.id || '',
-          title: nb.title || 'Untitled',
-          sources: [],
-          chatHistory: metadata.chatHistory || [],
-          studioActivities: metadata.studioActivities || [],
-          updatedAt: nb.updatedAt || nb.createdAt || new Date().toISOString()
-        };
-      });
-
-      setRecentNotebooks(mapped);
-
-      const notebooksWithSources = await Promise.all(
-        mapped.map(async (nb) => {
-          try {
-            const apiSources = await NotebookControllerService.getNotebookSources(nb.id);
-            const mappedSources: Source[] = apiSources.map(as => ({
-              id: as.id || crypto.randomUUID(),
-              name: as.name || 'Unknown',
-              type: as.type || 'pdf',
-              selected: true
-            }));
-            return { ...nb, sources: mappedSources };
-          } catch {
-            return nb;
-          }
-        })
-      );
-
-      setRecentNotebooks(notebooksWithSources);
+      const r = await NotebookService.create(t('untitled'));
+      router.push(`/notebook/${r.data!.id}`);
     } catch (error) {
-      console.error('Failed to fetch notebooks:', error);
-      toast.error('Erreur lors du chargement des notebooks');
-    } finally {
-      setLoading(false);
+      toast.error(getApiErrorMessage(error, t('actionError')));
+      setCreating(false);
     }
   };
-
-  useEffect(() => {
-    fetchNotebooks();
-  }, [user?.id]);
 
   const filteredNotebooks = useMemo(
     () => recentNotebooks.filter(nb =>
@@ -101,14 +71,12 @@ const NotebookDashboard = () => {
   const handleExecuteDelete = async () => {
     if (!notebookIdToDelete) return;
     try {
-      await NotebookControllerService.deleteNotebook(notebookIdToDelete);
-      toast.success('Notebook supprimé');
+      await NotebookService.remove(notebookIdToDelete);
       setRecentNotebooks(prev => prev.filter(nb => nb.id !== notebookIdToDelete));
       setIsDeleteModalOpen(false);
       setNotebookIdToDelete(null);
     } catch (error) {
-      console.error('Failed to delete notebook:', error);
-      toast.error('Erreur lors de la suppression');
+      toast.error(getApiErrorMessage(error, t('actionError')));
     }
   };
 
@@ -141,13 +109,13 @@ const NotebookDashboard = () => {
               <div className="flex gap-3 flex-wrap">
                 <div className="bg-white dark:bg-gray-800 shadow-sm border border-purple-100 dark:border-purple-800/50 rounded-2xl px-5 py-3 text-center min-w-[90px]">
                   <p className="text-2xl font-black text-purple-600 dark:text-purple-400">{recentNotebooks.length}</p>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">{t('recent')}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">{t('title')}</p>
                 </div>
                 <div className="bg-white dark:bg-gray-800 shadow-sm border border-purple-100 dark:border-purple-800/50 rounded-2xl px-5 py-3 text-center min-w-[90px]">
                   <p className="text-2xl font-black text-purple-600 dark:text-purple-400">
-                    {recentNotebooks.reduce((acc, nb) => acc + nb.sources.length, 0)}
+                    {recentNotebooks.reduce((acc, nb) => acc + nb.sourceCount, 0)}
                   </p>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">{t('addSource')}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">{t('sources')}</p>
                 </div>
               </div>
             )}
@@ -168,26 +136,26 @@ const NotebookDashboard = () => {
               className="w-full pl-10 pr-4 py-2.5 border border-purple-200 dark:border-purple-800/50 rounded-full bg-white dark:bg-gray-900 focus:ring-2 focus:ring-purple-500 outline-none text-sm shadow-sm"
             />
           </div>
-          <Link href="/notebook/new">
-            <button className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-purple-500/20 transition-all">
+            <button type="button" onClick={creer} disabled={creating} className="disabled:opacity-60 flex items-center gap-2 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-purple-500/20 transition-all">
               <FaPlus className="w-3 h-3" />
               <span>{t('create')}</span>
             </button>
-          </Link>
         </div>
+
+        {erreur && <ErreurForum message={erreur} onRetry={charger} />}
 
         {/* ── Notebooks Grid ──────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
 
           {/* Create New Card */}
-          <Link href="/notebook/new" className="group block">
+          <button type="button" onClick={creer} disabled={creating} className="group block disabled:opacity-60">
             <div className="relative h-60 rounded-2xl overflow-hidden border-2 border-dashed border-purple-300 dark:border-purple-700 bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-900 flex flex-col items-center justify-center cursor-pointer hover:border-purple-500 hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300">
               <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all duration-300 shadow-md">
                 <FaPlus className="w-6 h-6" />
               </div>
               <p className="font-bold text-gray-700 dark:text-gray-300 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">{t('create')}</p>
             </div>
-          </Link>
+          </button>
 
           {/* Loading skeletons */}
           {loading && Array.from({ length: 3 }).map((_, i) => (
@@ -217,8 +185,9 @@ const NotebookDashboard = () => {
                 {/* Delete button */}
                 <button
                   onClick={(e) => confirmDelete(e, nb.id)}
-                  className="absolute top-3 right-3 p-2 bg-black/30 backdrop-blur-sm rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500/80 active:scale-95"
+                  className="absolute top-3 right-3 p-2 bg-black/30 backdrop-blur-sm rounded-full lg:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all hover:bg-red-500/80 active:scale-95"
                   title={t('delete')}
+                  aria-label={t('delete')}
                 >
                   <FaTrashAlt className="w-3 h-3 text-white" />
                 </button>
@@ -230,16 +199,14 @@ const NotebookDashboard = () => {
                       <FaBook className="w-3 h-3 text-white" />
                     </div>
                     <span className="text-[11px] text-purple-300 font-semibold">
-                      {t('sourceCount', { count: nb.sources.length })}
+                      {t('sourceCount', { count: nb.sourceCount })}
                     </span>
                   </div>
                   <h3 className="font-bold text-white text-sm leading-snug line-clamp-2 mb-1.5">
                     {nb.title}
                   </h3>
                   <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">
-                    {new Date(nb.updatedAt).toLocaleDateString('fr-FR', {
-                      day: 'numeric', month: 'short', year: 'numeric'
-                    })}
+                    {format.dateTime(new Date(nb.updatedAt), { dateStyle: 'medium' })}
                   </p>
                 </div>
               </div>
@@ -250,8 +217,7 @@ const NotebookDashboard = () => {
           {!loading && searchQuery && filteredNotebooks.length === 0 && (
             <div className="col-span-full py-16 flex flex-col items-center text-center text-gray-400">
               <FaSearch className="w-8 h-8 mb-4 opacity-40" />
-              <p className="font-bold text-gray-600 dark:text-gray-300">Aucun notebook trouvé</p>
-              <p className="text-sm mt-1">Essayez un autre terme de recherche</p>
+              <p className="font-bold text-gray-600 dark:text-gray-300">{t('noResult')}</p>
             </div>
           )}
 
