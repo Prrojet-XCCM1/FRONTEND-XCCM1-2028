@@ -286,7 +286,7 @@ export class CourseControllerService {
         requestBody: {
             title: string;
             description?: string;
-            content?: string;
+            courseId?: number;
         },
     ): CancelablePromise<any> {
         return __request(OpenAPI, {

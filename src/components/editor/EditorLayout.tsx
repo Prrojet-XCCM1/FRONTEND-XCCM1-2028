@@ -1152,7 +1152,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 <RecommendationsPanel
                   courseTitle={courseTitle}
                   courseDescription={courseDescription}
-                  courseContent={editorInstance?.getText()}
+                  courseId={currentCourseId}
                   onClose={() => setActivePanel(null)}
                   onImportCourse={(id) => {
                     toast.promise(

@@ -10,14 +10,14 @@ interface Recommendation {
     id: number;
     title: string;
     description: string;
-    similarity?: number;
-    metadata?: any;
+    author: string;
+    similarity: number;
 }
 
 interface RecommendationsPanelProps {
     courseTitle: string;
     courseDescription: string;
-    courseContent?: string;
+    courseId: number | null;
     onImportCourse: (courseId: number) => void;
     onClose?: () => void;
 }
@@ -25,7 +25,7 @@ interface RecommendationsPanelProps {
 export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
     courseTitle,
     courseDescription,
-    courseContent,
+    courseId,
     onClose,
 }) => {
     const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
@@ -40,7 +40,7 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
             const response = await CourseControllerService.getRecommendations({
                 title: courseTitle,
                 description: courseDescription,
-                content: courseContent
+                courseId: courseId ?? undefined
             });
             const data = (response as any).data || response;
             setRecommendations(data || []);
@@ -53,13 +53,13 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
         }
     };
 
-    // Auto-fetch on title/description/content change (debounced)
+    // Auto-fetch on title/description change (debounced)
     useEffect(() => {
         const timer = setTimeout(() => {
             fetchRecommendations();
         }, 3000);
         return () => clearTimeout(timer);
-    }, [courseTitle, courseDescription, courseContent]);
+    }, [courseTitle, courseDescription, courseId]);
 
     // Mapping Recommendation -> Course : on réutilise EXACTEMENT le rendu du panneau
     // "Importer des connaissances" (drag & drop + décomposition en granules via XCSM,
@@ -72,20 +72,15 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
         views: 0,
         likes: 0,
         downloads: 0,
-        author: { name: 'Bibliothèque XCCM', image: '/images/blog/author-01.png' },
+        author: { name: rec.author, image: '/images/blog/author-01.png' },
         conclusion: '',
         learningObjectives: [],
         sections: [],
     }));
 
-    // Badge de similarité par cours : score réel calculé par le LLM (distance
-    // cosinus -> pourcentage). Fallback 85% si le service ne le fournit pas.
     const similarityById: Record<number, number> = {};
     recommendations.forEach((rec) => {
-        const score = rec.similarity ?? rec.metadata?.similarity ?? rec.metadata?.score;
-        similarityById[rec.id] = typeof score === 'number'
-            ? Math.round(score <= 1 ? score * 100 : score)
-            : 85;
+        similarityById[rec.id] = rec.similarity;
     });
 
     // Pendant le tout premier chargement : skeleton dédié (feedback de loading).
