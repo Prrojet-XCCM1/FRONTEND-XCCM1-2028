@@ -986,7 +986,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               isSynced={collabSynced}
               collabUser={collabUser}
             >
-              <CollaborationSync editorRef={editorRef} editorInstance={editorInstance} yjsEnabled={COLLAB_ENABLED && !!ydoc} />
+              <CollaborationSync editorInstance={editorInstance} yjsEnabled={COLLAB_ENABLED && !!ydoc} />
             </MainEditor>
           </main>
 

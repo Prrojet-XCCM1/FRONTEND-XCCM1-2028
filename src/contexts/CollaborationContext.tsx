@@ -23,6 +23,9 @@ interface CollaborationContextType {
     collaborators: Collaborator[];
 }
 
+/** Sans nouvelles pendant 2 minutes, le serveur considère que la personne est partie. */
+const HEARTBEAT_MS = 40_000;
+
 const CollaborationContext = createContext<CollaborationContextType | undefined>(undefined);
 
 export const CollaborationProvider = ({
@@ -77,6 +80,29 @@ export const CollaborationProvider = ({
             // Ignore presence ping failure
         }
 
+        const heartbeat = setInterval(() => {
+            if (!stompClient.connected) return;
+            stompClient.publish({
+                destination: `/app/projet/${courseId}/action`,
+                body: JSON.stringify({ type: 'HEARTBEAT' }),
+            });
+        }, HEARTBEAT_MS);
+
+        const addOnline = (userEmail: string, userName: string | undefined, announce: boolean) => {
+            const firstName = userName?.trim() || userEmail.split('@')[0];
+            setCollaborators(prev => {
+                const known = prev.find(c => c.email === userEmail);
+                if (known?.status === 'ONLINE') return prev;
+                if (announce) {
+                    setTimeout(() => {
+                        toast.success(`${firstName} a rejoint la session`, { id: `join-${userEmail}` });
+                    }, 0);
+                }
+                const collaborator: Collaborator = { id: userEmail, email: userEmail, firstName, lastName: '', status: 'ONLINE' };
+                return known ? prev.map(c => c.email === userEmail ? collaborator : c) : [...prev, collaborator];
+            });
+        };
+
         // Subscribe to the presence topic (JOIN/LEAVE) — évite la double souscription au canal principal
         const subscription = stompClient.subscribe(
             `/topic/projet/${courseId}/presence`,
@@ -88,20 +114,7 @@ export const CollaborationProvider = ({
                     if (!userEmail || userEmail === user?.email) return;
 
                     if (type === 'JOIN') {
-                        const newCollab: Collaborator = {
-                            id: userEmail,
-                            email: userEmail,
-                            firstName: userName || userEmail.split('@')[0],
-                            lastName: '',
-                            status: 'ONLINE',
-                        };
-                        setCollaborators(prev => {
-                            if (prev.find(c => c.email === userEmail)) return prev;
-                            setTimeout(() => {
-                                toast.success(`${newCollab.firstName} a rejoint la session`, { id: `join-${userEmail}` });
-                            }, 0);
-                            return [...prev, newCollab];
-                        });
+                        addOnline(userEmail, userName, true);
                     } else if (type === 'LEAVE') {
                         setCollaborators(prev =>
                             prev.map(c => c.email === userEmail ? { ...c, status: 'OFFLINE' } : c)
@@ -113,10 +126,22 @@ export const CollaborationProvider = ({
             }
         );
 
+        // Réponse unique : les personnes arrivées avant nous
+        const presentSub = stompClient.subscribe(`/app/projet/${courseId}/presents`, (message) => {
+            try {
+                (JSON.parse(message.body) as { userEmail: string; userName?: string }[])
+                    .forEach(p => addOnline(p.userEmail, p.userName, false));
+            } catch (e) {
+                // Ignore parsing errors
+            }
+        });
+
         // Subscribe to personal error queue as mentioned in backend guide
         const errorSub = stompClient.subscribe('/user/queue/errors', (message) => {
             try {
                 const error = JSON.parse(message.body);
+                // Un élément verrouillé est montré dans l'éditeur par CollaborationSync
+                if (error.nodeKey) return;
                 toast.error('Erreur de collaboration : ' + (error.content || error.message || 'Action non autorisée'));
             } catch (e) {
                 toast.error('Erreur non autorisée lors de la collaboration.');
@@ -124,6 +149,8 @@ export const CollaborationProvider = ({
         });
 
         return () => {
+            clearInterval(heartbeat);
+            presentSub.unsubscribe();
             subscription.unsubscribe();
             errorSub.unsubscribe();
         };
