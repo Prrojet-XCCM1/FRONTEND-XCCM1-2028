@@ -34,7 +34,6 @@ export function useTeacherInvitations() {
             return;
         }
 
-        setIsLoading(true);
         try {
             const resp = await EnrollmentControllerService.getMyEnrollments();
             const list = resp.data || [];

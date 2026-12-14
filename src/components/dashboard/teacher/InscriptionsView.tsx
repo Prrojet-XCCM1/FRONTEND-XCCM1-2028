@@ -1,5 +1,6 @@
 'use client';
 
+import PendingClassRequests from '@/components/dashboard/PendingClassRequests';
 import PendingEnrollmentsList from '@/components/dashboard/PendingEnrollmentsList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -69,6 +70,7 @@ export default function InscriptionsView() {
 
                 {/* List Container */}
                 <div id="inscriptions-list" className="bg-white/70 dark:bg-gray-800/50 backdrop-blur-sm rounded-3xl p-2 sm:p-6 shadow-xl shadow-purple-500/5 border border-white dark:border-gray-700">
+                    <PendingClassRequests />
                     <PendingEnrollmentsList />
                 </div>
 

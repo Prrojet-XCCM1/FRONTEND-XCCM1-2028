@@ -14,5 +14,7 @@ export type EnrichedCourseResponse = {
     viewCount?: number;
     likeCount?: number;
     downloadCount?: number;
+    /** Contenu de l'éditeur : ce que cette personne peut lire. */
+    content?: Record<string, any>;
 };
 

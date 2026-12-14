@@ -54,10 +54,13 @@ function SidebarLayoutInner({ children, role }: Props) {
 
     const getActiveTab = () => {
         if (!pathname) return 'accueil';
+        if (pathname.includes('/forum/')) return 'classes';
         if (role === 'student') {
             if (pathname.includes('/profil')) return 'profil';
             if (pathname.includes('/cours')) return 'cours';
             if (pathname.includes('/echeances')) return 'echeances';
+            if (pathname.includes('/classes')) return 'classes';
+            if (pathname.includes('/notifications')) return 'notifications';
             return 'accueil';
         } else {
             const tab = searchParams?.get('tab');

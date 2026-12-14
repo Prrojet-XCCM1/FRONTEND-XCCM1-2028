@@ -6,26 +6,8 @@ import { EnrollmentControllerService } from '@/lib/services/EnrollmentController
 import { Check, X, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTeacherInvitations } from '@/hooks/useTeacherInvitations';
-import { ApiError } from '@/lib/core/ApiError';
+import NotificationsList from '@/components/notifications/NotificationsList';
 import { useTranslations } from 'next-intl';
-
-const getApiErrorMessage = (error: unknown, fallback: string) => {
-    if (error instanceof ApiError) {
-        const body = error.body;
-        if (body && typeof body === 'object') {
-            return body.message || body.error || fallback;
-        }
-        if (typeof body === 'string' && body.trim()) {
-            return body;
-        }
-    }
-
-    if (error instanceof Error && error.message) {
-        return error.message;
-    }
-
-    return fallback;
-};
 
 export default function NotificationsView() {
     const router = useRouter();
@@ -106,6 +88,7 @@ export default function NotificationsView() {
                 </div>
             </div>
 
+            {invitations.length > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-purple-100 dark:border-gray-700 overflow-hidden">
                 <div className="p-4 border-b border-purple-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex items-center justify-between">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
@@ -118,16 +101,7 @@ export default function NotificationsView() {
                 </div>
 
                 <div className="divide-y divide-gray-100 dark:divide-gray-700">
-                    {invitations.length === 0 ? (
-                        <div className="px-6 py-12 text-center">
-                            <Bell className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{t('emptyTitle')}</h3>
-                            <p className="text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-                                {t('emptyDescription')}
-                            </p>
-                        </div>
-                    ) : (
-                        invitations.map((inv) => (
+                    {invitations.map((inv) => (
                             <div key={inv.id} className="p-4 sm:p-6 hover:bg-gray-50 dark:hover:bg-gray-800/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div className="flex items-start gap-4">
                                     <div className="h-10 w-10 rounded-full bg-purple-100 dark:bg-purple-900/50 flex flex-shrink-0 items-center justify-center">
@@ -181,10 +155,12 @@ export default function NotificationsView() {
                                     )}
                                 </div>
                             </div>
-                        ))
-                    )}
+                    ))}
                 </div>
             </div>
+            )}
+
+            <NotificationsList />
         </div>
     );
 }

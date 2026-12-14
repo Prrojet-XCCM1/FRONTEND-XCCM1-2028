@@ -31,6 +31,7 @@ interface CompositionsCardProps {
   onChangeStatus?: (classId: string, status: ClassStatus) => Promise<void>;
   onEdit?: (id: string) => void;
   onViewComments?: (courseId: string) => void;
+  onOpenForum?: (classId: string) => void;
   title?: string;
 }
 
@@ -74,6 +75,7 @@ export default function CompositionsCard({
   onChangeStatus,
   onEdit,
   onViewComments,
+  onOpenForum,
   title,
 }: CompositionsCardProps) {
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; id: string | null }>({
@@ -213,6 +215,15 @@ export default function CompositionsCard({
                     onClick={() => onViewComments(composition.id)}
                     className="p-2 text-teal-600 hover:bg-teal-100 dark:hover:bg-teal-900/30 rounded-lg transition-colors border border-transparent hover:border-teal-200 dark:hover:border-teal-800"
                     title="Voir les commentaires des participants"
+                  >
+                    <MessageCircle size={20} />
+                  </button>
+                )}
+                {onOpenForum && (
+                  <button
+                    onClick={() => onOpenForum(composition.id)}
+                    className="p-2 text-teal-600 hover:bg-teal-100 dark:hover:bg-teal-900/30 rounded-lg transition-colors border border-transparent hover:border-teal-200 dark:hover:border-teal-800"
+                    title="Forum de la classe"
                   >
                     <MessageCircle size={20} />
                   </button>

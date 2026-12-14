@@ -185,7 +185,9 @@
       "home": "Home",
       "profile": "My profile",
       "courses": "My courses",
-      "deadlines": "Deadlines"
+      "deadlines": "Deadlines",
+      "classes": "My classes",
+      "notifications": "Notifications"
     },
     "teacher": {
       "home": "Home",
@@ -2182,7 +2184,8 @@
       "acceptedSuccess": "Enrollment accepted successfully",
       "rejectedSuccess": "Enrollment rejected successfully",
       "operationError": "Operation failed. Please try again.",
-      "student": "Student"
+      "student": "Student",
+      "classRequestsTitle": "Requests to join your classes ({count})"
     },
     "notifications": {
       "title": "My Notifications",
@@ -2190,8 +2193,6 @@
       "sectionTitle": "Collaboration Invitations",
       "pendingCount": "{count} pending",
       "loading": "Loading notifications...",
-      "emptyTitle": "No new notifications",
-      "emptyDescription": "You have no pending invitations at the moment. When a colleague invites you, it will appear here.",
       "invitedOnCourse": "You have been invited to collaborate on the course",
       "invitedBy": "Invitation sent by {name}",
       "receivedOn": "Received on {date}",
@@ -2577,5 +2578,81 @@
       "portrait": "Portrait",
       "landscape": "Landscape"
     }
+  },
+  "forum": {
+    "title": "Class forum",
+    "backToClasses": "My classes",
+    "backToForum": "Forum: {name}",
+    "newTopic": "New topic",
+    "empty": "No topic yet. Ask the first question.",
+    "readOnly": "This class is archived: the forum can still be read, but no longer changed.",
+    "replies": "{count, plural, =0 {No reply} one {# reply} other {# replies}}",
+    "resolved": "Resolved",
+    "markResolved": "Mark as resolved",
+    "pinned": "Pinned",
+    "pin": "Pin",
+    "teacher": "Teacher",
+    "admin": "Administrator",
+    "deletedAccount": "Deleted account",
+    "topicTitle": "Title",
+    "message": "Message",
+    "course": "Related course (optional)",
+    "noCourse": "None in particular",
+    "element": "Part of the course (optional)",
+    "wholeCourse": "Whole course",
+    "publish": "Publish",
+    "yourReply": "Your reply",
+    "reply": "Reply",
+    "edit": "Edit",
+    "edited": "(edited)",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteTopic": "Delete the topic",
+    "deleteTopicConfirm": "The topic and all its replies will be deleted. This cannot be undone.",
+    "deleteMessage": "Delete the message",
+    "deleteMessageConfirm": "This cannot be undone.",
+    "page": "Page {page} / {total}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "loadError": "Unable to load the forum.",
+    "sendError": "Sending failed. Please try again."
+  },
+  "notifications": {
+    "title": "My notifications",
+    "subtitle": "Forum, enrollments and graded work.",
+    "listTitle": "Recent activity",
+    "empty": "No notification yet.",
+    "markAllRead": "Mark all as read",
+    "unread": "Unread",
+    "someone": "Someone",
+    "loadError": "Unable to load notifications.",
+    "types": {
+      "NEW_TOPIC": "{actor} opened the topic “{title}”",
+      "TOPIC_REPLY": "{actor} replied in “{title}”",
+      "ENROLLMENT_REQUEST": "{actor} asks to join “{title}”",
+      "ENROLLMENT_ACCEPTED": "Your enrollment in “{title}” was accepted",
+      "ENROLLMENT_REJECTED": "Your enrollment in “{title}” was rejected",
+      "COURSE_INVITATION": "{actor} invites you to collaborate on the course “{title}”",
+      "SUBMISSION_GRADED": "Your work “{title}” has been graded"
+    }
+  },
+  "studentClasses": {
+    "title": "My classes",
+    "subtitle": "Each class gives access to its courses and its forum.",
+    "noClass": "You are not in any class.",
+    "status": {
+      "APPROVED": "Accepted",
+      "PENDING": "Pending",
+      "REJECTED": "Rejected",
+      "INVITED": "Invitation"
+    },
+    "forum": "Forum",
+    "cancelRequest": "Cancel the request",
+    "cancelled": "Request cancelled",
+    "openClasses": "Open classes",
+    "courses": "{count, plural, =0 {no course} one {# course} other {# courses}}",
+    "join": "Ask to join",
+    "requested": "Request sent to the teacher",
+    "loadError": "Operation failed. Please try again."
   }
 }

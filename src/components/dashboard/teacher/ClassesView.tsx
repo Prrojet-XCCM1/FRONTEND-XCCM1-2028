@@ -255,6 +255,7 @@ export default function ClassesView({ mode = 'classes' }: ClassesViewProps) {
               onManageClassCourses={mode === 'classes' ? handleOpenManageCoursesForClass : undefined}
               onAssignToClass={mode === 'compositions' ? handleOpenAssignModal : undefined}
               onViewComments={mode === 'compositions' ? handleOpenCommentsModal : undefined}
+              onOpenForum={mode === 'classes' ? (id) => router.push(`/forum/classes/${parseId(id)}`) : undefined}
               onChangeStatus={mode === 'classes'
                 ? (id, status) => handleChangeClassStatus(id, status as any)
                 : (id, status) => handleChangeCourseStatus(id, status === 'OPEN' ? 'PUBLISHED' : status === 'CLOSED' ? 'DRAFT' : 'ARCHIVED')

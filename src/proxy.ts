@@ -41,7 +41,7 @@ export function proxy(request: NextRequest) {
   const isDashboardStudent = pathname.startsWith('/etudashboard');
   const isDashboardAdmin = pathname.startsWith('/admindashboard');
   const isDashboardTeacher = pathname.startsWith('/profdashboard') || pathname.startsWith('/editor');
-  const isProtected = isDashboardStudent || isDashboardTeacher;
+  const isProtected = isDashboardStudent || isDashboardTeacher || pathname.startsWith('/forum');
 
   if (!token) {
     if (isProtected) {

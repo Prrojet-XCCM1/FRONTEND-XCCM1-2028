@@ -185,7 +185,9 @@
       "home": "Accueil",
       "profile": "Mon profil",
       "courses": "Mes cours",
-      "deadlines": "Echeances"
+      "deadlines": "Echeances",
+      "classes": "Mes classes",
+      "notifications": "Notifications"
     },
     "teacher": {
       "home": "Accueil",
@@ -2183,7 +2185,8 @@
       "acceptedSuccess": "Enrôlement accepté avec succès",
       "rejectedSuccess": "Enrôlement rejeté avec succès",
       "operationError": "Erreur lors de l'opération. Veuillez réessayer.",
-      "student": "Étudiant"
+      "student": "Étudiant",
+      "classRequestsTitle": "Demandes pour vos classes ({count})"
     },
     "notifications": {
       "title": "Mes Notifications",
@@ -2191,8 +2194,6 @@
       "sectionTitle": "Invitations de Collaboration",
       "pendingCount": "{count} en attente",
       "loading": "Chargement des notifications...",
-      "emptyTitle": "Aucune nouvelle notification",
-      "emptyDescription": "Vous n'avez aucune invitation en attente pour le moment. Lorsqu'un collègue vous invitera, elle apparaîtra ici.",
       "invitedOnCourse": "Vous avez été invité à collaborer sur le cours",
       "invitedBy": "Invitation envoyée par {name}",
       "receivedOn": "Reçue le {date}",
@@ -2579,5 +2580,81 @@
       "portrait": "Portrait",
       "landscape": "Paysage"
     }
+  },
+  "forum": {
+    "title": "Forum de la classe",
+    "backToClasses": "Mes classes",
+    "backToForum": "Forum : {name}",
+    "newTopic": "Nouveau sujet",
+    "empty": "Aucun sujet pour le moment. Posez la première question.",
+    "readOnly": "Cette classe est archivée : le forum se lit encore, mais ne peut plus être modifié.",
+    "replies": "{count, plural, =0 {Aucune réponse} one {# réponse} other {# réponses}}",
+    "resolved": "Résolu",
+    "markResolved": "Marquer comme résolu",
+    "pinned": "Épinglé",
+    "pin": "Épingler",
+    "teacher": "Enseignant",
+    "admin": "Administrateur",
+    "deletedAccount": "Compte supprimé",
+    "topicTitle": "Titre",
+    "message": "Message",
+    "course": "Cours concerné (facultatif)",
+    "noCourse": "Aucun en particulier",
+    "element": "Partie du cours (facultatif)",
+    "wholeCourse": "Tout le cours",
+    "publish": "Publier",
+    "yourReply": "Votre réponse",
+    "reply": "Répondre",
+    "edit": "Modifier",
+    "edited": "(modifié)",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "deleteTopic": "Supprimer le sujet",
+    "deleteTopicConfirm": "Le sujet et toutes ses réponses seront supprimés. Cette action est irréversible.",
+    "deleteMessage": "Supprimer le message",
+    "deleteMessageConfirm": "Cette action est irréversible.",
+    "page": "Page {page} / {total}",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "loadError": "Impossible de charger le forum.",
+    "sendError": "L'envoi a échoué. Veuillez réessayer."
+  },
+  "notifications": {
+    "title": "Mes notifications",
+    "subtitle": "Forum, inscriptions et copies corrigées.",
+    "listTitle": "Activité récente",
+    "empty": "Aucune notification pour le moment.",
+    "markAllRead": "Tout marquer comme lu",
+    "unread": "Non lue",
+    "someone": "Quelqu'un",
+    "loadError": "Impossible de charger les notifications.",
+    "types": {
+      "NEW_TOPIC": "{actor} a ouvert le sujet « {title} »",
+      "TOPIC_REPLY": "{actor} a répondu dans « {title} »",
+      "ENROLLMENT_REQUEST": "{actor} demande à rejoindre « {title} »",
+      "ENROLLMENT_ACCEPTED": "Votre inscription à « {title} » est acceptée",
+      "ENROLLMENT_REJECTED": "Votre inscription à « {title} » est refusée",
+      "COURSE_INVITATION": "{actor} vous invite à collaborer au cours « {title} »",
+      "SUBMISSION_GRADED": "Votre copie « {title} » est corrigée"
+    }
+  },
+  "studentClasses": {
+    "title": "Mes classes",
+    "subtitle": "Chaque classe donne accès à ses cours et à son forum.",
+    "noClass": "Vous n'êtes dans aucune classe.",
+    "status": {
+      "APPROVED": "Acceptée",
+      "PENDING": "En attente",
+      "REJECTED": "Refusée",
+      "INVITED": "Invitation"
+    },
+    "forum": "Forum",
+    "cancelRequest": "Annuler la demande",
+    "cancelled": "Demande annulée",
+    "openClasses": "Classes ouvertes",
+    "courses": "{count, plural, =0 {aucun cours} one {# cours} other {# cours}}",
+    "join": "Demander à rejoindre",
+    "requested": "Demande envoyée à l'enseignant",
+    "loadError": "L'opération a échoué. Veuillez réessayer."
   }
 }

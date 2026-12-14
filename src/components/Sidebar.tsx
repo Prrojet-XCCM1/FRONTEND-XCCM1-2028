@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, User, BookOpen, Calendar, Users as LucideUsers, FileText, FolderOpen, Bell } from 'lucide-react';
+import { Home, User, BookOpen, Calendar, Users as LucideUsers, FileText, FolderOpen, Bell, School } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { usePendingCount } from '@/hooks/usePendingCount';
 import { useTeacherInvitations } from '@/hooks/useTeacherInvitations';
+import { useNotifications } from '@/contexts/NotificationsContext';
 
 interface SidebarProps {
   userRole: 'student' | 'professor';
@@ -21,6 +22,9 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
   const [photoUrl, setPhotoUrl] = useState<string>('/images/pp.jpeg');
   const { pendingCount } = usePendingCount();
   const { invitationsCount } = useTeacherInvitations();
+  const { unread } = useNotifications();
+  // Une invitation a aussi sa notification, mais elle attend encore une réponse quand celle-ci est lue
+  const notificationsCount = Math.max(unread, invitationsCount);
 
   useEffect(() => {
     const currentUser = localStorage.getItem('currentUser');
@@ -40,7 +44,9 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
     { id: 'accueil', label: t('student.home'), icon: Home, href: '/etudashboard' },
     { id: 'profil', label: t('student.profile'), icon: User, href: '/etudashboard/profil' },
     { id: 'cours', label: t('student.courses'), icon: BookOpen, href: '/etudashboard/cours' },
+    { id: 'classes', label: t('student.classes'), icon: School, href: '/etudashboard/classes' },
     { id: 'echeances', label: t('student.deadlines'), icon: Calendar, href: '/etudashboard/echeances' },
+    { id: 'notifications', label: t('student.notifications'), icon: Bell, href: '/etudashboard/notifications' },
   ];
 
   const professorMenuItems = [
@@ -116,9 +122,9 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
                       {pendingCount > 9 ? '9+' : pendingCount}
                     </span>
                   )}
-                  {item.id === 'notifications' && invitationsCount > 0 && (
+                  {item.id === 'notifications' && notificationsCount > 0 && (
                     <span className="bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center animate-pulse shadow-sm">
-                      {invitationsCount > 9 ? '9+' : invitationsCount}
+                      {notificationsCount > 9 ? '9+' : notificationsCount}
                     </span>
                   )}
                 </Link>
