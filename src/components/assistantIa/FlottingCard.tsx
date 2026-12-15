@@ -1,17 +1,30 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { MessageCircle, X, Send, Bot, Loader2, Maximize2, Minimize2, Square } from 'lucide-react';
+import { X, Send, Bot, Loader2, Maximize2, Minimize2, Square, History, SquarePen, Trash2, ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { ChatService } from '@/lib2/services/ChatService';
 import { CancelError } from '@/lib2/core/CancelablePromise';
+import { ApiError } from '@/lib2/core/ApiError';
+import { ConversationService, Conversation } from '@/lib/services/ConversationService';
+import { getAuthToken } from '@/utils/authHelpers';
 import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
+
+/** Conversation en cours, reprise après un rechargement de la page. */
+const CONVERSATION_KEY = 'xccm-chatbot-conversation';
+/** Messages précédents envoyés au chatbot par un visiteur : sans compte, rien n'est enregistré. */
+const VISITOR_HISTORY = 6;
 
 interface Message {
   role: 'assistant' | 'user';
   content: string;
   loading?: boolean;
+  /** Bienvenue, suggestions, erreurs : affichés seulement, jamais envoyés au chatbot ni enregistrés. */
+  local?: boolean;
+  /** Personne connectée, mais le chatbot n'a pas pu enregistrer l'échange. */
+  notSaved?: boolean;
   metadata?: {
     agent_type?: string;
     confidence_score?: number;
@@ -22,14 +35,22 @@ interface Message {
 }
 
 export default function AIChatWidget() {
+  const t = useTranslations('chatbot');
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
+      local: true,
       content: 'Bonjour ! Je suis votre assistant éducatif XCCM. Posez-moi une question sur les mathématiques, physique, informatique, ou d\'autres disciplines.',
     }
   ]);
+  const [welcome, setWelcome] = useState<Message[]>(messages);
+  /** Jeton lu à l'ouverture : sans lui, rien n'est enregistré. */
+  const [token, setToken] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [history, setHistory] = useState<Conversation[] | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -78,15 +99,70 @@ export default function AIChatWidget() {
         }
 
         // Mettre à jour le message de bienvenue personnalisé
-        setMessages([{
+        const bienvenue: Message[] = [{
           role: 'assistant',
+          local: true,
           content: `Bonjour ${parsedUser.firstName || ''} ! Je suis votre assistant éducatif XCCM. Comment puis-je vous aider aujourd'hui ?`
-        }]);
+        }];
+        setWelcome(bienvenue);
+        setMessages(bienvenue);
       } catch (e) {
         console.error('Erreur parsing user data:', e);
       }
     }
+
+    // Reprendre la conversation en cours : elle est enregistrée par le backend
+    const jeton = getAuthToken();
+    setToken(jeton);
+    const enCours = localStorage.getItem(CONVERSATION_KEY);
+    if (jeton && enCours) {
+      ouvrirConversation(enCours);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const changerConversation = (id: string | null) => {
+    setConversationId(id);
+    if (id) localStorage.setItem(CONVERSATION_KEY, id);
+    else localStorage.removeItem(CONVERSATION_KEY);
+  };
+
+  /** Une conversation absente, ou d'un autre compte ouvert avant sur ce navigateur, est oubliée. */
+  const ouvrirConversation = (id: string) => {
+    ConversationService.get(id).then(r => {
+      if (!r.data) return;
+      changerConversation(id);
+      setMessages(r.data.messages.map(m => ({
+        role: m.role === 'USER' ? 'user' as const : 'assistant' as const,
+        content: m.content,
+      })));
+      setShowHistory(false);
+    }).catch(() => changerConversation(null));
+  };
+
+  const nouvelleConversation = () => {
+    if (isLoading) return;
+    changerConversation(null);
+    setMessages(welcome);
+    setShowHistory(false);
+  };
+
+  const ouvrirHistorique = () => {
+    setShowHistory(true);
+    setHistory(null);
+    ConversationService.list().then(r => setHistory(r.data ?? [])).catch(() => setHistory([]));
+  };
+
+  const supprimerConversation = (c: Conversation) => {
+    if (!window.confirm(t('confirmDelete', { title: c.title }))) return;
+    ConversationService.remove(c.id).then(() => {
+      setHistory(h => (h ?? []).filter(x => x.id !== c.id));
+      if (c.id === conversationId) {
+        changerConversation(null);
+        setMessages(welcome);
+      }
+    }).catch(() => window.alert(t('deleteError')));
+  };
 
 
 
@@ -171,6 +247,12 @@ export default function AIChatWidget() {
     const trimmedInput = input.trim();
     if (!trimmedInput || isLoading) return;
 
+    // Sans compte, la page garde la conversation et l'envoie ; avec un compte, le chatbot la lit dans le backend
+    const precedents = token ? undefined : messages
+      .filter(m => !m.local && !m.loading && m.content)
+      .slice(-VISITOR_HISTORY)
+      .map(m => ({ role: m.role, content: m.content }));
+
     // Ajouter le message de l'utilisateur
     setMessages(prev => [...prev, { role: 'user', content: trimmedInput }]);
     setInput('');
@@ -190,14 +272,13 @@ export default function AIChatWidget() {
         question: trimmedInput,
         user_role: userRole,
         discipline: selectedDiscipline as any,
-        user_id: `user_${Date.now()}`,
-        // Vous pouvez ajouter d'autres paramètres optionnels
-        // course_context: "Votre contexte de cours ici",
-        // difficulty_level: "intermediate",
-      });
+        conversation_id: (token && conversationId) || undefined,
+        conversation_history: precedents,
+      }, token ?? undefined);
       requestRef.current = request;
       const response = await request;
       requestRef.current = null;
+      if (response.conversation_id) changerConversation(response.conversation_id);
 
       // Remplacer le message de chargement par la réponse
       const answer = typeof response === 'string'
@@ -208,6 +289,7 @@ export default function AIChatWidget() {
         newMessages[newMessages.length - 1] = {
           role: 'assistant',
           content: answer || 'Désolé, je n\'ai pas pu générer de réponse.',
+          notSaved: Boolean(token) && !response.conversation_id,
           metadata: {
             agent_type: response.agent_type,
             confidence_score: response.confidence_score,
@@ -224,6 +306,7 @@ export default function AIChatWidget() {
         setTimeout(() => {
           setMessages(prev => [...prev, {
             role: 'assistant',
+            local: true,
             content: 'Vous pourriez aussi me demander :',
             metadata: {
               follow_up_questions: response.follow_up_questions
@@ -238,18 +321,25 @@ export default function AIChatWidget() {
         console.error('Erreur API:', error);
       }
 
+      // Conversation supprimée depuis un autre onglet : la question suivante en commence une autre
+      if (error instanceof ApiError && error.status === 404) changerConversation(null);
+
       // Remplacer le message de chargement par un message d'erreur
       setMessages(prev => {
         const newMessages = [...prev];
         if (error instanceof CancelError) {
           newMessages[newMessages.length - 1] = {
             role: 'assistant',
+            local: true,
             content: 'La réflexion a été arrêtée par l\'utilisateur.',
           };
         } else {
+          // Le chatbot explique : session expirée, conversation supprimée ailleurs, assistant indisponible
+          const explication = error instanceof ApiError ? error.body?.error?.message : undefined;
           newMessages[newMessages.length - 1] = {
             role: 'assistant',
-            content: 'Désolé, une erreur est survenue lors de la communication avec l\'assistant. Veuillez réessayer.',
+            local: true,
+            content: explication || 'Désolé, une erreur est survenue lors de la communication avec l\'assistant. Veuillez réessayer.',
           };
         }
         return newMessages;
@@ -348,6 +438,27 @@ export default function AIChatWidget() {
               </div>
             </div>
             <div className="flex items-center">
+              {token && (
+                <>
+                  <button
+                    onClick={showHistory ? () => setShowHistory(false) : ouvrirHistorique}
+                    className="p-2 hover:bg-white/20 rounded-full transition-colors"
+                    aria-label={showHistory ? t('back') : t('history')}
+                    title={showHistory ? t('back') : t('history')}
+                  >
+                    {showHistory ? <ArrowLeft size={18} /> : <History size={18} />}
+                  </button>
+                  <button
+                    onClick={nouvelleConversation}
+                    disabled={isLoading}
+                    className="p-2 hover:bg-white/20 rounded-full transition-colors mr-1 disabled:opacity-50"
+                    aria-label={t('newConversation')}
+                    title={t('newConversation')}
+                  >
+                    <SquarePen size={18} />
+                  </button>
+                </>
+              )}
               <button
                 onClick={toggleFullscreen}
                 className="p-2 hover:bg-white/20 rounded-full transition-colors mr-2"
@@ -383,8 +494,40 @@ export default function AIChatWidget() {
             </div>
           </div>
 
+          {showHistory && (
+            <div className="flex-1 overflow-y-auto p-3 bg-purple-50/20 dark:bg-gray-800/40">
+              <h4 className="px-1 pb-2 text-xs font-bold uppercase text-gray-500 dark:text-gray-400">{t('history')}</h4>
+              {history === null ? (
+                <Loader2 className="w-5 h-5 animate-spin text-purple-500 mx-auto mt-6" />
+              ) : history.length === 0 ? (
+                <p className="px-1 text-sm text-gray-500 dark:text-gray-400">{t('noConversation')}</p>
+              ) : (
+                <ul className="space-y-1">
+                  {history.map(c => (
+                    <li key={c.id} className={`group flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-white dark:hover:bg-gray-800 ${c.id === conversationId ? 'bg-white dark:bg-gray-800' : ''}`}>
+                      <button type="button" onClick={() => ouvrirConversation(c.id)} className="flex-1 min-w-0 text-left">
+                        <span className="block truncate text-sm font-medium text-gray-800 dark:text-gray-100">{c.title}</span>
+                        <span className="block text-[11px] text-gray-500 dark:text-gray-400">
+                          {new Date(c.updatedAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => supprimerConversation(c)}
+                        aria-label={t('deleteConversation', { title: c.title })}
+                        className="p-1 text-gray-400 hover:text-red-500 opacity-60 group-hover:opacity-100 focus:opacity-100"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-purple-50/20 dark:bg-gray-800/40">
+          <div className={`flex-1 overflow-y-auto p-4 space-y-4 bg-purple-50/20 dark:bg-gray-800/40 ${showHistory ? 'hidden' : ''}`}>
             {messages.map((msg, idx) => (
               <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] p-3 text-sm shadow-sm border ${msg.role === 'user'
@@ -401,6 +544,9 @@ export default function AIChatWidget() {
                       <div className="prose chat-prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-pre:bg-gray-800 prose-pre:text-gray-100 prose-p:my-0 prose-headings:my-2">
                         <ReactMarkdown>{msg.content}</ReactMarkdown>
                       </div>
+                      {msg.notSaved && (
+                        <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{t('notSaved')}</p>
+                      )}
 
                       {/* Métadonnées de la réponse */}
                       {msg.metadata && (

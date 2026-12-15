@@ -1,4 +1,14 @@
 {
+  "chatbot": {
+    "history": "Historique",
+    "back": "Retour à la conversation",
+    "newConversation": "Nouvelle conversation",
+    "noConversation": "Aucune conversation enregistrée.",
+    "deleteConversation": "Supprimer « {title} »",
+    "confirmDelete": "Supprimer la conversation « {title} » ?",
+    "deleteError": "La conversation n'a pas pu être supprimée. Réessayez.",
+    "notSaved": "Cet échange n'a pas été enregistré dans votre historique."
+  },
   "languageSwitcher": {
     "label": "Choisir la langue",
     "languages": {
