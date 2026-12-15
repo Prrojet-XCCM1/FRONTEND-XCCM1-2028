@@ -96,11 +96,14 @@ const StarRating = ({ rating = 5 }: { rating: number }) => (
 
 // --- COMPOSANT PRINCIPAL ---
 
+const COURSES_PER_PAGE = 9;
+
 const Bibliotheque = () => {
   const locale = useLocale();
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const { courses, loading, error, fetchCourse, incrementLike, decrementLike, incrementDownload } = useCourses();
+  // La recherche part au serveur 300 ms après la dernière touche, pas à chaque lettre
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const { startLoading, stopLoading } = useLoading();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -108,6 +111,20 @@ const Bibliotheque = () => {
   const [showOrientation, setShowOrientation] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
   const [favorites, setFavorites] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    const delai = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
+    return () => clearTimeout(delai);
+  }, [searchTerm]);
+
+  // Le catalogue vient d'Elasticsearch : recherche, favoris et pages sont faits par le serveur
+  const catalogue = useMemo(() => ({
+    q: debouncedSearch || undefined,
+    ids: showFavorites ? [...favorites].sort((a, b) => a - b) : undefined,
+    page: currentPage - 1,
+    size: COURSES_PER_PAGE,
+  }), [debouncedSearch, showFavorites, favorites, currentPage]);
+  const { courses, total, loading, error, fetchCourse, incrementLike, decrementLike, incrementDownload } = useCourses(catalogue);
 
   useEffect(() => {
     try {
@@ -118,19 +135,18 @@ const Bibliotheque = () => {
     }
   }, []);
 
+  // Le message s'affiche hors de setFavorites : React interdit de modifier un autre composant pendant une mise à jour
   const toggleFavorite = (courseId: number) => {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(courseId)) {
-        next.delete(courseId);
-        toast(content.removedFromFavorites, { icon: '💔' });
-      } else {
-        next.add(courseId);
-        toast.success(content.addedToFavorites);
-      }
-      localStorage.setItem('xccm_favorites', JSON.stringify([...next]));
-      return next;
-    });
+    const next = new Set(favorites);
+    if (next.has(courseId)) {
+      next.delete(courseId);
+      toast(content.removedFromFavorites, { icon: '💔' });
+    } else {
+      next.add(courseId);
+      toast.success(content.addedToFavorites);
+    }
+    localStorage.setItem('xccm_favorites', JSON.stringify([...next]));
+    setFavorites(next);
   };
   const content = useMemo(() => (
     locale === 'fr'
@@ -222,27 +238,17 @@ const Bibliotheque = () => {
     }
   }, [loading, startLoading, stopLoading]);
 
-  const coursesPerPage = 9;
+  const totalPages = Math.ceil(total / COURSES_PER_PAGE);
 
-  const filteredCourses = useMemo(() => {
-    if (!courses.length) return [];
-
-    let filtered = courses.filter(course =>
-      course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (course.category && course.category.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (course.author?.name && course.author.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (course.description && course.description.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-
-    if (showFavorites) {
-      filtered = filtered.filter(course => favorites.has(course.id));
-    }
-
-    return filtered;
-  }, [courses, searchTerm, showFavorites, favorites]);
-
-  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
-  const currentCourses = filteredCourses.slice((currentPage - 1) * coursesPerPage, currentPage * coursesPerPage);
+  // Une nouvelle recherche, ou les favoris, repartent de la première page
+  const chercher = (texte: string) => {
+    setSearchTerm(texte);
+    setCurrentPage(1);
+  };
+  const montrerFavoris = (montrer: boolean) => {
+    setShowFavorites(montrer);
+    setCurrentPage(1);
+  };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -363,12 +369,12 @@ const Bibliotheque = () => {
                 type="text"
                 placeholder={content.searchPlaceholder}
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => chercher(e.target.value)}
                 className="w-full pl-12 pr-6 py-4 border border-purple-100 dark:border-gray-700 rounded-2xl focus:ring-2 focus:ring-purple-500 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white transition-all shadow-inner"
               />
             </div>
             <button
-              onClick={() => setShowFavorites(!showFavorites)}
+              onClick={() => montrerFavoris(!showFavorites)}
               className={`flex items-center justify-center px-6 py-4 rounded-2xl font-medium transition-all ${showFavorites
                 ? 'bg-red-500 text-white hover:bg-red-600'
                 : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
@@ -397,7 +403,7 @@ const Bibliotheque = () => {
               </span>
             </div>
             <button
-              onClick={() => setShowFavorites(false)}
+              onClick={() => montrerFavoris(false)}
               className="text-sm text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
             >
               × {content.clearFilter}
@@ -405,7 +411,7 @@ const Bibliotheque = () => {
           </div>
         )}
 
-        {!loading && filteredCourses.length === 0 && (
+        {!loading && courses.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 px-4 text-center bg-white/50 dark:bg-gray-800/50 rounded-3xl border-2 border-dashed border-purple-100 dark:border-purple-900/20 backdrop-blur-sm">
             <div className="relative mb-8">
               <div className="absolute inset-0 bg-purple-200 dark:bg-purple-900/30 rounded-full blur-3xl opacity-20 animate-pulse"></div>
@@ -425,8 +431,8 @@ const Bibliotheque = () => {
             </p>
             <button
               onClick={() => {
-                setSearchTerm('');
-                setShowFavorites(false);
+                chercher('');
+                montrerFavoris(false);
               }}
               className="flex items-center gap-2 px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-purple-500/25 active:scale-95"
             >
@@ -436,7 +442,7 @@ const Bibliotheque = () => {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-          {!loading && currentCourses.map((course) => (
+          {!loading && courses.map((course) => (
             <div key={course.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 border border-purple-50 dark:border-purple-900/20 flex flex-col overflow-hidden group">
               <div className="relative h-52 overflow-hidden">
                 <Image

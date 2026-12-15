@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { CourseControllerService } from '@/lib';
+import { CatalogueService, type CatalogueQuery } from '@/lib/services/CatalogueService';
 
 export interface Course {
     image: any;
@@ -33,6 +34,8 @@ export interface Course {
 
 interface UseCoursesReturn {
     courses: Course[];
+    /** Avec un catalogue : le nombre de cours trouvés en tout, toutes pages comprises. Sinon : courses.length. */
+    total: number;
     loading: boolean;
     error: string | null;
     fetchAllCourses: () => Promise<void>;
@@ -46,8 +49,15 @@ interface UseCoursesReturn {
     isLiked: (courseId: number) => boolean;
 }
 
-export function useCourses(): UseCoursesReturn {
+/**
+ * @param catalogue une page du catalogue (recherche et pages faites par le serveur). Sans : tous les cours publiés,
+ * avec leur contenu.
+ */
+export function useCourses(catalogue?: CatalogueQuery): UseCoursesReturn {
     const [courses, setCourses] = useState<Course[]>([]);
+    const [total, setTotal] = useState<number>(0);
+    // Une clé stable : un nouvel objet à chaque rendu ne doit pas relancer la requête
+    const cleCatalogue = catalogue ? JSON.stringify(catalogue) : null;
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const { isAuthenticated, loading: authLoading, user } = useAuth();
@@ -91,18 +101,28 @@ export function useCourses(): UseCoursesReturn {
             setLoading(true);
             setError(null);
 
-            const response: any = await CourseControllerService.getAllCourses();
-
-            if (response && response.success && Array.isArray(response.data)) {
-                const coursesData = response.data as Course[];
-                const coursesWithLikes = coursesData.map(course => ({
-                    ...course,
-                    isLiked: localLikesRef.current.has(course.id),
-                }));
-                setCourses(coursesWithLikes);
+            let coursesData: Course[] = [];
+            let nombre = 0;
+            if (cleCatalogue) {
+                const query = JSON.parse(cleCatalogue) as CatalogueQuery;
+                // Aucun favori : rien à demander (sans ids, le serveur rendrait tout le catalogue)
+                if (!query.ids || query.ids.length > 0) {
+                    const response = await CatalogueService.search(query);
+                    coursesData = (response?.data?.items ?? []) as unknown as Course[];
+                    nombre = response?.data?.total ?? 0;
+                }
             } else {
-                setCourses([]);
+                const response: any = await CourseControllerService.getAllCourses();
+                if (response && response.success && Array.isArray(response.data)) {
+                    coursesData = response.data as Course[];
+                    nombre = coursesData.length;
+                }
             }
+            setCourses(coursesData.map(course => ({
+                ...course,
+                isLiked: localLikesRef.current.has(course.id),
+            })));
+            setTotal(nombre);
         } catch (err) {
             console.error('❌ Erreur lors du chargement des cours:', err);
             const isNetworkError = err instanceof TypeError || (err instanceof Error && /fetch|network|failed/i.test(err.message));
@@ -110,10 +130,11 @@ export function useCourses(): UseCoursesReturn {
                 ? 'Impossible de charger la bibliotheque. Verifiez votre connexion internet ou reessayez plus tard.'
                 : (err instanceof Error ? err.message : 'Impossible de charger les cours depuis le serveur.'));
             setCourses([]);
+            setTotal(0);
         } finally {
             setLoading(false);
         }
-    }, []); // Pas de dépendance sur isLiked → stable
+    }, [cleCatalogue]); // Pas de dépendance sur isLiked → stable
 
     const incrementLike = useCallback(async (courseId: number) => {
         if (localLikesRef.current.has(courseId)) return;
@@ -227,6 +248,7 @@ export function useCourses(): UseCoursesReturn {
 
     return {
         courses,
+        total,
         loading,
         error,
         fetchAllCourses,
