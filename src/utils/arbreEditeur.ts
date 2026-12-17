@@ -7,8 +7,9 @@
  */
 
 import type { JSONContent } from '@tiptap/core';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import type { CourseTree, TreeElement, TreeElementType } from '@/lib/services/CourseTreeService';
-import { ELEMENTS, TYPE_API, TypeElement } from '@/extensions/niveaux';
+import { ELEMENTS, NIVEAUX, Niveau, TYPE_API, TypeElement } from '@/extensions/niveaux';
 
 const TYPE_EDITEUR = Object.fromEntries(Object.entries(TYPE_API).map(([editeur, api]) => [api, editeur])) as
     Record<TreeElementType, TypeElement>;
@@ -143,4 +144,32 @@ export const sansSections = <T extends JSONContent | string>(document: T): T => 
     const aplatir = (noeuds: JSONContent[] | undefined): JSONContent[] => (noeuds ?? []).flatMap(noeud =>
         noeud.type === 'section' ? aplatir(noeud.content) : [{ ...noeud, ...(noeud.content ? { content: aplatir(noeud.content) } : {}) }]);
     return { ...(document as JSONContent), content: aplatir((document as JSONContent).content) } as T;
+};
+
+/** Le type de l'éditeur pour un type de l'API (« CHAPITRE » → « chapitre »). */
+export const typeEditeur = (typeApi: string): TypeElement | null => TYPE_EDITEUR[typeApi as TreeElementType] ?? null;
+
+/**
+ * Où mettre un élément de ce niveau, déposé (ou ajouté) à cette position du document : dans l'élément le plus proche
+ * qui peut le contenir, juste après l'endroit visé ; sinon à la racine du cours.
+ *
+ * @return parentId null pour la racine ; beforeId null pour la fin du parent
+ */
+export const placeDepot = (doc: PMNode, pos: number, niveau: Niveau): { parentId: string | null; beforeId: string | null } => {
+    const $pos = doc.resolve(Math.max(0, Math.min(pos, doc.content.size)));
+    const rang = NIVEAUX.indexOf(niveau);
+    for (let d = $pos.depth; d >= 0; d--) {
+        const parent = $pos.node(d);
+        const nom = parent.type.name;
+        const accepte = d === 0 || ((NIVEAUX as readonly string[]).includes(nom) && NIVEAUX.indexOf(nom as Niveau) < rang);
+        if (!accepte) continue;
+        // Le premier élément qui suit l'endroit visé, parmi les enfants de ce parent
+        let beforeId: string | null = null;
+        for (let i = $pos.indexAfter(d); i < parent.childCount && beforeId === null; i++) {
+            const enfant = parent.child(i);
+            if ((ELEMENTS as readonly string[]).includes(enfant.type.name)) beforeId = enfant.attrs.id;
+        }
+        return { parentId: d === 0 ? null : parent.attrs.id, beforeId };
+    }
+    return { parentId: null, beforeId: null };
 };

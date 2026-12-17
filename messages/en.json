@@ -623,7 +623,15 @@
       "paste": "Paste",
       "duplicate": "Duplicate",
       "move": "Move",
-      "delete": "Delete"
+      "delete": "Delete",
+      "detach": "Detach ({count} courses)",
+      "detachHint": "Give this course its own copy: the other courses will no longer change with it",
+      "visibility": "Visible in the library",
+      "visibilities": {
+        "PRIVE": "Private: only you",
+        "ETABLISSEMENT": "Teachers of the institution",
+        "PUBLIC": "Public"
+      }
     },
     "myCoursesPanel": {
       "fetchErrorLog": "Error while fetching courses:",
@@ -733,6 +741,37 @@
       "gradeError": "Grading failed",
       "courseInit": "New course initialized!",
       "createBeforeExercise": "Please create or load a course before creating an exercise."
+    },
+    "bibliotheque": {
+      "title": "Import knowledge",
+      "close": "Close",
+      "sources": {
+        "MINE": "My elements",
+        "TEACHERS": "Colleagues",
+        "XCSM": "XCSM"
+      },
+      "search": "Search titles…",
+      "all": "All",
+      "courses": "My courses",
+      "course": "Course",
+      "untitled": "Untitled",
+      "error": "The library could not be loaded.",
+      "empty": "No elements.",
+      "emptyMine": "No elements. Those of your courses appear here once saved.",
+      "emptyElement": "Empty.",
+      "more": "Show more",
+      "inNoCourse": "In none of your courses",
+      "inCourses": "{count, plural, one {In # of your courses} other {In # of your courses}}",
+      "by": "By {name}",
+      "visibility": {
+        "PRIVE": "Private",
+        "ETABLISSEMENT": "Institution",
+        "PUBLIC": "Public"
+      },
+      "add": "Add to the course, after the element where the cursor is",
+      "expand": "Open",
+      "collapse": "Close",
+      "hint": "Drag an element into the course, or click + to add it where the cursor is. Your own elements stay the same in all your courses; those of colleagues and XCSM are copied."
     }
   },
   "pdfPreview": {

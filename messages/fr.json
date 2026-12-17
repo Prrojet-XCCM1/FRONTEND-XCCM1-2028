@@ -623,7 +623,15 @@
       "paste": "Coller",
       "duplicate": "Dupliquer",
       "move": "Déplacer",
-      "delete": "Supprimer"
+      "delete": "Supprimer",
+      "detach": "Détacher ({count} cours)",
+      "detachHint": "Donner à ce cours sa propre copie : les autres cours ne changeront plus avec lui",
+      "visibility": "Visible dans la bibliothèque",
+      "visibilities": {
+        "PRIVE": "Privé : vous seul",
+        "ETABLISSEMENT": "Enseignants de l'établissement",
+        "PUBLIC": "Public"
+      }
     },
     "myCoursesPanel": {
       "fetchErrorLog": "Erreur lors de la récupération des cours:",
@@ -734,6 +742,37 @@
       "courseInit": "Nouveau cours initialisé !",
       "createBeforeExercise": "Créez ou chargez un cours avant de créer un exercice.",
       "notAuthor": "Vous n'êtes pas l'auteur de ce cours, mais vous pouvez le modifier en tant que collaborateur."
+    },
+    "bibliotheque": {
+      "title": "Importer des connaissances",
+      "close": "Fermer",
+      "sources": {
+        "MINE": "Mes éléments",
+        "TEACHERS": "Collègues",
+        "XCSM": "XCSM"
+      },
+      "search": "Chercher dans les titres…",
+      "all": "Tous",
+      "courses": "Mes cours",
+      "course": "Cours",
+      "untitled": "Sans titre",
+      "error": "La bibliothèque n'a pas pu être lue.",
+      "empty": "Aucun élément.",
+      "emptyMine": "Aucun élément. Ceux de vos cours apparaissent ici dès qu'ils sont enregistrés.",
+      "emptyElement": "Vide.",
+      "more": "Voir plus",
+      "inNoCourse": "Dans aucun cours",
+      "inCourses": "{count, plural, one {Dans # de vos cours} other {Dans # de vos cours}}",
+      "by": "Par {name}",
+      "visibility": {
+        "PRIVE": "Privé",
+        "ETABLISSEMENT": "Établissement",
+        "PUBLIC": "Public"
+      },
+      "add": "Ajouter au cours, après l'élément où se trouve le curseur",
+      "expand": "Ouvrir",
+      "collapse": "Fermer",
+      "hint": "Glissez un élément dans le cours, ou cliquez sur + pour l'ajouter là où se trouve le curseur. Vos propres éléments restent les mêmes dans tous vos cours ; ceux des collègues et de XCSM sont copiés."
     }
   },
   "pdfPreview": {

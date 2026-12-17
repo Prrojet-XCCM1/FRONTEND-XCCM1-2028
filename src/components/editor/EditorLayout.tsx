@@ -44,9 +44,13 @@ import EditorEntranceModal from './EditorEntranceModal';
 import CreateCourseModal from '@/components/create-course/page';
 import { CollaborationProvider } from '@/contexts/CollaborationContext';
 import CollaborationSync from './CollaborationSync';
-import { Annonce, EtatSynchro, SynchroCours } from './SynchroCours';
+import { Annonce, ChoixPartage, EtatSynchro, Partage, SynchroCours } from './SynchroCours';
+import BibliothequePanel from './BibliothequePanel';
+import AvertissementPartage from './AvertissementPartage';
 import { CourseTree, CourseTreeService } from '@/lib/services/CourseTreeService';
-import { depuisAncienFormat, versAncienFormat } from '@/utils/arbreEditeur';
+import type { Visibilite } from '@/lib/services/BibliothequeService';
+import type { DepotBibliotheque } from '@/types/editor.types';
+import { depuisAncienFormat, placeDepot, versAncienFormat } from '@/utils/arbreEditeur';
 import { elementNeuf } from '@/extensions/niveaux';
 
 /** Ce que montre l'indicateur d'enregistrement. */
@@ -129,6 +133,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const [etatSynchro, setEtatSynchro] = useState<EtatSynchro>('enregistre');
   const [arbreEnAttente, setArbreEnAttente] = useState<CourseTree | null>(null);
   const [conflit, setConflit] = useState<{ titre: string; repondre: (garder: boolean) => void } | null>(null);
+  /** Question posée avant de changer un élément que d'autres cours contiennent. */
+  const [partage, setPartage] = useState<(Partage & { repondre: (choix: ChoixPartage) => void }) | null>(null);
+  /** Change quand le partage ou la visibilité d'un élément change : la table des matières se redessine. */
+  const [versionArbre, setVersionArbre] = useState(0);
   /** Titre, catégorie, description et image tels que le serveur les a : ils s'enregistrent à part du texte. */
   const metaEnregistreesRef = React.useRef<string | null>(null);
   const { startLoading, stopLoading, isLoading: globalLoading } = useLoading();
@@ -290,6 +298,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       etat: setEtatSynchro,
       conflit: ({ titre }) => new Promise<boolean>(repondre => setConflit({ titre, repondre })),
       erreur: (message) => toast.error(`Enregistrement : ${message}`, { id: 'synchro-cours' }),
+      partage: (p) => new Promise<ChoixPartage>(repondre => setPartage({ ...p, repondre })),
+      arbre: () => setVersionArbre(v => v + 1),
     }, user?.id);
     synchroRef.current = synchro;
     if (adopter) return synchro.adopter(cours);
@@ -347,6 +357,59 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       throw error;
     }
   }, []);
+
+  const estAuteur = !!user?.id && !!currentCourseAuthorId && user.id === currentCourseAuthorId;
+
+  /** Ajoute au cours des éléments de la bibliothèque : glissés dans l'éditeur, ou « + » à l'endroit du curseur. */
+  const ajouterDepuisBibliotheque = React.useCallback(async (depot: DepotBibliotheque, parentId: string | null,
+    beforeId: string | null) => {
+    const synchro = synchroRef.current;
+    if (!synchro) return;
+    const attente = toast.loading('Ajout au cours…');
+    try {
+      const ajoutes = await synchro.ajouter(depot.ids, parentId, beforeId);
+      toast.success(ajoutes.length > 1 ? `${ajoutes.length} éléments ajoutés au cours` : 'Élément ajouté au cours', { id: attente });
+      if (ajoutes[0]) {
+        setTimeout(() => document.querySelector(`.ProseMirror [data-id="${CSS.escape(ajoutes[0])}"]`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+      }
+    } catch (e) {
+      const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
+      toast.error(`Ajout impossible : ${message}`, { id: attente });
+    }
+  }, []);
+
+  const ajouterAuCurseur = (depot: DepotBibliotheque) => {
+    if (!editorInstance) return;
+    const { parentId, beforeId } = placeDepot(editorInstance.state.doc, editorInstance.state.selection.to, depot.niveau);
+    ajouterDepuisBibliotheque(depot, parentId, beforeId);
+  };
+
+  /** Donne à ce cours sa propre copie d'un élément partagé avec d'autres cours. */
+  const detacherElement = async (id: string) => {
+    try {
+      await synchroRef.current?.detacher(id);
+      toast.success('Ce cours a maintenant sa propre copie de cet élément');
+    } catch (e) {
+      const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
+      toast.error(`Détachement impossible : ${message}`);
+    }
+  };
+
+  const LIBELLES_VISIBILITE: Record<Visibilite, string> = {
+    PRIVE: 'privé', ETABLISSEMENT: 'visible par les enseignants de l\'établissement', PUBLIC: 'public',
+  };
+
+  /** Qui voit l'élément, et ce qu'il contient, dans la bibliothèque des autres enseignants. */
+  const changerVisibilite = async (id: string, visibilite: Visibilite) => {
+    try {
+      await synchroRef.current?.changerVisibilite(id, visibilite);
+      toast.success(`Élément ${LIBELLES_VISIBILITE[visibilite]}`);
+    } catch (e) {
+      const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
+      toast.error(`Visibilité inchangée : ${message}`);
+    }
+  };
 
   const getAccessibleCourses = React.useCallback(async (userId: string) => {
     const [authorResponse, enrollmentsResponse, allCoursesResponse] = await Promise.all([
@@ -983,6 +1046,17 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           cancelText="Prendre l'autre version"
           type="warning"
         />
+        {/* Un élément que d'autres cours contiennent, avant son premier changement */}
+        <AvertissementPartage
+          partage={partage}
+          estAuteur={estAuteur}
+          onChoix={(choix) => {
+            partage?.repondre(choix);
+            setPartage(null);
+            // L'enseignant était en train d'écrire : il reprend là où il était
+            editorInstance?.commands.focus();
+          }}
+        />
         {/* Spacer for Navbar at the top */}
         <nav id="navbar" className="h-16 flex-none z-10">
           <Navbar />
@@ -991,7 +1065,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         <CollabInviteButton
           courseId={currentCourseId}
           courseTitle={courseTitle}
-          canInvite={!!user?.id && !!currentCourseAuthorId && user.id === currentCourseAuthorId}
+          canInvite={estAuteur}
         />
 
         {/* Main content area */}
@@ -1033,6 +1107,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   editorRef.current.handleTOCAction('move', itemId, { targetId, position });
                 }
               }}
+              partageDe={modeArbre ? (id) => synchroRef.current?.infos(id) ?? null : undefined}
+              versionPartage={versionArbre}
+              peutChangerVisibilite={estAuteur}
+              onItemDetach={modeArbre ? detacherElement : undefined}
+              onItemVisibility={modeArbre ? changerVisibilite : undefined}
             />
           </aside>
 
@@ -1052,6 +1131,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             <MainEditor
               initialContent=""
               onContentChange={handleEditorChange}
+              onDepotBibliotheque={ajouterDepuisBibliotheque}
               onEditorReady={(editor) => {
                 setEditorInstance(editor);
               }}
@@ -1214,9 +1294,15 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               style={{ width: activePanel ? `${panelWidth}px` : '0px', transition: isResizing ? 'none' : 'width 300ms' }}
             >
               {/* PANEL 1: Structure de cours */}
-              {activePanel === 'structure' && (
+              {activePanel === 'structure' && (modeArbre ? (
+                <BibliothequePanel
+                  courseId={currentCourseId}
+                  onClose={() => setActivePanel(null)}
+                  onAjouter={ajouterAuCurseur}
+                />
+              ) : (
                 <StructureDeCours onClose={() => setActivePanel(null)} />
-              )}
+              ))}
 
               {/* PANEL 1.5: Aperçu PDF */}
               {activePanel === 'preview' && (

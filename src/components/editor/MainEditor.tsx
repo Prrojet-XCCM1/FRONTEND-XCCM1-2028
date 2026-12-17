@@ -26,7 +26,8 @@ import { IdsUniques } from '../../extensions/idsUniques';
 import Notion from '../../extensions/Notion';
 import Exercice from '../../extensions/Exercice';
 import MathNode from '../../extensions/Math';
-import { XCCM_KNOWLEDGE_MIME } from '@/types/editor.types';
+import { DepotBibliotheque, XCCM_BIBLIOTHEQUE_MIME, XCCM_KNOWLEDGE_MIME } from '@/types/editor.types';
+import { placeDepot } from '@/utils/arbreEditeur';
 import {
   FaAlignLeft,
   FaAlignCenter,
@@ -60,6 +61,11 @@ interface MainEditorProps {
   onContentChange?: (content: string) => void;
   onEditorReady?: (editor: any) => void; // Callback when editor is ready
   children?: React.ReactNode;
+  /**
+   * Un élément de la bibliothèque déposé dans le cours (BibliothequePanel) : le serveur l'ajoute, à la fin de parentId
+   * (null : la racine) ou devant beforeId.
+   */
+  onDepotBibliotheque?: (depot: DepotBibliotheque, parentId: string | null, beforeId: string | null) => void;
 }
 
 // Define the Indent extension since it's not in starter-kit by default in the way we might want, 
@@ -242,8 +248,14 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
   onContentChange,
   onEditorReady,
   children,
+  onDepotBibliotheque,
 }, ref) => {
   const [zoom, setZoom] = useState(100);
+  // L'éditeur est créé une fois : le dépôt lit toujours la dernière fonction reçue
+  const depotRef = useRef(onDepotBibliotheque);
+  React.useEffect(() => {
+    depotRef.current = onDepotBibliotheque;
+  }, [onDepotBibliotheque]);
   const [showQuickExerciseModal, setShowQuickExerciseModal] = useState(false);
   // Stores the ID of the node that triggered exercise creation (Section/Chapitre buttons)
   // null means: use cursor position (toolbar button)
@@ -324,6 +336,20 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
         class: 'prose dark:prose-invert max-w-none focus:outline-none editor-focusable',
       },
       handleDrop: (view, event, slice, moved) => {
+        const bibliotheque = event.dataTransfer?.getData(XCCM_BIBLIOTHEQUE_MIME);
+        if (bibliotheque) {
+          event.preventDefault();
+          const position = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          try {
+            const depot = JSON.parse(bibliotheque) as DepotBibliotheque;
+            const { parentId, beforeId } = placeDepot(view.state.doc, position?.pos ?? view.state.doc.content.size, depot.niveau);
+            depotRef.current?.(depot, parentId, beforeId);
+          } catch (error) {
+            console.error('Dépôt depuis la bibliothèque', error);
+          }
+          return true;
+        }
+
         event.preventDefault();
 
         const jsonData = event.dataTransfer?.getData(XCCM_KNOWLEDGE_MIME);

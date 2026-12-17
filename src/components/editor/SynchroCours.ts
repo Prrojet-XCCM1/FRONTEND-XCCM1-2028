@@ -10,6 +10,9 @@
  *  4. les textes modifiés (PUT), avec la version lue : si l'élément a changé ailleurs depuis, le serveur répond 409.
  *
  * Les autres éditeurs du cours apprennent chaque écriture par le message SAVED du serveur, voir {@link recevoir}.
+ *
+ * Un élément peut être dans plusieurs cours (partage) : avant d'en changer un, ou ce qu'il contient, l'enseignant
+ * choisit une fois s'il le change partout ou s'il le détache pour ce cours ({@link Ecouteurs.partage}).
  */
 
 import type { Editor, JSONContent } from '@tiptap/core';
@@ -17,6 +20,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { ApiError } from '@/lib/core/ApiError';
 import { CourseTree, CourseTreeService, TreeElement } from '@/lib/services/CourseTreeService';
+import { BibliothequeService, Visibilite } from '@/lib/services/BibliothequeService';
 import { ELEMENTS, LIBELLES, TYPE_API, TypeElement } from '@/extensions/niveaux';
 import { arbreVersDocument, blocsDe } from '@/utils/arbreEditeur';
 
@@ -27,6 +31,8 @@ interface Connu {
   enfants: string[];
   version: number;
   courseCount: number;
+  /** Absent pour un exercice. */
+  visibility?: Visibilite;
   titre: string;
   introduction: string;
   /** JSON du texte tel que l'éditeur l'écrit ; vide pour un élément qui ne contient que d'autres éléments. */
@@ -54,11 +60,25 @@ export interface Conflit {
   verrouPar?: string;
 }
 
+/** Un élément que d'autres cours contiennent, et que l'enseignant va changer (son texte, ou ce qu'il contient). */
+export interface Partage {
+  titre: string;
+  /** Nombre de cours qui le contiennent, celui-ci compris. */
+  nombre: number;
+}
+
+/** « partout » : le changement se verra dans tous ces cours ; « detacher » : ce cours reçoit sa propre copie. */
+export type ChoixPartage = 'partout' | 'detacher';
+
 export interface Ecouteurs {
   etat: (etat: EtatSynchro) => void;
   /** Vrai : garder la version de cet éditeur ; faux : prendre celle du serveur. */
   conflit: (conflit: Conflit) => Promise<boolean>;
   erreur: (message: string) => void;
+  /** Demandé une fois par élément partagé, avant le premier changement. */
+  partage: (partage: Partage) => Promise<ChoixPartage>;
+  /** L'état connu du serveur a changé (partage, visibilité) : la table des matières se redessine. */
+  arbre?: () => void;
 }
 
 /** Message SAVED du serveur (AnnoncesCours.java). */
@@ -90,6 +110,14 @@ export class SynchroCours {
   private encore = false;
   private arrete = false;
   private etatActuel: EtatSynchro = 'enregistre';
+  /** Éléments partagés que l'enseignant a choisi de changer partout. */
+  private accordes = new Set<string>();
+  /** Ancien identifiant → nouveau : un élément neuf reçoit sa clé, une copie remplace l'élément détaché. */
+  private renommes = new Map<string, string>();
+  /** Pendant un ajout depuis la bibliothèque, ou un détachement : rien d'autre n'est envoyé. */
+  private suspendu = false;
+  /** Un autre éditeur a changé la forme du cours pendant la suspension. */
+  private rechargerApres = false;
 
   constructor(
     private readonly editor: Editor,
@@ -104,6 +132,58 @@ export class SynchroCours {
   /** Nombre de cours qui contiennent cet élément, pour l'avertissement avant de modifier un élément partagé. */
   nombreDeCours(id: string): number {
     return this.connus.get(id)?.courseCount ?? 1;
+  }
+
+  /** Ce que le serveur dit du partage de cet élément ; null pour un élément pas encore enregistré. */
+  infos(id: string): { courseCount: number; visibility?: Visibilite } | null {
+    const connu = this.connus.get(id);
+    return connu ? { courseCount: connu.courseCount, visibility: connu.visibility } : null;
+  }
+
+  /**
+   * Ajoute au cours des éléments de la bibliothèque, dans l'ordre, à la fin de parentId (null : à la fin du cours)
+   * ou devant beforeId. Le cours est enregistré avant, puis relu.
+   *
+   * @return les clés des éléments ajoutés, tels qu'ils sont maintenant dans le cours
+   */
+  async ajouter(elementIds: string[], parentId: string | null, beforeId: string | null): Promise<string[]> {
+    if (!(await this.vider())) throw new Error("le cours n'a pas pu être enregistré avant l'ajout");
+    const avant = new Set(this.connus.keys());
+    await this.suspendre(async () => {
+      const devant = beforeId ? this.cle(beforeId) : null;
+      const recevant = devant ? this.connus.get(devant)?.parent ?? null : parentId ? this.cle(parentId) : null;
+      // Ajouter un élément dans un élément partagé change aussi les autres cours
+      if (recevant) await this.accord(recevant);
+      const parent = devant ? null : parentId ? this.cle(parentId) : null;
+      const place = devant ? this.cle(devant) : null;
+      for (const id of elementIds) {
+        await BibliothequeService.ajouter(this.courseId, id, parent, place);
+      }
+    });
+    await this.vider();
+    await this.recharger();
+    const neufs = [...this.connus.keys()].filter(cle => !avant.has(cle));
+    return neufs.filter(cle => !neufs.includes(this.connus.get(cle)?.parent ?? ''));
+  }
+
+  /** Donne à ce cours sa propre copie d'un élément partagé. */
+  async detacher(id: string) {
+    if (!(await this.vider())) throw new Error("le cours n'a pas pu être enregistré avant le détachement");
+    await this.suspendre(() => this.detacherMaintenant(this.cle(id)));
+  }
+
+  /** Qui voit l'élément, et tout ce qu'il contient, dans la bibliothèque des autres enseignants. */
+  async changerVisibilite(id: string, visibilite: Visibilite) {
+    const cle = this.cle(id);
+    await BibliothequeService.visibilite(this.courseId, cle, visibilite);
+    const marquer = (c: string) => {
+      const connu = this.connus.get(c);
+      if (!connu) return;
+      if (connu.type !== 'exercice') connu.visibility = visibilite;
+      connu.enfants.forEach(marquer);
+    };
+    marquer(cle);
+    this.ecouteurs.arbre?.();
   }
 
   get etat(): EtatSynchro {
@@ -155,6 +235,10 @@ export class SynchroCours {
     const deMoi = !!this.moi && payload.authorId === this.moi;
     if (payload.structural) {
       if (deMoi) return;
+      if (this.suspendu) {
+        this.rechargerApres = true;
+        return;
+      }
       await this.vider();
       await this.recharger();
       return;
@@ -188,6 +272,7 @@ export class SynchroCours {
   }
 
   private synchroniser(): Promise<void> {
+    if (this.suspendu) return Promise.resolve(); // repris à la fin de la suspension
     if (this.enCours) {
       this.encore = true;
       return this.enCours;
@@ -222,12 +307,19 @@ export class SynchroCours {
   }
 
   private async unPassage() {
+    // Avant chaque écriture qui change un élément partagé, l'enseignant choisit. S'il le détache, les clés changent :
+    // le passage recommence
+    const recommencer = () => {
+      this.encore = true;
+    };
+
     // 1. Éléments neufs, parents d'abord
     const cles: Record<string, string> = {};
     for (const lu of this.lire()) {
       if (this.connus.has(lu.id)) continue;
       const parent = lu.parent === null ? null : cles[lu.parent] ?? lu.parent;
       if (parent !== null && !this.connus.has(parent)) continue; // son parent n'a pas pu être créé
+      if (await this.accord(parent)) return recommencer();
       const titre = lu.titre.trim() || LIBELLES[lu.type];
       const reponse = (await CourseTreeService.create(this.courseId, {
         type: TYPE_API[lu.type] as never, title: titre, parentId: parent, beforeId: null,
@@ -255,6 +347,7 @@ export class SynchroCours {
           .filter(x => gardes.has(x));
         const suivant = actuels[actuels.indexOf(id) + 1] ?? null;
         if (connu.parent === parent && suivant === devant) continue;
+        if (await this.accord(connu.parent) || await this.accord(parent)) return recommencer();
         this.apprendre((await CourseTreeService.move(this.courseId, id,
           devant ? { beforeId: devant } : { parentId: parent })).data!);
       }
@@ -266,6 +359,7 @@ export class SynchroCours {
     for (const id of retires) {
       const connu = this.connus.get(id);
       if (!connu || (connu.parent !== null && retires.includes(connu.parent) && this.connus.has(connu.parent))) continue;
+      if (await this.accord(connu.parent)) return recommencer();
       try {
         this.apprendre((await CourseTreeService.remove(this.courseId, id)).data!);
       } catch (e) {
@@ -281,6 +375,7 @@ export class SynchroCours {
       const introChangee = lu.introduction !== connu.introduction;
       const texteChange = avecTexte(lu.type) && lu.texte !== connu.texte;
       if (lu.titre === connu.titre && !introChangee && !texteChange) continue;
+      if (await this.accord(lu.id)) return recommencer();
       await this.envoyerTexte(lu, connu, introChangee, texteChange);
     }
   }
@@ -322,6 +417,63 @@ export class SynchroCours {
         throw e;
       }
     }
+  }
+
+  /**
+   * Avant de changer un élément que d'autres cours contiennent : l'enseignant choisit, une fois pour cet élément et ce
+   * qu'il contient.
+   *
+   * @return vrai si l'élément a été détaché : les clés ont changé
+   */
+  private async accord(id: string | null): Promise<boolean> {
+    if (!id) return false;
+    const connu = this.connus.get(id);
+    if (!connu || connu.courseCount <= 1) return false;
+    for (let c: string | null = id; c; c = this.connus.get(c)?.parent ?? null) {
+      if (this.accordes.has(c)) return false;
+    }
+    const choix = await this.ecouteurs.partage({ titre: connu.titre || LIBELLES[connu.type], nombre: connu.courseCount });
+    if (choix === 'partout') {
+      // Ses parents partagés aussi : l'enseignant sait que cette partie du cours est partagée
+      for (let c: string | null = id; c && (this.connus.get(c)?.courseCount ?? 1) > 1; c = this.connus.get(c)?.parent ?? null) {
+        this.accordes.add(c);
+      }
+      return false;
+    }
+    await this.detacherMaintenant(id);
+    return true;
+  }
+
+  private async detacherMaintenant(cle: string) {
+    const { copies } = (await BibliothequeService.detacher(this.courseId, cle)).data!;
+    this.renommer(copies);
+    this.apprendre((await CourseTreeService.tree(this.courseId)).data!);
+  }
+
+  /** Fait une opération sans qu'aucun enregistrement ne parte en même temps ; ce qui attend part après. */
+  private async suspendre(operation: () => Promise<void>) {
+    clearTimeout(this.minuteur);
+    if (this.enCours) await this.enCours;
+    this.suspendu = true;
+    try {
+      await operation();
+    } finally {
+      this.suspendu = false;
+      // Ce qui a été tapé pendant ce temps
+      this.minuteur = setTimeout(() => this.synchroniser(), ATTENTE_MS);
+      if (this.rechargerApres) {
+        this.rechargerApres = false;
+        await this.vider();
+        await this.recharger();
+      }
+    }
+  }
+
+  /** La clé qu'a maintenant cet identifiant. */
+  private cle(id: string): string {
+    let cle = id;
+    for (let i = 0; i < 20 && this.renommes.has(cle); i++) cle = this.renommes.get(cle)!;
+    return cle;
   }
 
   /** Relit tout le cours depuis le serveur, en gardant le curseur dans le même élément si possible. */
@@ -366,6 +518,7 @@ export class SynchroCours {
       this.editor.view.dispatch(tr.setMeta(META_SYNCHRO, true).setMeta('addToHistory', false).setMeta('isRemote', true));
     }
     Object.entries(noms).forEach(([ancien, nouveau]) => {
+      this.renommes.set(ancien, nouveau);
       const connu = this.connus.get(ancien);
       if (connu && !this.connus.has(nouveau)) this.connus.set(nouveau, connu);
       this.connus.delete(ancien);
@@ -388,6 +541,7 @@ export class SynchroCours {
         enfants: (e.children ?? []).map(c => c.id),
         version: e.version,
         courseCount: e.courseCount ?? 1,
+        visibility: e.visibility as Visibilite | undefined,
         titre: ancien?.titre ?? e.title ?? '',
         introduction: ancien?.introduction ?? e.introduction ?? '',
         texte: ancien?.texte ?? '',
@@ -397,6 +551,7 @@ export class SynchroCours {
     const visibles = cours.elements.filter(e => !e.courseLevel);
     this.racines = visibles.map(e => e.id);
     parcourir(visibles, null);
+    this.ecouteurs.arbre?.();
   }
 
   /** Les éléments du document, parents avant enfants. */

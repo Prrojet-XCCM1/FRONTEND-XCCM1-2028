@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
   GripVertical, Trash2, Edit2, Eye,
   ChevronDown, ChevronRight, ArrowLeftCircle, ArrowRightCircle,
-  FileText
+  FileText, Link2
 } from 'lucide-react';
 import {
   TableOfContentsItem, ItemType, ContextMenuPosition,
@@ -16,6 +16,10 @@ import { useLocale } from 'next-intl';
 import { useCollaboration } from '@/contexts/CollaborationContext';
 import throttle from 'lodash.throttle';
 import { XCCM_KNOWLEDGE_MIME } from '@/types/editor.types';
+import type { Visibilite } from '@/lib/services/BibliothequeService';
+
+/** Partage d'un élément enregistré : nombre de cours qui le contiennent, et qui le voit dans la bibliothèque. */
+export type InfosPartage = { courseCount: number; visibility?: Visibilite };
 
 interface TableOfContentsProps {
   className?: string;
@@ -30,6 +34,14 @@ interface TableOfContentsProps {
   onItemPaste?: (targetId: string, item: TableOfContentsItem) => void;
   onItemCopy?: (item: TableOfContentsItem) => void;
   selectedText?: string;
+  /** Cours enregistré élément par élément : le partage de chaque élément. Absent avec un serveur PostgreSQL. */
+  partageDe?: (itemId: string) => InfosPartage | null;
+  /** Change quand le partage change, pour redessiner. */
+  versionPartage?: number;
+  /** L'auteur du cours choisit qui voit ses éléments. */
+  peutChangerVisibilite?: boolean;
+  onItemDetach?: (itemId: string) => void;
+  onItemVisibility?: (itemId: string, visibilite: Visibilite) => void;
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({
@@ -44,7 +56,11 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   onItemPaste,
   onItemCopy,
   onItemMove,
-  selectedText = ''
+  selectedText = '',
+  partageDe,
+  peutChangerVisibilite = false,
+  onItemDetach,
+  onItemVisibility,
 }) => {
   const locale = useLocale();
   const { stompClient, isConnected, courseId } = useCollaboration();
@@ -563,6 +579,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           )}
 
           <div
+            data-toc={item.id}
             className={`group flex items-center p-2 border-l-4 ${getItemColor(item.type)} rounded-r shadow-sm transition-all duration-200 hover:shadow-md ${getIndentation(item.level)} ${dragClasses} ${!isDragTarget ? 'bg-white dark:bg-gray-800' : ''}`}
             onContextMenu={(e) => handleContextMenu(e, item)}
             onClick={() => onItemClick && onItemClick(item.id)}
@@ -631,6 +648,20 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
                 )}
               </div>
             )}
+
+            {(() => {
+              const infos = partageDe?.(item.id);
+              if (!infos || infos.courseCount <= 1) return null;
+              return (
+                <span
+                  data-partage={item.id}
+                  className="ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                  title={locale === 'fr' ? `Dans ${infos.courseCount} cours : un changement se voit dans chacun` : `In ${infos.courseCount} courses: a change shows in each`}
+                >
+                  <Link2 size={10} />{infos.courseCount}
+                </span>
+              );
+            })()}
 
             <div className="flex space-x-1 ml-1 opacity-0 group-hover:opacity-100 transition-opacity">
               <button
@@ -733,6 +764,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           onDragStart={(itemId) => {
             closeContextMenu();
           }}
+          partage={partageDe?.(contextMenu.item.id) ?? null}
+          peutChangerVisibilite={peutChangerVisibilite}
+          onDetach={onItemDetach && ((id) => { closeContextMenu(); onItemDetach(id); })}
+          onVisibility={onItemVisibility && ((id, v) => { closeContextMenu(); onItemVisibility(id, v); })}
         />
       )}
     </div>

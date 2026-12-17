@@ -3,12 +3,20 @@ import { useTranslations } from 'next-intl';
 import {
     Trash2, Copy, ClipboardPaste,
     GripVertical, Edit2, X,
-    ArrowUpRight
+    ArrowUpRight, Unlink, Lock, Building2, Globe
 } from 'lucide-react';
+import type { Visibilite } from '@/lib/services/BibliothequeService';
+import type { InfosPartage } from './TableOfContents';
 import { TableOfContentsItem, ItemType, getAllowedChildTypes, getItemIcon } from './TableOfContentsUtils';
 import { ITEM_COLORS } from '@/types/editor.types';
 
 const COULEURS_TOC: Record<ItemType, string> = ITEM_COLORS;
+
+const VISIBILITES: { valeur: Visibilite; Icone: React.ElementType }[] = [
+    { valeur: 'PRIVE', Icone: Lock },
+    { valeur: 'ETABLISSEMENT', Icone: Building2 },
+    { valeur: 'PUBLIC', Icone: Globe },
+];
 
 const BORDURES: Partial<Record<ItemType, string>> = {
     course: 'border-blue-500',
@@ -49,6 +57,11 @@ interface ActionMenuProps {
     onDragStart: (itemId: string) => void;
     onRenameItem: (itemId: string) => void;
     canPaste: boolean;
+    /** Élément enregistré élément par élément : son partage. Null sinon. */
+    partage?: InfosPartage | null;
+    peutChangerVisibilite?: boolean;
+    onDetach?: (itemId: string) => void;
+    onVisibility?: (itemId: string, visibilite: Visibilite) => void;
 }
 
 const ActionMenu: React.FC<ActionMenuProps> = ({
@@ -64,7 +77,11 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     onViewItem,
     onDragStart,
     onRenameItem,
-    canPaste
+    canPaste,
+    partage,
+    peutChangerVisibilite = false,
+    onDetach,
+    onVisibility,
 }) => {
     const t = useTranslations('editor.actionMenu');
     const menuRef = useRef<HTMLDivElement>(null);
@@ -210,6 +227,40 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
                     <span>{t('move')}</span>
                 </button>
             </div>
+
+            {partage && ((partage.courseCount > 1 && onDetach) || (peutChangerVisibilite && partage.visibility && onVisibility)) && (
+                <div className="border-t border-gray-100 mx-1 my-0.5 pt-0.5">
+                    {partage.courseCount > 1 && onDetach && (
+                        <button
+                            data-action="detacher"
+                            className="flex items-center w-full gap-1.5 px-2 py-0.5 text-xs rounded-md hover:bg-amber-50 text-gray-700 transition-colors"
+                            onClick={() => onDetach(item.id)}
+                            title={t('detachHint')}
+                        >
+                            <Unlink size={12} className="text-amber-600" />
+                            <span>{t('detach', { count: partage.courseCount })}</span>
+                        </button>
+                    )}
+                    {peutChangerVisibilite && partage.visibility && onVisibility && (
+                        <div className="px-2 py-1">
+                            <div className="text-[10px] font-medium text-gray-500 mb-0.5">{t('visibility')}</div>
+                            <div className="flex gap-1">
+                                {VISIBILITES.map(({ valeur, Icone }) => (
+                                    <button
+                                        key={valeur}
+                                        data-visibilite={valeur}
+                                        title={t(`visibilities.${valeur}`)}
+                                        onClick={() => onVisibility(item.id, valeur)}
+                                        className={`flex-1 flex items-center justify-center rounded-md py-1 transition-colors ${partage.visibility === valeur ? 'bg-purple-600 text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}
+                                    >
+                                        <Icone size={12} />
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="border-t border-gray-100 mx-1 my-0.5"></div>
 

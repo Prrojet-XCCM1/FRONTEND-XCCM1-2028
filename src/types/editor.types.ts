@@ -278,3 +278,13 @@ export type KnowledgeDragPayload = {
 };
 
 
+
+/** Glisser un élément de la bibliothèque dans le cours (le serveur l'y ajoute : voir BibliothequePanel). */
+export const XCCM_BIBLIOTHEQUE_MIME = "application/xccm-bibliotheque";
+
+export type DepotBibliotheque = {
+  /** Clés des éléments à ajouter, dans l'ordre : un seul, ou les racines d'un cours. */
+  ids: string[];
+  /** Le plus haut niveau parmi eux : il décide où ils peuvent aller. */
+  niveau: 'partie' | 'chapitre' | 'section' | 'paragraphe' | 'notion';
+};
