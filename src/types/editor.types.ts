@@ -16,7 +16,8 @@
  * Types of content items in the XCCM system
  * Matches the original implementation exactly
  */
-export type ItemType = 'course' | 'section' | 'chapter' | 'paragraph' | 'notion' | 'exercise';
+/** Les niveaux du cours, du plus haut au plus bas. « part » est la partie ; « section » est la vraie section. */
+export type ItemType = 'course' | 'part' | 'chapter' | 'section' | 'paragraph' | 'notion' | 'exercise';
 
 /**
  * French labels for each item type
@@ -24,8 +25,9 @@ export type ItemType = 'course' | 'section' | 'chapter' | 'paragraph' | 'notion'
  */
 export const typeLabels: Record<ItemType, string> = {
   'course': 'Cours',
-  'section': 'Partie',
+  'part': 'Partie',
   'chapter': 'Chapitre',
+  'section': 'Section',
   'paragraph': 'Paragraphe',
   'notion': 'Notion',
   'exercise': 'Exercice'
@@ -224,8 +226,9 @@ export interface EditorContentProps {
  */
 export interface ColorScheme {
   course: string;
-  section: string;
+  part: string;
   chapter: string;
+  section: string;
   paragraph: string;
   notion: string;
   exercise: string;
@@ -237,8 +240,9 @@ export interface ColorScheme {
  */
 export const ITEM_COLORS: ColorScheme = {
   course: '#3B82F6',      // Blue - Course level
-  section: '#8B5CF6',     // Purple/Violet - Section (Partie)
+  part: '#8B5CF6',        // Purple/Violet - Partie
   chapter: '#10B981',     // Green - Chapter (Chapitre)
+  section: '#0EA5E9',     // Sky - Section
   paragraph: '#F59E0B',   // Orange - Paragraph (Paragraphe)
   notion: '#EF4444',      // Red - Notion
   exercise: '#6366F1',    // Indigo - Exercise
@@ -251,8 +255,9 @@ export const ITEM_COLORS: ColorScheme = {
 export const getItemColorClasses = (type: ItemType): string => {
   const colorMap: Record<ItemType, string> = {
     'course': 'bg-blue-100 text-blue-800 border-blue-200',
-    'section': 'bg-purple-100 text-purple-800 border-purple-200',
+    'part': 'bg-purple-100 text-purple-800 border-purple-200',
     'chapter': 'bg-green-100 text-green-800 border-green-200',
+    'section': 'bg-sky-100 text-sky-800 border-sky-200',
     'paragraph': 'bg-yellow-100 text-yellow-800 border-yellow-200',
     'notion': 'bg-red-100 text-red-800 border-red-200',
     'exercise': 'bg-indigo-100 text-indigo-800 border-indigo-200',

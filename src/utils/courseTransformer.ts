@@ -1,5 +1,6 @@
 import { CourseData, Section, Chapter, Paragraph, QuestionData, SubItem } from '@/types/course';
 import { extractTOC } from './extractTOC';
+import { depuisAncienFormat, sansSections, versAncienFormat } from './arbreEditeur';
 import { TableOfContentsItem } from '@/types/editor.types';
 
 /**
@@ -66,10 +67,18 @@ export const extractTextFromContent = (content: any): string => {
     return extract(content).trim();
 };
 
-export function transformTiptapToCourseData(apiCourse: any): CourseData {
-    const contentJSON = typeof apiCourse.content === 'string'
+/**
+ * @param format « ancien » pour le contenu du cours entier lu dans l'API (quatre niveaux, « section » pour la partie) ;
+ *               « editeur » pour le document de l'éditeur, qui a six niveaux facultatifs
+ */
+export function transformTiptapToCourseData(apiCourse: any, format: 'ancien' | 'editeur' = 'ancien'): CourseData {
+    const brut = typeof apiCourse.content === 'string'
         ? JSON.parse(apiCourse.content)
         : apiCourse.content;
+    // Cette page montre toujours quatre niveaux, partie, chapitre, paragraphe, notion
+    const contentJSON = brut && typeof brut === 'object' && !Array.isArray(brut)
+        ? sansSections(depuisAncienFormat(format === 'editeur' ? versAncienFormat(brut) : brut, true))
+        : brut;
 
     // 1. Extract the hierarchy (TOC) from the Tiptap JSON
     let toc: TableOfContentsItem[] = [];
@@ -127,7 +136,7 @@ export function transformTiptapToCourseData(apiCourse: any): CourseData {
                 return;
             }
 
-            if (item.type === 'section') {
+            if (item.type === 'part') {
                 const section: Section = {
                     id: item.id,
                     title: item.title || "Section sans titre",

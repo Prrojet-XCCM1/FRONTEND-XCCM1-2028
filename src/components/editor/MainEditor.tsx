@@ -2,7 +2,7 @@
 import toast from 'react-hot-toast';
 import './tiptap-editor.css';
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { useEditor, EditorContent, useEditorState } from '@tiptap/react';
 import Color from '@tiptap/extension-color';
 import TextStyle from '@tiptap/extension-text-style';
@@ -15,19 +15,14 @@ import Link from '@tiptap/extension-link';
 import Dropcursor from '@tiptap/extension-dropcursor';
 import Gapcursor from '@tiptap/extension-gapcursor';
 import FontFamily from '@tiptap/extension-font-family';
-import Collaboration from '@tiptap/extension-collaboration';
-import CollaborationCursor from '@tiptap/extension-collaboration-cursor';
-import type { HocuspocusProvider } from '@hocuspocus/provider';
-import type * as Y from 'yjs';
 import { Fragment, Slice, Node as PMNode, Schema } from '@tiptap/pm/model';
 import { QuickExerciseModal, QuestionData } from './QuickExerciseModal';
 import { QuestionType } from '@/types/exercise';
 // Custom XCCM Hierarchy Nodes
 import Heading from '../../extensions/Heading';
 import ResizableImage from '../../extensions/ResizableImage';
-import Section from '../../extensions/Section';
-import Chapitre from '../../extensions/Chapitre';
-import Paragraphe from '../../extensions/Paragraphe';
+import { CONTENU_DOCUMENT, Chapitre, COULEURS, ELEMENTS, LIBELLES, Paragraphe, Partie, Section, TypeElement, elementNeuf } from '../../extensions/niveaux';
+import { IdsUniques } from '../../extensions/idsUniques';
 import Notion from '../../extensions/Notion';
 import Exercice from '../../extensions/Exercice';
 import MathNode from '../../extensions/Math';
@@ -65,12 +60,6 @@ interface MainEditorProps {
   onContentChange?: (content: string) => void;
   onEditorReady?: (editor: any) => void; // Callback when editor is ready
   children?: React.ReactNode;
-  // Collaboration temps réel Y.js/Hocuspocus (optionnel)
-  ydoc?: Y.Doc | null;
-  provider?: HocuspocusProvider | null;
-  collaborationEnabled?: boolean;
-  isSynced?: boolean;
-  collabUser?: { name: string; color: string };
 }
 
 // Define the Indent extension since it's not in starter-kit by default in the way we might want, 
@@ -99,33 +88,17 @@ const fontOptions = [
 
 const headingOptions = [
   { value: 'paragraph', label: 'Normal Text', color: '#000000' },
-  { value: 'section', label: 'Section', color: '#8B5CF6' },  // Purple - Custom Node
-  { value: 'chapitre', label: 'Chapitre', color: '#10B981' },  // Green - Custom Node
-  { value: 'paragraphe', label: 'Paragraphe', color: '#F59E0B' },  // Orange - Custom Node
-  { value: 'notion', label: 'Notion', color: '#EF4444' },  // Red - Custom Node
-  { value: 'exercice', label: 'Exercice', color: '#6366F1' },  // Indigo - Custom Node
+  // Les six niveaux du cours, du plus haut au plus bas
+  ...ELEMENTS.map(type => ({ value: type, label: LIBELLES[type], color: COULEURS[type] })),
 ];
-
-const itemTypeFrench: Record<string, string> = {
-  course: 'Cours',
-  section: 'Partie',
-  chapter: 'Chapitre',
-  paragraph: 'Paragraphe',
-  notion: 'Notion',
-  exercise: 'Exercice'
-};
 
 const nodeTypeFrench: Record<string, string> = {
   heading: 'Titre de cours',
-  section: 'Partie',
-  chapitre: 'Chapitre',
-  paragraphe: 'Paragraphe',
-  notion: 'Notion',
-  exercice: 'Exercice'
+  ...LIBELLES,
 };
 
 export interface MainEditorRef {
-  handleTOCAction: (action: 'rename' | 'delete' | 'move' | 'duplicate' | 'paste' | 'copy', itemId: string, payload?: string | { targetId: string, position: 'before' | 'after' | 'inside' } | any) => void;
+  handleTOCAction: (action: 'rename' | 'delete' | 'move' | 'duplicate' | 'paste' | 'copy' | 'add', itemId: string, payload?: string | { targetId: string, position: 'before' | 'after' | 'inside' } | any) => void;
 }
 
 let globalIdCounter = 0;
@@ -159,8 +132,9 @@ const regenerateIds = (node: PMNode): PMNode => {
 
 const typeMap: Record<string, string> = {
   course: 'heading',
-  section: 'section',
+  part: 'partie',
   chapter: 'chapitre',
+  section: 'section',
   paragraph: 'paragraphe',
   notion: 'notion',
   exercise: 'exercice'
@@ -260,7 +234,7 @@ const transformTOCItemToNodeJson = (item: any): any => {
 import Document from '@tiptap/extension-document';
 
 const CustomDocument = Document.extend({
-  content: 'section*',
+  content: CONTENU_DOCUMENT,
 });
 
 export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
@@ -268,13 +242,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
   onContentChange,
   onEditorReady,
   children,
-  ydoc,
-  provider,
-  collaborationEnabled = false,
-  isSynced = false,
-  collabUser,
 }, ref) => {
-  const collabActive = collaborationEnabled && !!ydoc;
   const [zoom, setZoom] = useState(100);
   const [showQuickExerciseModal, setShowQuickExerciseModal] = useState(false);
   // Stores the ID of the node that triggered exercise creation (Section/Chapitre buttons)
@@ -305,8 +273,6 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
         heading: false, // Disable default heading to use our custom one
         dropcursor: false,
         gapcursor: false,
-        // Y.js gère son propre historique undo/redo par utilisateur
-        ...(collabActive ? { history: false } : {}),
       }),
       Heading.configure({
         levels: [1, 2, 3, 4, 5, 6],
@@ -337,34 +303,21 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
       Link.configure({
         openOnClick: false,
       }),
-      Section,
+      Partie,
       Chapitre,
+      Section,
       Paragraphe,
       Notion,
       Exercice,
       MathNode,
-      // Extensions collaboration Y.js (actives seulement si ydoc/provider fournis)
-      ...(collabActive ? [Collaboration.configure({ document: ydoc! })] : []),
-      ...(collabActive && provider ? [CollaborationCursor.configure({
-        provider,
-        user: collabUser || { name: 'Collaborateur', color: '#8B5CF6' },
-      })] : []),
+      IdsUniques,
     ],
-    // En mode collab, le contenu vient du Y.Doc (pas de initialContent -> évite la duplication)
-    content: collabActive ? undefined : initialContent,
+    content: initialContent,
     onUpdate: ({ editor, transaction }) => {
       // Don't trigger autosave or broadcast if the transaction came from a remote collaborator
       if (transaction.getMeta('isRemote')) return;
-      if (transaction.getMeta('y-sync$')) return; // transactions internes Y.js
 
       onContentChange?.(editor.getHTML());
-
-      const json = editor.getJSON();
-
-      // Dispatch custom event for CollaborationSync to pick up
-      window.dispatchEvent(new CustomEvent('xccm:editor-content-update', {
-        detail: { json }
-      }));
     },
     editorProps: {
       attributes: {
@@ -444,24 +397,33 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
     onCreate: ({ editor }) => {
       onEditorReady?.(editor);
     },
-  }, [collabActive, ydoc, provider]); // recrée l'éditeur quand la collaboration Y.js devient prête
+  });
 
   const copiedNodeJsonRef = useRef<any>(null);
 
-  // Seeding Y.js : à la 1re collaboration sur un cours existant, le Y.Doc serveur est vide.
-  // On l'initialise UNE seule fois avec le contenu du cours (sinon éditeur blanc / perte de contenu).
-  const yjsSeededRef = useRef(false);
-  useEffect(() => {
-    if (!collabActive || !editor || !isSynced || yjsSeededRef.current) return;
-    if (editor.isEmpty && initialContent) {
-      editor.commands.setContent(initialContent);
-    }
-    yjsSeededRef.current = true;
-  }, [collabActive, editor, isSynced, initialContent]);
-
   React.useImperativeHandle(ref, () => ({
-    handleTOCAction: (action: 'rename' | 'delete' | 'move' | 'duplicate' | 'paste' | 'copy', itemId: string, payload?: any) => {
+    handleTOCAction: (action: 'rename' | 'delete' | 'move' | 'duplicate' | 'paste' | 'copy' | 'add', itemId: string, payload?: any) => {
       if (!editor) return;
+
+      if (action === 'add' && typeof payload === 'string') {
+        // payload : type de la table des matières (« part », « section »…) ; l'élément va à la fin de itemId
+        const type = typeMap[payload] as TypeElement | undefined;
+        if (!type || !(ELEMENTS as readonly string[]).includes(type)) return;
+        let fin: number | null = null;
+        editor.state.doc.descendants((node: PMNode, pos: number) => {
+          if (fin !== null) return false;
+          if (node.attrs.id === itemId) fin = pos + node.nodeSize - 1;
+          return fin === null;
+        });
+        const position = fin ?? editor.state.doc.content.size;
+        const node = editor.state.schema.nodeFromJSON(elementNeuf(type));
+        try {
+          editor.view.dispatch(editor.state.tr.insert(position, node).scrollIntoView());
+        } catch {
+          toast.error(`Un élément ${LIBELLES[type].toLowerCase()} ne peut pas aller ici`);
+        }
+        return;
+      }
 
       if (action === 'rename' && typeof payload === 'string') {
         const newTitle = payload;
@@ -488,11 +450,12 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
         if (!deleted && itemId.includes('-')) {
           const hierarchyInfo: Record<string, { level: number, typeName: string }> = {
             course: { level: 0, typeName: 'heading' },
-            section: { level: 1, typeName: 'section' },
+            part: { level: 1, typeName: 'partie' },
             chapter: { level: 2, typeName: 'chapitre' },
-            paragraph: { level: 3, typeName: 'paragraphe' },
-            notion: { level: 4, typeName: 'notion' },
-            exercise: { level: 5, typeName: 'exercice' }
+            section: { level: 3, typeName: 'section' },
+            paragraph: { level: 4, typeName: 'paragraphe' },
+            notion: { level: 5, typeName: 'notion' },
+            exercise: { level: 6, typeName: 'exercice' }
           };
 
           const parts = itemId.split('-');
@@ -500,7 +463,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
           const config = hierarchyInfo[itemTypeCode];
 
           if (config) {
-            const counters = [0, 0, 0, 0, 0, 0];
+            const counters = [0, 0, 0, 0, 0, 0, 0];
             editor.view.state.doc.descendants((node: PMNode, pos: number) => {
               if (deleted) return false;
 
@@ -645,13 +608,9 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
         currentHeading: 'paragraph',
       };
 
-      let currentHeading: string | number = 'paragraph';
-      if (ctx.editor.isActive('section')) currentHeading = 'section';
-      else if (ctx.editor.isActive('chapitre')) currentHeading = 'chapitre';
-      else if (ctx.editor.isActive('paragraphe')) currentHeading = 'paragraphe';
-      else if (ctx.editor.isActive('notion')) currentHeading = 'notion';
-      else if (ctx.editor.isActive('exercice')) currentHeading = 'exercice';
-      else {
+      // Le plus bas des éléments qui contiennent le curseur
+      let currentHeading: string | number = [...ELEMENTS].reverse().find(type => ctx.editor!.isActive(type)) ?? 'paragraph';
+      if (currentHeading === 'paragraph') {
         for (let level = 1; level <= 6; level++) {
           if (ctx.editor.isActive('heading', { level })) {
             currentHeading = level;
@@ -701,9 +660,10 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
       finalAttrs.title = nodeTypeFrench[type] || 'Sans titre';
     }
 
-
-
-    const node = nodeType.createAndFill(finalAttrs);
+    // Un élément neuf est rempli jusqu'à la notion, pour qu'on puisse y écrire tout de suite
+    const node = (ELEMENTS as readonly string[]).includes(type)
+      ? schema.nodeFromJSON({ ...elementNeuf(type as TypeElement, finalAttrs.title), attrs: finalAttrs })
+      : nodeType.createAndFill(finalAttrs);
     if (!node) return;
 
     const $pos = selection.$from;
@@ -910,16 +870,8 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
     const handleChange = (value: string | number) => {
       if (value === 'paragraph') {
         editor?.chain().focus().setParagraph().run();
-      } else if (value === 'section') {
-        smartInsertNode('section');
-      } else if (value === 'chapitre') {
-        smartInsertNode('chapitre');
-      } else if (value === 'paragraphe') {
-        smartInsertNode('paragraphe');
-      } else if (value === 'notion') {
-        smartInsertNode('notion');
-      } else if (value === 'exercice') {
-        smartInsertNode('exercice');
+      } else if (typeof value === 'string' && (ELEMENTS as readonly string[]).includes(value)) {
+        smartInsertNode(value);
       } else if (typeof value === 'number' && value === 1) {
         smartInsertNode('heading', { level: 1 });
       } else if (typeof value === 'number') {

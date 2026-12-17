@@ -201,7 +201,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
       const data = e.dataTransfer.getData(XCCM_KNOWLEDGE_MIME);
       if (data) {
         const item = JSON.parse(data);
-        const rootAllowed = ['course', 'section'].includes(item.type);
+        const rootAllowed = ['course', 'part'].includes(item.type);
         if (rootAllowed) {
           setTocItems(prev => {
             const newItem: TableOfContentsItem = {

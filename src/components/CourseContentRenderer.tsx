@@ -11,9 +11,8 @@ import Underline from '@tiptap/extension-underline';
 import Link from '@tiptap/extension-link';
 import FontFamily from '@tiptap/extension-font-family';
 import ResizableImage from '../extensions/ResizableImage';
-import Section from '../extensions/Section';
-import Chapitre from '../extensions/Chapitre';
-import Paragraphe from '../extensions/Paragraphe';
+import { Chapitre, Paragraphe, Partie, Section } from '../extensions/niveaux';
+import { depuisAncienFormat } from '../utils/arbreEditeur';
 import Notion from '../extensions/Notion';
 import Exercice from '../extensions/Exercice';
 import Math from '../extensions/Math';
@@ -98,7 +97,8 @@ const CourseContentRenderer: React.FC<CourseContentRendererProps> = ({ content, 
             };
         }
 
-        setValidContent(processedContent);
+        // Le contenu lu est encore à l'ancien format, où « section » désigne la partie
+        setValidContent(depuisAncienFormat(processedContent) as JSONContent);
     }, [content, nodeIndex]);
 
     const editor = useEditor({
@@ -124,8 +124,9 @@ const CourseContentRenderer: React.FC<CourseContentRendererProps> = ({ content, 
             Link.configure({
                 openOnClick: true,
             }),
-            Section,
+            Partie,
             Chapitre,
+            Section,
             Paragraphe,
             Notion,
             Exercice,

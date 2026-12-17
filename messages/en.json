@@ -603,6 +603,7 @@
     "actionMenu": {
       "types": {
         "course": "Course",
+        "part": "Part",
         "section": "Section",
         "chapter": "Chapter",
         "paragraph": "Paragraph",
@@ -610,6 +611,7 @@
         "exercise": "Exercise"
       },
       "add": "Add",
+      "addPart": "Add a part",
       "addSection": "Add a section",
       "addChapter": "Add a chapter",
       "addParagraph": "Add a paragraph",
@@ -656,6 +658,7 @@
       "filters": "Filters",
       "types": {
         "course": "Course",
+        "part": "Part",
         "section": "Section",
         "chapter": "Chapter",
         "paragraph": "Paragraph",

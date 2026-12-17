@@ -6,11 +6,14 @@
  * 
  * Hierarchy:
  * - course (H1, Blue) - Level 0
- * - section (Purple) - Level 1  
+ * - partie (Purple) - Level 1
  * - chapitre (Green) - Level 2
- * - paragraphe (Orange) - Level 3
- * - notion (Red) - Level 4
- * - exercice (Indigo) - Level 5
+ * - section (Sky) - Level 3
+ * - paragraphe (Orange) - Level 4
+ * - notion (Red) - Level 5
+ * - exercice (Indigo) - Level 6
+ *
+ * Les niveaux sont facultatifs : le numéro d'un élément ne compte que les niveaux présents au-dessus de lui.
  * 
  * @author JOHAN
  * @date December 2025
@@ -23,13 +26,14 @@ import { TableOfContentsItem, ItemType, ITEM_COLORS } from '@/types/editor.types
  */
 const NODE_TYPE_MAP: Record<string, { itemType: ItemType; level: number }> = {
   heading: { itemType: 'course', level: 0 },
-  section: { itemType: 'section', level: 1 },
+  partie: { itemType: 'part', level: 1 },
   chapitre: { itemType: 'chapter', level: 2 },
   chapter: { itemType: 'chapter', level: 2 },
-  paragraphe: { itemType: 'paragraph', level: 3 },
-  notion: { itemType: 'notion', level: 4 },
-  exercice: { itemType: 'exercise', level: 5 },
-  exercise: { itemType: 'exercise', level: 5 },
+  section: { itemType: 'section', level: 3 },
+  paragraphe: { itemType: 'paragraph', level: 4 },
+  notion: { itemType: 'notion', level: 5 },
+  exercice: { itemType: 'exercise', level: 6 },
+  exercise: { itemType: 'exercise', level: 6 },
 };
 
 /**
@@ -67,9 +71,10 @@ function isHierarchyNode(node: any): boolean {
   }
 
   // Custom XCCM nodes (matching both French and English internal names)
-  const hierarchyTypes = [
-    'section', 
-    'chapitre', 'chapter', 
+ const hierarchyTypes = [
+    'partie',
+    'chapitre', 'chapter',
+    'section',
     'paragraphe', 
     'notion', 
     'exercice', 'exercise'

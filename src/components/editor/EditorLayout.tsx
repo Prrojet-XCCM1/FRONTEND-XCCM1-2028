@@ -44,12 +44,18 @@ import EditorEntranceModal from './EditorEntranceModal';
 import CreateCourseModal from '@/components/create-course/page';
 import { CollaborationProvider } from '@/contexts/CollaborationContext';
 import CollaborationSync from './CollaborationSync';
-import { useHocuspocus } from '@/hooks/useHocuspocus';
+import { Annonce, EtatSynchro, SynchroCours } from './SynchroCours';
+import { CourseTree, CourseTreeService } from '@/lib/services/CourseTreeService';
+import { depuisAncienFormat, versAncienFormat } from '@/utils/arbreEditeur';
+import { elementNeuf } from '@/extensions/niveaux';
 
-// Édition collaborative temps réel Y.js/Hocuspocus (Phase 2).
-// Désactivé par défaut tant que non testé à 2 navigateurs (risque de duplication
-// de contenu). Mettre à true + tester à 2 comptes avant de faire confiance.
-const COLLAB_ENABLED = false;
+/** Ce que montre l'indicateur d'enregistrement. */
+const LIBELLES_SYNCHRO: Record<EtatSynchro, { texte: string; couleur: string }> = {
+  enregistre: { texte: 'Enregistré', couleur: 'text-green-600 dark:text-green-400' },
+  modifie: { texte: 'Modifications…', couleur: 'text-gray-500 dark:text-gray-400' },
+  enregistrement: { texte: 'Enregistrement…', couleur: 'text-purple-600 dark:text-purple-400' },
+  erreur: { texte: 'Non enregistré', couleur: 'text-red-600 dark:text-red-400' },
+};
 import ImageUploader from '../upload/ImageUploader';
 import CollabInviteButton from './CollabInviteButton';
 import CollaboratorsPanel from './CollaboratorsPanel';
@@ -113,18 +119,18 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
   const { user } = useAuth();
 
-  // Connexion collaborative Y.js/Hocuspocus pour le cours courant
-  const { ydoc, provider, isSynced: collabSynced } = useHocuspocus(currentCourseId, COLLAB_ENABLED);
-  const collabUser = React.useMemo(() => {
-    const colors = ['#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#3B82F6', '#EC4899'];
-    return {
-      name: user?.firstName || user?.email?.split('@')[0] || 'Collaborateur',
-      color: colors[Math.abs((user?.email || 'u').charCodeAt(0)) % colors.length],
-    };
-  }, [user?.firstName, user?.email]);
-
   // State to store editor instance
   const [editorInstance, setEditorInstance] = useState<Editor | null>(null);
+
+  // Enregistrement élément par élément. modeArbre : vrai si le serveur garde les cours dans Couchbase, faux s'il
+  // ne sait enregistrer que le cours entier (PostgreSQL), null tant qu'aucun cours n'est ouvert.
+  const synchroRef = React.useRef<SynchroCours | null>(null);
+  const [modeArbre, setModeArbre] = useState<boolean | null>(null);
+  const [etatSynchro, setEtatSynchro] = useState<EtatSynchro>('enregistre');
+  const [arbreEnAttente, setArbreEnAttente] = useState<CourseTree | null>(null);
+  const [conflit, setConflit] = useState<{ titre: string; repondre: (garder: boolean) => void } | null>(null);
+  /** Titre, catégorie, description et image tels que le serveur les a : ils s'enregistrent à part du texte. */
+  const metaEnregistreesRef = React.useRef<string | null>(null);
   const { startLoading, stopLoading, isLoading: globalLoading } = useLoading();
 
   // Panel resizing states
@@ -254,16 +260,6 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       // Defer execution to avoid "flushSync was called from inside a lifecycle method"
       const timer = setTimeout(() => {
         try {
-          if (COLLAB_ENABLED) {
-            // Y.js : seed le doc partagé UNE fois, uniquement s'il est vide après sync.
-            // Tant que la sync n'est pas faite, on garde pendingContent (l'effet se relance).
-            if (!collabSynced) return;
-            if (editorInstance.isEmpty) {
-              editorInstance.commands.setContent(pendingContent);
-            }
-            setPendingContent(null);
-            return;
-          }
           editorInstance.commands.setContent(pendingContent);
           setPendingContent(null); // Clear after applying
         } catch (error) {
@@ -273,7 +269,84 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [editorInstance, pendingContent, collabSynced]);
+  }, [editorInstance, pendingContent]);
+
+  /** Arrête d'enregistrer le cours ouvert : un autre va le remplacer dans l'éditeur. */
+  const fermerSynchro = React.useCallback(() => {
+    synchroRef.current?.arreter();
+    synchroRef.current = null;
+    setEtatSynchro('enregistre');
+  }, []);
+
+  /**
+   * Commence à enregistrer ce cours élément par élément.
+   *
+   * @param adopter vrai pour un cours tout juste créé : le document de l'éditeur lui est envoyé, au lieu d'être
+   *                remplacé par l'arbre du serveur
+   */
+  const demarrerSynchro = React.useCallback((editor: Editor, cours: CourseTree, adopter: boolean) => {
+    fermerSynchro();
+    const synchro = new SynchroCours(editor, cours.id, {
+      etat: setEtatSynchro,
+      conflit: ({ titre }) => new Promise<boolean>(repondre => setConflit({ titre, repondre })),
+      erreur: (message) => toast.error(`Enregistrement : ${message}`, { id: 'synchro-cours' }),
+    }, user?.id);
+    synchroRef.current = synchro;
+    if (adopter) return synchro.adopter(cours);
+    synchro.charger(cours);
+    return Promise.resolve(true);
+  }, [fermerSynchro, user?.id]);
+
+  // Un arbre lu avant que l'éditeur soit prêt
+  useEffect(() => {
+    if (!editorInstance || !arbreEnAttente) return;
+    const timer = setTimeout(() => {
+      demarrerSynchro(editorInstance, arbreEnAttente, false);
+      setArbreEnAttente(null);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [editorInstance, arbreEnAttente, demarrerSynchro]);
+
+  useEffect(() => () => synchroRef.current?.arreter(), []);
+
+  // Les écritures des autres éditeurs du cours (message SAVED du serveur, relayé par CollaborationSync)
+  useEffect(() => {
+    const recevoir = (e: Event) => {
+      const annonce = (e as CustomEvent<Annonce>).detail;
+      synchroRef.current?.recevoir(annonce).catch(err => console.error('Mise à jour depuis le serveur', err));
+    };
+    window.addEventListener('xccm:element-enregistre', recevoir);
+    return () => window.removeEventListener('xccm:element-enregistre', recevoir);
+  }, []);
+
+  // Quitter la page avant la fin de l'enregistrement perdrait les dernières modifications
+  useEffect(() => {
+    if (etatSynchro === 'enregistre') return;
+    const avertir = (e: BeforeUnloadEvent) => {
+      synchroRef.current?.vider();
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', avertir);
+    return () => window.removeEventListener('beforeunload', avertir);
+  }, [etatSynchro]);
+
+  /**
+   * Ouvre l'arbre du cours. Vrai si le serveur enregistre élément par élément ; faux s'il ne connaît que le cours
+   * entier (réponse 501, serveur PostgreSQL).
+   */
+  const ouvrirArbre = React.useCallback(async (id: number): Promise<CourseTree | null> => {
+    try {
+      const cours = (await CourseTreeService.tree(id)).data ?? null;
+      setModeArbre(true);
+      return cours;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 501) {
+        setModeArbre(false);
+        return null;
+      }
+      throw error;
+    }
+  }, []);
 
   const getAccessibleCourses = React.useCallback(async (userId: string) => {
     const [authorResponse, enrollmentsResponse, allCoursesResponse] = await Promise.all([
@@ -335,6 +408,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       }
 
       if (resolvedCourse && resolvedCourse.id) {
+        fermerSynchro();
         let content = resolvedCourse.content;
 
         // Handle cases where content might be a string (JSON) instead of an object
@@ -346,7 +420,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           }
         }
 
-        setPendingContent(content || '');
+        const arbre = await ouvrirArbre(resolvedCourse.id || id);
+        if (arbre) setArbreEnAttente(arbre);
+        else setPendingContent(depuisAncienFormat(content) || '');
+        metaEnregistreesRef.current = JSON.stringify([resolvedCourse.title || 'Sans titre', resolvedCourse.category || 'Informatique',
+          resolvedCourse.description || '', resolvedCourse.photoUrl || resolvedCourse.coverImage]);
         setCurrentCourseId(resolvedCourse.id || id);
         setCurrentCourseAuthorId(resolvedCourse.author?.id || null);
         setCourseTitle(resolvedCourse.title || "Sans titre");
@@ -544,7 +622,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   };
 
   // Ref for MainEditor to handle imperative updates from TOC
-  const editorRef = React.useRef<{ handleTOCAction: (action: 'rename' | 'delete' | 'move' | 'copy' | 'paste' | 'duplicate', itemId: string, payload?: any) => void }>(null);
+  const editorRef = React.useRef<{ handleTOCAction: (action: 'rename' | 'delete' | 'move' | 'copy' | 'paste' | 'duplicate' | 'add', itemId: string, payload?: any) => void }>(null);
 
   // Ref for auto-save timer
   const autoSaveTimerRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -615,6 +693,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     );
   };
 
+  /**
+   * Enregistre le cours, et le publie si demandé. Avec un serveur Couchbase, le texte s'enregistre déjà élément par
+   * élément pendant la frappe : ce bouton termine ce qui attend, et enregistre titre, catégorie et description.
+   * Avec un serveur PostgreSQL, le cours entier part, comme avant.
+   */
   const handleSave = async (publish: boolean = false, silent: boolean = false) => {
     if (!editorInstance) {
       if (!silent) toast.error(t('toast.editorNotLoaded'));
@@ -626,88 +709,49 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       return;
     }
 
-    const finalTitle = courseTitle.trim() || "Cours sans titre";
-    const finalCategory = courseCategory.trim() || "Informatique";
-    const finalDescription = courseDescription.trim() || "Description du cours";
-    
-    if (!editorInstance) return;
-    const jsonContent = editorInstance.getJSON();
+    const meta = {
+      title: courseTitle.trim() || "Cours sans titre",
+      category: courseCategory.trim() || "Informatique",
+      description: courseDescription.trim() || "Description du cours",
+    };
+    const contenuEntier = () => versAncienFormat(editorInstance.getJSON()) as CourseUpdateRequest['content'];
 
     try {
-      if (currentCourseId) {
-        console.info('🔍 Save debug:update:start', {
-          courseId: currentCourseId,
-          userId: user.id,
-          currentCourseAuthorId,
-          publish,
-        });
-
-        // Update existing course
-        const updateData: CourseUpdateRequest = {
-          title: finalTitle,
-          content: jsonContent as any,
-          category: finalCategory,
-          description: finalDescription,
-          coverImage: courseImage,
-          photoUrl: courseImage,
-        };
-
-        await CourseControllerService.updateCourse(currentCourseId, updateData);
-        console.info('✅ Save debug:update:success', {
-          courseId: currentCourseId,
-          userId: user.id,
-          currentCourseAuthorId,
-        });
-
-        // Update status if publish is requested
-        if (publish) {
-          await CourseControllerService.updateCourseStatus(currentCourseId, 'PUBLISHED');
-        }
-
-        if (!silent) toast.success(publish ? t('toast.publishSuccess') : t('toast.updateSuccess'));
-      } else {
-        // Create new course
-        const createData: CourseCreateRequest = {
-          title: finalTitle,
-          content: jsonContent as any,
-          category: finalCategory,
-          description: finalDescription,
-          photoUrl: courseImage,
-        };
-
+      let id = currentCourseId;
+      const nouveau = !id;
+      if (!id) {
+        // Le cours est créé sans texte : celui-ci part ensuite, élément par élément si le serveur le permet
+        const createData: CourseCreateRequest = { ...meta, photoUrl: courseImage };
         const response = await CourseControllerService.createCourse(user.id, createData);
-
-        // Standardize response extraction based on OpenAPI output (ApiResponseCourseResponse)
-        const responseData = (response as any).data || response;
-        const createdCourseId = responseData?.id;
-
-        if (createdCourseId) {
-          setCurrentCourseId(createdCourseId);
-          setCurrentCourseAuthorId(user.id);
-
-          // Publish if requested
-          if (publish) {
-            await CourseControllerService.updateCourseStatus(createdCourseId, 'PUBLISHED');
-          }
-
-          if (!silent) toast.success(publish ? t('toast.publishSuccess') : t('toast.createSuccess'));
+        id = ((response as any).data || response)?.id as number;
+        if (!id) throw new Error("Impossible de récupérer l'ID du cours créé.");
+        setCurrentCourseId(id);
+        setCurrentCourseAuthorId(user.id);
+        metaEnregistreesRef.current = JSON.stringify([courseTitle, courseCategory, courseDescription, courseImage]);
+        const arbre = await ouvrirArbre(id);
+        if (arbre) {
+          if (!await demarrerSynchro(editorInstance, arbre, true)) return;
         } else {
-          throw new Error("Impossible de récupérer l'ID du cours créé.");
+          await CourseControllerService.updateCourse(id, { ...meta, coverImage: courseImage, photoUrl: courseImage, content: contenuEntier() });
         }
+      } else if (synchroRef.current) {
+        if (!await synchroRef.current.vider()) return; // l'erreur est déjà montrée
+        await CourseControllerService.updateCourse(id, { ...meta, coverImage: courseImage, photoUrl: courseImage });
+        metaEnregistreesRef.current = JSON.stringify([courseTitle, courseCategory, courseDescription, courseImage]);
+      } else {
+        const updateData: CourseUpdateRequest = { ...meta, coverImage: courseImage, photoUrl: courseImage, content: contenuEntier() };
+        await CourseControllerService.updateCourse(id, updateData);
+      }
+
+      if (publish) {
+        await CourseControllerService.updateCourseStatus(id, 'PUBLISHED');
+      }
+
+      if (!silent) {
+        toast.success(publish ? t('toast.publishSuccess') : nouveau ? t('toast.createSuccess') : t('toast.updateSuccess'));
       }
     } catch (error: any) {
       console.error("Erreur sauvegarde :", error);
-      if (error instanceof ApiError) {
-        console.error('❌ Save debug:update:error', {
-          courseId: currentCourseId,
-          userId: user.id,
-          currentCourseAuthorId,
-          status: error.status,
-          statusText: error.statusText,
-          body: error.body,
-          url: error.url,
-        });
-      }
       const message =
         error instanceof ApiError
           ? (error.body?.message || error.body?.error || error.message)
@@ -715,6 +759,29 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       if (!silent) toast.error(`${t('toast.saveError')} : ${message}`);
     }
   };
+
+  // Avec un serveur Couchbase, titre, catégorie, description et image s'enregistrent seuls, comme le texte
+  useEffect(() => {
+    if (!modeArbre || !currentCourseId || metaEnregistreesRef.current === null) return;
+    const actuelles = JSON.stringify([courseTitle, courseCategory, courseDescription, courseImage]);
+    if (actuelles === metaEnregistreesRef.current) return;
+    const timer = setTimeout(async () => {
+      try {
+        await CourseControllerService.updateCourse(currentCourseId, {
+          title: courseTitle.trim() || "Cours sans titre",
+          category: courseCategory.trim() || "Informatique",
+          description: courseDescription.trim() || "Description du cours",
+          coverImage: courseImage,
+          photoUrl: courseImage,
+        });
+        metaEnregistreesRef.current = actuelles;
+      } catch (error) {
+        console.error('Enregistrement des informations du cours', error);
+        toast.error("Les informations du cours n'ont pas pu être enregistrées", { id: 'meta-cours' });
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [modeArbre, currentCourseId, courseTitle, courseCategory, courseDescription, courseImage]);
 
   const triggerSaveConfirm = (isPublish: boolean) => {
     setConfirmConfig({ isOpen: true, type: isPublish ? 'publish' : 'save' });
@@ -756,16 +823,23 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         throw new Error("Impossible de récupérer l'ID du cours créé.");
       }
 
+      fermerSynchro();
       setCourseTitle(finalTitle);
       setCourseDescription(finalDescription);
       setCurrentCourseId(createdCourseId);
       setCurrentCourseAuthorId(user.id);
+      metaEnregistreesRef.current = JSON.stringify([finalTitle, courseCategory, finalDescription, courseImage]);
 
-      if (editorInstance) {
+      // Le serveur a découpé le cours en éléments : l'éditeur les relit
+      const arbre = await ouvrirArbre(createdCourseId);
+      if (arbre) {
+        if (editorInstance) demarrerSynchro(editorInstance, arbre, false);
+        else setArbreEnAttente(arbre);
+      } else if (editorInstance) {
         skipNextAutoSaveRef.current = true;
-        editorInstance.commands.setContent(content);
+        editorInstance.commands.setContent(depuisAncienFormat(content));
       } else {
-        setPendingContent(content);
+        setPendingContent(depuisAncienFormat(content));
       }
 
       setIsEntranceModalOpen(false);
@@ -803,6 +877,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     setCourseCategory(data.category);
     setCustomCategory(["Informatique", "Mathématiques", "Physique", "Langues"].includes(data.category) ? "" : data.category);
     setCourseDescription(data.description);
+    fermerSynchro();
+    setModeArbre(null);
+    metaEnregistreesRef.current = null;
     setCurrentCourseId(null);
     setCurrentCourseAuthorId(null);
     if (editorInstance) {
@@ -821,6 +898,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       skipNextAutoSaveRef.current = false;
       return;
     }
+    // Un cours ouvert s'enregistre élément par élément (SynchroCours) ; ici, seulement le premier enregistrement
+    // d'un cours neuf, ou le cours entier avec un serveur PostgreSQL
+    if (synchroRef.current) return;
 
     // Debounced auto-save
     if (autoSaveTimerRef.current) {
@@ -842,40 +922,14 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           onCreateNew={(title) => {
             setCourseTitle(title);
             setIsEntranceModalOpen(false);
+            fermerSynchro();
+            setModeArbre(null);
+            metaEnregistreesRef.current = null;
+            setCurrentCourseId(null);
+            setCurrentCourseAuthorId(null);
             if (editorInstance) {
-              // Insérer une structure par défaut complète pour faciliter la saisie
-              const timestamp = Date.now();
-              const defaultContent = {
-                type: 'doc',
-                content: [
-                  {
-                    type: 'section',
-                    attrs: { id: `section-${timestamp}`, title: 'Partie' },
-                    content: [
-                      {
-                        type: 'chapitre',
-                        attrs: { id: `chapitre-${timestamp}`, title: 'Chapitre' },
-                        content: [
-                          {
-                            type: 'paragraphe',
-                            attrs: { id: `paragraphe-${timestamp}`, title: 'Paragraphe' },
-                            content: [
-                              {
-                                type: 'notion',
-                                attrs: { id: `notion-${timestamp}`, title: 'Notion' },
-                                content: [
-                                  { type: 'paragraph', content: [{ type: 'text', text: 'Contenu de la notion...' }] }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              };
-              editorInstance.commands.setContent(defaultContent);
+              // Une partie, avec un chapitre, un paragraphe et une notion, pour commencer à écrire tout de suite
+              editorInstance.commands.setContent({ type: 'doc', content: [elementNeuf('partie')] });
             }
           }}
           onModifyExisting={() => {
@@ -912,6 +966,23 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           confirmText={confirmConfig.type === 'publish' ? t('confirm.publishConfirm') : t('confirm.saveConfirm')}
           type={confirmConfig.type === 'publish' ? 'info' : 'warning'}
         />
+        {/* Deux personnes ont changé le même élément */}
+        <ConfirmModal
+          isOpen={!!conflit}
+          onClose={() => {
+            conflit?.repondre(false);
+            setConflit(null);
+          }}
+          onConfirm={() => {
+            conflit?.repondre(true);
+            setConflit(null);
+          }}
+          title="Élément modifié ailleurs"
+          message={`« ${conflit?.titre ?? ''} » a été enregistré par quelqu'un d'autre depuis que vous l'avez ouvert. Gardez votre version pour remplacer la sienne, ou prenez la sienne à la place de la vôtre.`}
+          confirmText="Garder ma version"
+          cancelText="Prendre l'autre version"
+          type="warning"
+        />
         {/* Spacer for Navbar at the top */}
         <nav id="navbar" className="h-16 flex-none z-10">
           <Navbar />
@@ -936,6 +1007,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               onItemClick={handleTOCItemClick}
               onItemRename={handleTOCItemRename}
               onItemDelete={handleTOCItemDelete}
+              onAddItem={(type, _title, parentId) => {
+                if (editorRef.current && parentId) {
+                  editorRef.current.handleTOCAction('add', parentId, type);
+                }
+              }}
               onItemDuplicate={(itemId) => {
                 if (editorRef.current) {
                   editorRef.current.handleTOCAction('duplicate', itemId);
@@ -980,13 +1056,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 setEditorInstance(editor);
               }}
               ref={editorRef}
-              ydoc={ydoc}
-              provider={provider}
-              collaborationEnabled={COLLAB_ENABLED}
-              isSynced={collabSynced}
-              collabUser={collabUser}
             >
-              <CollaborationSync editorInstance={editorInstance} yjsEnabled={COLLAB_ENABLED && !!ydoc} />
+              <CollaborationSync editorInstance={editorInstance} />
             </MainEditor>
           </main>
 
@@ -1109,6 +1180,15 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   </div>
                 )}
               </div>
+              {modeArbre && currentCourseId && (
+                <span
+                  id="etat-enregistrement"
+                  className={`mb-1 text-center text-[10px] font-medium leading-tight ${LIBELLES_SYNCHRO[etatSynchro].couleur}`}
+                  title="Le texte s'enregistre seul, élément par élément"
+                >
+                  {LIBELLES_SYNCHRO[etatSynchro].texte}
+                </span>
+              )}
               <button
                 id="btn-save-course"
                 onClick={() => triggerSaveConfirm(false)}
@@ -1342,12 +1422,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   { label: 'Caractères', value: charCount.toLocaleString('fr-FR') },
                   { label: 'Lecture estimée', value: `~${readingMinutes} min` },
                   {
-                    label: 'Collaboration temps réel',
-                    value: (
-                      <span className={COLLAB_ENABLED ? 'text-green-600 dark:text-green-400' : 'text-gray-400'}>
-                        {COLLAB_ENABLED ? 'Activée' : 'Désactivée'}
-                      </span>
-                    ),
+                    label: 'Enregistrement',
+                    value: modeArbre === null ? '—' : modeArbre ? 'Élément par élément' : 'Cours entier (serveur PostgreSQL)',
                   },
                 ];
                 return (

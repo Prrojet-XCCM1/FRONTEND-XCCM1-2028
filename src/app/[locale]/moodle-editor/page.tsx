@@ -10,6 +10,7 @@ import { Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AICourseGenerator from '@/components/editor/AICourseGenerator';
 import { useTOC } from '@/hooks/useTOC';
+import { depuisAncienFormat, versAncienFormat } from '@/utils/arbreEditeur';
 import { Editor } from '@tiptap/react';
 
 /**
@@ -91,7 +92,8 @@ function MoodleEditorContent() {
         if (data.content) {
             try {
                 const jsonContent = JSON.parse(data.content);
-                editor.commands.setContent(jsonContent);
+                // Moodle garde l'ancien format, à quatre niveaux
+                editor.commands.setContent(depuisAncienFormat(jsonContent));
             } catch (e) {
                 editor.commands.setContent(data.content);
             }
@@ -128,7 +130,7 @@ function MoodleEditorContent() {
                     }
                 ]
             };
-            editor.commands.setContent(defaultContent);
+            editor.commands.setContent(depuisAncienFormat(defaultContent));
         }
         setTitle(data.title || (params.mode === 'course_edit' ? 'Cours sans titre' : 'Ma composition'));
         setTimeout(() => refreshTOC(), 200);
@@ -152,7 +154,7 @@ function MoodleEditorContent() {
   const saveContent = async () => {
     if (!editor) return;
     setIsSaving(true);
-    const contentJson = editor.getJSON();
+    const contentJson = versAncienFormat(editor.getJSON());
 
     try {
       const wsFunction = params.mode === 'course_edit' ? 'mod_xccm_save_course' : 'mod_xccm_save_composition';
@@ -198,7 +200,7 @@ function MoodleEditorContent() {
 
   const handleInsertGeneratedCourse = (tiptapJson: any) => {
     if (editor) {
-      editor.commands.setContent(tiptapJson);
+      editor.commands.setContent(depuisAncienFormat(tiptapJson));
       setTimeout(() => refreshTOC(), 300);
     }
   };

@@ -30,7 +30,8 @@ interface StructureDeCoursProps {
 const getItemBgClass = (type: ItemType) => {
   const bgColors: Record<ItemType, string> = {
     course: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-700',
-    section: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:border-purple-300 dark:hover:border-purple-700',
+    part: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 hover:border-purple-300 dark:hover:border-purple-700',
+    section: 'bg-sky-50 dark:bg-sky-900/20 border-sky-200 dark:border-sky-800 hover:border-sky-300 dark:hover:border-sky-700',
     chapter: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 hover:border-green-300 dark:hover:border-green-700',
     paragraph: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 hover:border-orange-300 dark:hover:border-orange-700',
     notion: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 hover:border-red-300 dark:hover:border-red-700',
@@ -219,9 +220,10 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
   const shouldShowType = (type: ItemType): boolean => {
     if (!activeFilter) return true;
     const hierarchy: Record<ItemType, ItemType[]> = {
-      'course': ['course', 'section', 'chapter', 'paragraph', 'notion'],
-      'section': ['section', 'chapter', 'paragraph', 'notion'],
-      'chapter': ['chapter', 'paragraph', 'notion'],
+      'course': ['course', 'part', 'chapter', 'section', 'paragraph', 'notion'],
+      'part': ['part', 'chapter', 'section', 'paragraph', 'notion'],
+      'chapter': ['chapter', 'section', 'paragraph', 'notion'],
+      'section': ['section', 'paragraph', 'notion'],
       'paragraph': ['paragraph', 'notion'],
       'notion': ['notion'],
       'exercise': [],
@@ -247,13 +249,13 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
         type: 'course',
         title: course.title,
         children: sections.map((sec, i) =>
-          buildDragPayload(sec, 'section') ?? {
-            id: `section-${i}`, type: 'section' as ItemType, title: sec.title, children: []
+          buildDragPayload(sec, 'part') ?? {
+            id: `part-${i}`, type: 'part' as ItemType, title: sec.title, children: []
           }
         ),
       };
     }
-    if (type === 'section') {
+    if (type === 'part') {
       const section = item as Section;
       const children: KnowledgeDragPayload[] = (section.chapters || []).map((chap, i) =>
         buildDragPayload(chap, 'chapter') ?? {
@@ -272,8 +274,8 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
       }
 
       return {
-        id: `section-${section.title}`,
-        type: 'section',
+        id: `part-${section.title}`,
+        type: 'part',
         title: section.title,
         data: { introduction: section.introduction },
         children
@@ -442,25 +444,25 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
     const itemId = `${parentId}-section-${index}`;
     const isExpanded = expandedItems.has(itemId);
     const hasChapters = section.chapters && section.chapters.length > 0;
-    if (!shouldShowType('section')) return null;
+    if (!shouldShowType('part')) return null;
 
     return (
       <div key={itemId}>
         <div
-          className={`flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-all hover:shadow-md ${getItemBgClass('section')}`}
+          className={`flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-all hover:shadow-md ${getItemBgClass('part')}`}
           onClick={() => hasChapters ? toggleExpansion(itemId) : null}
           draggable
           onDragStart={(e) => {
-            const payload = buildDragPayload(section, 'section');
+            const payload = buildDragPayload(section, 'part');
             if (payload) e.dataTransfer.setData(XCCM_KNOWLEDGE_MIME, JSON.stringify(payload));
           }}
         >
           <div className="flex items-center gap-2.5">
-            <div className="h-3 w-3 rounded-full" style={{ backgroundColor: ITEM_COLORS.section }} />
-            <span className="text-sm font-medium line-clamp-2" style={{ color: ITEM_COLORS.section }}>{section.title}</span>
+            <div className="h-3 w-3 rounded-full" style={{ backgroundColor: ITEM_COLORS.part }} />
+            <span className="text-sm font-medium line-clamp-2" style={{ color: ITEM_COLORS.part }}>{section.title}</span>
           </div>
           {hasChapters && (
-            <button className="shrink-0 opacity-70 hover:opacity-100" style={{ color: ITEM_COLORS.section }}>
+            <button className="shrink-0 opacity-70 hover:opacity-100" style={{ color: ITEM_COLORS.part }}>
               {isExpanded ? <FaChevronDown className="h-4 w-4" /> : <FaChevronRight className="h-4 w-4" />}
             </button>
           )}
@@ -480,7 +482,7 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
     const sections = (course.sections && course.sections.length > 0) ? course.sections : decomposedCache[course.id.toString()];
     const hasSections = sections && sections.length > 0;
     const isLoading = loadingDecomposition === course.id.toString();
-    const hasVisibleChildren = hasSections && shouldShowType('section');
+    const hasVisibleChildren = hasSections && shouldShowType('part');
 
     if (!matchesSearch(course.title)) return null;
 
@@ -524,7 +526,7 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
 
   const filterTypes: { type: ItemType; label: string; color: string }[] = [
     { type: 'course', label: t('types.course'), color: ITEM_COLORS.course },
-    { type: 'section', label: t('types.section'), color: ITEM_COLORS.section },
+    { type: 'part', label: t('types.part'), color: ITEM_COLORS.part },
     { type: 'chapter', label: t('types.chapter'), color: ITEM_COLORS.chapter },
     { type: 'paragraph', label: t('types.paragraph'), color: ITEM_COLORS.paragraph },
     { type: 'notion', label: t('types.notion'), color: ITEM_COLORS.notion },

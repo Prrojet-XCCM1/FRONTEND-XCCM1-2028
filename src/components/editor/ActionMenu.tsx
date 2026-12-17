@@ -2,11 +2,33 @@ import React, { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     Trash2, Copy, ClipboardPaste,
-    GripVertical, Edit2, FileText, BookOpen,
-    Layers, Lightbulb, HelpCircle, X,
+    GripVertical, Edit2, X,
     ArrowUpRight
 } from 'lucide-react';
-import { TableOfContentsItem, ItemType } from './TableOfContentsUtils';
+import { TableOfContentsItem, ItemType, getAllowedChildTypes, getItemIcon } from './TableOfContentsUtils';
+import { ITEM_COLORS } from '@/types/editor.types';
+
+const COULEURS_TOC: Record<ItemType, string> = ITEM_COLORS;
+
+const BORDURES: Partial<Record<ItemType, string>> = {
+    course: 'border-blue-500',
+    part: 'border-purple-500',
+    chapter: 'border-green-500',
+    section: 'border-sky-500',
+    paragraph: 'border-yellow-500',
+    notion: 'border-red-500',
+    exercise: 'border-indigo-500',
+};
+
+/** Clé de traduction du bouton qui ajoute un élément de ce type. */
+const AJOUTS: Partial<Record<ItemType, string>> = {
+    part: 'addPart',
+    chapter: 'addChapter',
+    section: 'addSection',
+    paragraph: 'addParagraph',
+    notion: 'addNotion',
+    exercise: 'addExercise',
+};
 
 interface ContextMenuPosition {
     x: number;
@@ -75,59 +97,12 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
         }
     }, [visible, position]);
 
-    // Déterminer les types d'éléments enfants autorisés
-    const getAllowedChildTypes = (type: ItemType): ItemType[] => {
-        switch (type) {
-            case 'course':
-                return ['section'];
-            case 'section':
-                return ['chapter'];
-            case 'chapter':
-                return ['paragraph'];
-            case 'paragraph':
-                return ['notion', 'exercise'];
-            default:
-                return [];
-        }
-    };
-
     const getItemTypeIcon = (type: ItemType) => {
-        switch (type) {
-            case 'course':
-                return <BookOpen size={14} className="text-blue-600" />;
-            case 'section':
-                return <Layers size={14} className="text-purple-600" />;
-            case 'chapter':
-                return <BookOpen size={14} className="text-green-600" />;
-            case 'paragraph':
-                return <FileText size={14} className="text-yellow-600" />;
-            case 'notion':
-                return <Lightbulb size={14} className="text-red-600" />;
-            case 'exercise':
-                return <HelpCircle size={14} className="text-indigo-600" />;
-            default:
-                return <FileText size={14} className="text-gray-600" />;
-        }
+        const Icone = getItemIcon(type);
+        return <Icone size={14} style={{ color: COULEURS_TOC[type] }} />;
     };
 
-    const getItemColor = (type: ItemType): string => {
-        switch (type) {
-            case 'course':
-                return 'border-blue-500';
-            case 'section':
-                return 'border-purple-500';
-            case 'chapter':
-                return 'border-green-500';
-            case 'paragraph':
-                return 'border-yellow-500';
-            case 'notion':
-                return 'border-red-500';
-            case 'exercise':
-                return 'border-indigo-500';
-            default:
-                return 'border-gray-500';
-        }
-    };
+    const getItemColor = (type: ItemType): string => BORDURES[type] ?? 'border-gray-500';
 
     const allowedChildTypes = getAllowedChildTypes(item.type);
 
@@ -138,51 +113,20 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
             <div className="border-t border-gray-100 pt-1.5 mt-1 px-1">
                 <div className="text-xs font-medium text-purple-600 mb-1 px-1">{t('add')}</div>
                 <div className="flex flex-wrap gap-1 px-1">
-                    {allowedChildTypes.includes('section') && (
-                        <button
-                            className="p-1 text-xs rounded-md bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors flex items-center justify-center"
-                            onClick={() => onAddItem('section', item.id)}
-                            title={t('addSection')}
-                        >
-                            <Layers size={12} />
-                        </button>
-                    )}
-                    {allowedChildTypes.includes('chapter') && (
-                        <button
-                            className="p-1 text-xs rounded-md bg-green-50 text-green-600 hover:bg-green-100 transition-colors flex items-center justify-center"
-                            onClick={() => onAddItem('chapter', item.id)}
-                            title={t('addChapter')}
-                        >
-                            <BookOpen size={12} />
-                        </button>
-                    )}
-                    {allowedChildTypes.includes('paragraph') && (
-                        <button
-                            className="p-1 text-xs rounded-md bg-yellow-50 text-yellow-600 hover:bg-yellow-100 transition-colors flex items-center justify-center"
-                            onClick={() => onAddItem('paragraph', item.id)}
-                            title={t('addParagraph')}
-                        >
-                            <FileText size={12} />
-                        </button>
-                    )}
-                    {allowedChildTypes.includes('notion') && (
-                        <button
-                            className="p-1 text-xs rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors flex items-center justify-center"
-                            onClick={() => onAddItem('notion', item.id)}
-                            title={t('addNotion')}
-                        >
-                            <Lightbulb size={12} />
-                        </button>
-                    )}
-                    {allowedChildTypes.includes('exercise') && (
-                        <button
-                            className="p-1 text-xs rounded-md bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center justify-center"
-                            onClick={() => onAddItem('exercise', item.id)}
-                            title={t('addExercise')}
-                        >
-                            <HelpCircle size={12} />
-                        </button>
-                    )}
+                    {allowedChildTypes.map(type => {
+                        const Icone = getItemIcon(type);
+                        return (
+                            <button
+                                key={type}
+                                className="p-1 text-xs rounded-md bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-center"
+                                style={{ color: COULEURS_TOC[type] }}
+                                onClick={() => onAddItem(type, item.id)}
+                                title={t(AJOUTS[type] ?? 'add')}
+                            >
+                                <Icone size={12} />
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
         );

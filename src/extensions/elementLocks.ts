@@ -1,11 +1,12 @@
 /**
- * Verrous d'édition : empêche de modifier un élément (partie, chapitre, paragraphe, notion, exercice) qu'un
+ * Verrous d'édition : empêche de modifier un élément (partie, chapitre, section, paragraphe, notion, exercice) qu'un
  * collaborateur est en train de modifier, et dit quels éléments une modification touche.
  */
 
 import { Plugin, PluginKey, Transaction } from '@tiptap/pm/state';
 import { Node as PMNode } from '@tiptap/pm/model';
 import { ReplaceAroundStep } from '@tiptap/pm/transform';
+import { ELEMENTS } from './niveaux';
 
 export interface ElementLock {
     /** Identifiant employé par l'éditeur du collaborateur. */
@@ -18,20 +19,14 @@ export interface ElementLock {
     until: number;
 }
 
-const ELEMENTS = ['section', 'chapitre', 'paragraphe', 'notion', 'exercice'];
-
 export const isElement = (node: PMNode | null | undefined): node is PMNode =>
-    !!node && ELEMENTS.includes(node.type.name) && !!node.attrs.id;
+    !!node && (ELEMENTS as readonly string[]).includes(node.type.name) && !!node.attrs.id;
 
 /**
- * Clés données par le serveur. Deux éditeurs ne nomment pas toujours un élément pareil : celui qui l'a créé garde
- * « notion-1733... » jusqu'au rechargement, et un élément détaché d'un autre cours change d'identifiant.
+ * Clé de l'élément, la même pour tous les éditeurs, ou undefined pour un élément pas encore enregistré : celui-ci
+ * n'existe que dans cet éditeur, et reçoit sa clé du serveur dès son premier enregistrement.
  */
-export const knownKeys = new Map<string, string>();
-
-/** Clé de l'élément, la même pour tous les éditeurs, ou undefined si elle n'est pas encore connue. */
-export const elementKey = (id: string): string | undefined =>
-    knownKeys.get(id) ?? (/^(noeud|exercice)::/.test(id) ? id.split('@')[0] : undefined);
+export const elementKey = (id: string): string | undefined => (/^(noeud|exercice)::/.test(id) ? id : undefined);
 
 export const findLock = (locks: ElementLock[], id: string): ElementLock | undefined => {
     const key = elementKey(id);

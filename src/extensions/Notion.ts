@@ -39,7 +39,8 @@ export default Node.create<NotionOptions>({
 
   group: 'block xccm-granule',
 
-  content: '(paragraph | bulletList | orderedList | horizontalRule | blockquote | codeBlock | heading)+',
+  // Le texte de la notion, puis ses exercices éventuels
+  content: '(paragraph | bulletList | orderedList | horizontalRule | blockquote | codeBlock | heading)+ exercice*',
 
   defining: true,
 

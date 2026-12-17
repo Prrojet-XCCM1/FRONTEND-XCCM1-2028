@@ -87,7 +87,7 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
                     content: content,
                     category: t('defaultCategory'),
                     author: { name: t('defaultAuthor') }
-                });
+                }, 'editeur');
                 setCourseData(data);
             } catch (err) {
                 console.error("Transformation error:", err);
@@ -172,6 +172,7 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
             <div className="flex-1 overflow-auto scrollbar-thin bg-gray-100 dark:bg-gray-900">
                 <style>
                     {`
+                        .pdf-preview-paper .partie-node,
                         .pdf-preview-paper .section-node,
                         .pdf-preview-paper .chapitre-node,
                         .pdf-preview-paper .paragraphe-node,
@@ -183,9 +184,10 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
                             padding: 0 !important;
                             margin: 0 !important;
                         }
-                        .pdf-preview-paper .node-part-input,
-                        .pdf-preview-paper .node-chapter-input,
-                        .pdf-preview-paper .node-paragraph-input,
+                        .pdf-preview-paper .node-partie-input,
+                        .pdf-preview-paper .node-chapitre-input,
+                        .pdf-preview-paper .node-section-input,
+                        .pdf-preview-paper .node-paragraphe-input,
                         .pdf-preview-paper .node-exercise-input {
                             display: none !important;
                         }
