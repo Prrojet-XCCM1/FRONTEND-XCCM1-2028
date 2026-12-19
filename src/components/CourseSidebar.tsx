@@ -15,6 +15,7 @@ import {
   Target
 } from 'lucide-react';
 import { CourseData, Section, Chapter, Paragraph } from '@/types/course';
+import { nomDuParagraphe } from '@/utils/lectureCours';
 import { useTranslations } from 'next-intl';
 
 interface SearchResult {
@@ -266,7 +267,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
               >
                 <div className="flex items-center">
                   <Layers className="h-5 w-5 mr-2" />
-                  <span className="font-medium text-left">{section.title}</span>
+                  <span className="font-medium text-left">{section.title || t('untitledPart')}</span>
                 </div>
                 {expandedParts[sectionIndex] ? (
                   <ChevronDown className="h-4 w-4" />
@@ -296,7 +297,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                           >
                             <div className="flex items-center">
                               {getChapterIcon(chapterIndex)}
-                              <span className="text-sm font-medium ml-2 text-left">{chapter.title}</span>
+                              <span className="text-sm font-medium ml-2 text-left">{chapter.title || t('untitledChapter')}</span>
                             </div>
                             {expandedChapters[chapterPath] ? (
                               <ChevronDown className="h-3 w-3" />
@@ -308,8 +309,15 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                           {expandedChapters[chapterPath] && chapter.paragraphs && chapter.paragraphs.length > 0 && (
                             <div className="ml-4 mt-1">
                               {chapter.paragraphs.map((paragraph: Paragraph, paragraphIndex: number) => (
+                                <React.Fragment key={paragraphIndex}>
+                                {/* La section, au-dessus de son premier paragraphe */}
+                                {paragraph.section && paragraph.section !== chapter.paragraphs[paragraphIndex - 1]?.section && (
+                                  <div className="flex items-center px-2 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wide text-sky-600 dark:text-sky-400" data-niveau="section">
+                                    <Layers className="h-3 w-3 mr-1.5 flex-shrink-0" />
+                                    <span className="truncate text-left">{paragraph.section.title}</span>
+                                  </div>
+                                )}
                                 <button
-                                  key={paragraphIndex}
                                   type="button"
                                   className={`w-full p-2 text-xs rounded-lg cursor-pointer transition-all flex items-center ${activeParagraph === `${sectionIndex}-${chapterIndex}-${paragraphIndex}`
                                     ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-300 shadow-sm'
@@ -321,8 +329,9 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                                   }}
                                 >
                                   <Bookmark className="h-3 w-3 mr-2 flex-shrink-0" />
-                                  <span className="truncate text-left">{paragraph.title}</span>
+                                  <span className="truncate text-left">{nomDuParagraphe(paragraph) || t('untitledParagraph')}</span>
                                 </button>
+                                </React.Fragment>
                               ))}
                             </div>
                           )}

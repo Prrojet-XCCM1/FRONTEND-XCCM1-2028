@@ -51,14 +51,26 @@ const normalizeNotionData = (notionData: string | NotionContentData): NotionCont
   return notionData;
 };
 
+/** Les notions et les exercices d'un paragraphe, dans leur ordre. Un exercice s'y lit, sans être corrigé. */
 const renderParagraphNotions = (subItems?: SubItem[]) => {
-  const notionItems = subItems?.filter((item): item is Extract<SubItem, { type: 'notion' }> => item.type === 'notion') ?? [];
+  const items = subItems?.filter(item => item.type === 'notion' || item.type === 'exercise') ?? [];
 
-  if (notionItems.length === 0) return null;
+  if (items.length === 0) return null;
 
   return (
     <div className="mt-6 space-y-4">
-      {notionItems.map((item, idx) => {
+      {items.map((item, idx) => {
+        if (item.type === 'exercise') {
+          return (
+            <div key={item.data.id ?? `exercice-${idx}`} className="rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+              <div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-wide text-indigo-600 dark:text-indigo-300">
+                <Award className="h-4 w-4" /> {item.data.title}
+              </div>
+              {item.data.content && <CourseContentRenderer content={item.data.content} />}
+            </div>
+          );
+        }
+        if (item.type !== 'notion') return null;
         const notionData = normalizeNotionData(item.data);
         const notionKey = notionData.id ?? `${notionData.title}-${idx}`;
 
@@ -75,6 +87,28 @@ const renderParagraphNotions = (subItems?: SubItem[]) => {
           </div>
         );
       })}
+    </div>
+  );
+};
+
+const renderParagraph = (paragraph: Paragraph) => (
+  <div className="ml-4 pl-4 border-l-4 border-[#F97316]">
+    {paragraph.title && <h4 className="text-[25px] font-bold text-[#F97316] mb-4 leading-tight">{paragraph.title}</h4>}
+    {paragraph.introduction && <div className="text-[16px] leading-relaxed text-gray-700 dark:text-gray-400 italic mb-6">{paragraph.introduction}</div>}
+    <div className="mt-4"><CourseContentRenderer content={paragraph.content} /></div>
+    {renderParagraphNotions(paragraph.subItems)}
+  </div>
+);
+
+/** Le paragraphe, dans la section qui le contient s'il y en a une. */
+const renderSousSection = (paragraph: Paragraph) => {
+  const sousSection = paragraph.section;
+  if (!sousSection) return renderParagraph(paragraph);
+  return (
+    <div className="ml-4 pl-4 border-l-4 border-[#0EA5E9]" data-niveau="section">
+      {sousSection.title && <h4 className="text-[27px] font-bold text-[#0EA5E9] mb-2 leading-tight">{sousSection.title}</h4>}
+      {sousSection.introduction && <div className="text-[16px] leading-relaxed text-gray-700 dark:text-gray-300 italic mb-4">{sousSection.introduction}</div>}
+      {renderParagraph(paragraph)}
     </div>
   );
 };
@@ -118,12 +152,17 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
     if (!courseData?.sections?.length) return [];
     const s: Step[] = [];
     courseData.sections.forEach((sec: Section, sIdx: number) => {
-      s.push({ type: 'section_intro', s: sIdx, c: 0, p: 0, exIdx: 0, exL: null, comp: false });
       const chapters = sec.chapters || [];
+      // Une partie ajoutée sans titre (niveau sauté) n'a pas de page d'introduction
+      if (sec.title || sec.introduction || chapters.length === 0) {
+        s.push({ type: 'section_intro', s: sIdx, c: 0, p: 0, exIdx: 0, exL: null, comp: false });
+      }
       if (chapters.length > 0) {
         chapters.forEach((chap: Chapter, cIdx: number) => {
-          s.push({ type: 'chapter_intro', s: sIdx, c: cIdx, p: 0, exIdx: 0, exL: null, comp: false });
           const paragraphs = chap.paragraphs || [];
+          if (chap.title || chap.introduction || paragraphs.length === 0) {
+            s.push({ type: 'chapter_intro', s: sIdx, c: cIdx, p: 0, exIdx: 0, exL: null, comp: false });
+          }
           paragraphs.forEach((para: Paragraph, pIdx: number) => {
             s.push({ type: 'paragraph', s: sIdx, c: cIdx, p: pIdx, exIdx: 0, exL: null, comp: false });
           });
@@ -460,37 +499,23 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
             {!showExercise ? (
               <div className="space-y-8">
                 <div>
-                  <h2 className="text-[40px] font-black text-[#8B5CF6] mb-4 leading-tight">{section.title}</h2>
+                  {section.title && <h2 className="text-[40px] font-black text-[#8B5CF6] mb-4 leading-tight">{section.title}</h2>}
                   {(currentStep.type === 'section_intro' || currentStep.type === 'chapter_intro' || currentStep.type === 'paragraph') && section.introduction && (
                     <div className="text-[18px] leading-relaxed text-gray-700 dark:text-gray-300 italic mb-8">{section.introduction}</div>
                   )}
 
                   {chapter && (
                     <div className="ml-4 pl-4 border-l-4 border-[#10B981] mb-8">
-                      <h3 className="text-[30px] font-bold text-[#10B981] mb-2 leading-tight">{chapter.title}</h3>
+                      {chapter.title && <h3 className="text-[30px] font-bold text-[#10B981] mb-2 leading-tight">{chapter.title}</h3>}
                       {(currentStep.type === 'chapter_intro' || currentStep.type === 'paragraph') && chapter.introduction && (
                         <div className="text-[17px] leading-relaxed text-gray-800 dark:text-gray-300 italic mb-4">{chapter.introduction}</div>
                       )}
 
-                      {currentStep.type === 'paragraph' && paragraph && (
-                        <div className="ml-4 pl-4 border-l-4 border-[#F97316]">
-                          <h4 className="text-[25px] font-bold text-[#F97316] mb-4 leading-tight">{paragraph.title}</h4>
-                          {paragraph.introduction && <div className="text-[16px] leading-relaxed text-gray-700 dark:text-gray-400 italic mb-6">{paragraph.introduction}</div>}
-                          <div className="mt-4"><CourseContentRenderer content={paragraph.content} /></div>
-                          {renderParagraphNotions(paragraph.subItems)}
-                        </div>
-                      )}
+                      {currentStep.type === 'paragraph' && paragraph && renderSousSection(paragraph)}
                     </div>
                   )}
 
-                  {!chapter && currentStep.type === 'paragraph' && paragraph && (
-                    <div className="ml-4 pl-4 border-l-4 border-[#F97316]">
-                      <h4 className="text-[25px] font-bold text-[#F97316] mb-4 leading-tight">{paragraph.title}</h4>
-                      {paragraph.introduction && <div className="text-[16px] leading-relaxed text-gray-700 dark:text-gray-400 italic mb-6">{paragraph.introduction}</div>}
-                      <div className="mt-4"><CourseContentRenderer content={paragraph.content} /></div>
-                      {renderParagraphNotions(paragraph.subItems)}
-                    </div>
-                  )}
+                  {!chapter && currentStep.type === 'paragraph' && paragraph && renderSousSection(paragraph)}
                 </div>
               </div>
             ) : (

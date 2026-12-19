@@ -46,7 +46,7 @@ export function useTeacherInvitations() {
 
             const enriched = await Promise.all(invited.map(async (inv) => {
                 try {
-                    const courseResp = await CourseControllerService.getEnrichedCourse(inv.courseId!);
+                    const courseResp = await CourseControllerService.getEnrichedCourse(inv.courseId!, false);
                     return {
                         id: inv.id!,
                         courseId: inv.courseId!,

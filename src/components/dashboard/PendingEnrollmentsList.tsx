@@ -59,7 +59,7 @@ export default function PendingEnrollmentsList() {
         // Charger les titres des cours
         courseIds.forEach(async (id) => {
             try {
-                const response = await CourseControllerService.getEnrichedCourse(id);
+                const response = await CourseControllerService.getEnrichedCourse(id, false);
                 if (response.data) {
                     setCourseTitles(prev => ({ ...prev, [id]: response.data!.title || `Cours #${id}` }));
                 }

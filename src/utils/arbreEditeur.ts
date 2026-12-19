@@ -61,16 +61,13 @@ const sansRepere = (id: unknown) => (typeof id === 'string' ? id.split('@')[0] :
 /**
  * L'ancien format dans l'éditeur : « section » devient « partie » (sauf dans un chapitre, où c'est la vraie section),
  * et les niveaux ajoutés pour la forme disparaissent.
- *
- * @param garderRemplissage vrai pour garder les quatre niveaux : les pages de lecture en dépendent encore
  */
-export const depuisAncienFormat = (document: JSONContent | string | null | undefined, garderRemplissage = false)
-    : JSONContent | string => {
+export const depuisAncienFormat = (document: JSONContent | string | null | undefined): JSONContent | string => {
     if (!document || typeof document === 'string') return document ?? '';
     /** @param parent type ancien du parent : une « section » dans un chapitre est la vraie section, ailleurs une partie */
     const convertir = (noeuds: JSONContent[] | undefined, parent?: string): JSONContent[] => (noeuds ?? []).flatMap(noeud => {
         if (!estElement(noeud) && noeud.type !== 'section') return [noeud];
-        if (!garderRemplissage && estRemplissage(noeud)) return convertir(noeud.content, noeud.type);
+        if (estRemplissage(noeud)) return convertir(noeud.content, noeud.type);
         return [{
             ...noeud,
             type: noeud.type === 'section' && parent !== 'chapitre' ? 'partie' : noeud.type,
@@ -136,14 +133,6 @@ export const versAncienFormat = (document: JSONContent): JSONContent => {
         return [{ ...noeud, type, content: enfants(noeud.content ?? [], rang) }];
     };
     return { ...document, content: enfants(document.content ?? [], -1) };
-};
-
-/** Le document sans le niveau Section : son contenu remonte à sa place. Pour les pages qui ne montrent que quatre niveaux. */
-export const sansSections = <T extends JSONContent | string>(document: T): T => {
-    if (!document || typeof document === 'string') return document;
-    const aplatir = (noeuds: JSONContent[] | undefined): JSONContent[] => (noeuds ?? []).flatMap(noeud =>
-        noeud.type === 'section' ? aplatir(noeud.content) : [{ ...noeud, ...(noeud.content ? { content: aplatir(noeud.content) } : {}) }]);
-    return { ...(document as JSONContent), content: aplatir((document as JSONContent).content) } as T;
 };
 
 /** Le type de l'éditeur pour un type de l'API (« CHAPITRE » → « chapitre »). */

@@ -8,7 +8,6 @@ import { useTranslations } from 'next-intl';
 import { CourseControllerService } from '@/lib/services/CourseControllerService';
 import { toast } from 'react-hot-toast';
 import { ApiResponseListCourseResponse } from '@/lib/models/ApiResponseListCourseResponse';
-import { mockCourses } from '@/data/mockEditorData';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface StructureDeCoursProps {
@@ -533,15 +532,9 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
   ];
 
   const renderFilteredContent = () => {
-    // Cours de la BD, puis données mock (structure complète) en dessous : permet le
-    // drag & drop de connaissances de démonstration quand XCSM est indisponible.
-    // Offset d'ID sur les mocks pour éviter les collisions de clés avec la BD.
-    const dataToFilter = externalCourses
-      ? courses
-      : [
-          ...courses,
-          ...mockCourses.map((m) => ({ ...m, id: 9000000 + Number(m.id) })),
-        ];
+    // Seulement de vrais cours : les faux cours de démonstration ont été retirés (on pouvait les déposer dans un
+    // vrai cours)
+    const dataToFilter = courses;
     if (!activeFilter) return dataToFilter.map((course) => renderCourse(course));
 
     switch (activeFilter) {

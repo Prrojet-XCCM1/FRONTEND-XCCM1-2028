@@ -4,6 +4,10 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { CourseControllerService } from '@/lib';
 import { CatalogueService, type CatalogueQuery } from '@/lib/services/CatalogueService';
+import { CourseTreeService } from '@/lib/services/CourseTreeService';
+import { ApiError } from '@/lib/core/ApiError';
+import type { CourseData } from '@/types/course';
+import { arbreVersCourseData, transformTiptapToCourseData } from '@/utils/courseTransformer';
 
 export interface Course {
     image: any;
@@ -51,7 +55,7 @@ interface UseCoursesReturn {
 
 /**
  * @param catalogue une page du catalogue (recherche et pages faites par le serveur). Sans : tous les cours publiés,
- * avec leur contenu.
+ * sans leur texte.
  */
 export function useCourses(catalogue?: CatalogueQuery): UseCoursesReturn {
     const [courses, setCourses] = useState<Course[]>([]);
@@ -263,16 +267,35 @@ export function useCourses(catalogue?: CatalogueQuery): UseCoursesReturn {
     };
 }
 
+/**
+ * Le texte du cours à lire : sa version publiée, ou son brouillon s'il n'est pas publié et qu'on le modifie. Sans
+ * l'arbre (serveur PostgreSQL : réponse 501), le cours entier, comme avant.
+ */
+async function lireTexte(courseId: number, meta: Course): Promise<CourseData> {
+    try {
+        let arbre = (await CourseTreeService.tree(courseId, true)).data;
+        if (arbre && arbre.status !== 'PUBLISHED') {
+            arbre = (await CourseTreeService.tree(courseId)).data ?? arbre;
+        }
+        if (!arbre) throw new Error('Cours introuvable');
+        return arbreVersCourseData(arbre, meta);
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 501) {
+            const complet = await CourseControllerService.getEnrichedCourse(courseId);
+            return transformTiptapToCourseData({ ...meta, content: complet?.data?.content });
+        }
+        throw err;
+    }
+}
+
+/** Un cours à lire : ses compteurs et son auteur (course), et son texte prêt pour le lecteur (courseData). */
 export function useCourse(courseId: number) {
     const [course, setCourse] = useState<Course | null>(null);
+    const [courseData, setCourseData] = useState<CourseData | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
     const { isAuthenticated, loading: authLoading } = useAuth();
-    const {
-        toggleLike: globalToggleLike,
-        incrementDownload: globalIncrementDownload,
-    } = useCourses();
 
     useEffect(() => {
         if (authLoading) return;
@@ -280,34 +303,29 @@ export function useCourse(courseId: number) {
             setLoading(false);
             return;
         }
+        let annule = false;
+        /** Le total des vues rendu par le serveur, s'il arrive avant le cours. */
+        let vues: number | undefined;
 
         const loadCourse = async () => {
             try {
                 setLoading(true);
                 setError(null);
-
-                const enrichedResponse: any = await CourseControllerService.getEnrichedCourse(courseId);
-                const allResponse: any = await CourseControllerService.getAllCourses();
-                const liked = await CourseControllerService.getLikedCourses().catch(() => null);
-
-                if (enrichedResponse && enrichedResponse.success && enrichedResponse.data) {
-                    const enrichedData = enrichedResponse.data;
-                    const fullCourse = allResponse?.data?.find((c: any) => String(c.id) === String(courseId));
-
-                    setCourse({
-                        ...enrichedData,
-                        content: fullCourse?.content || enrichedData.content,
-                        viewCount: fullCourse?.viewCount ?? enrichedData.viewCount ?? 0,
-                        likeCount: fullCourse?.likeCount ?? enrichedData.likeCount ?? 0,
-                        downloadCount: fullCourse?.downloadCount ?? enrichedData.downloadCount ?? 0,
-                        isLiked: liked?.data?.includes(Number(courseId)) ?? false,
-                    } as Course);
-                }
+                const [enriched, liked] = await Promise.all([
+                    CourseControllerService.getEnrichedCourse(courseId, false),
+                    CourseControllerService.getLikedCourses().catch(() => null),
+                ]);
+                if (!enriched?.success || !enriched.data) return;
+                const meta = { ...enriched.data, isLiked: liked?.data?.includes(courseId) ?? false } as unknown as Course;
+                const texte = await lireTexte(courseId, meta);
+                if (annule) return;
+                setCourse({ ...meta, viewCount: vues ?? meta.viewCount });
+                setCourseData({ ...texte, viewCount: vues ?? texte.viewCount });
             } catch (err) {
                 console.error(`❌ Erreur chargement cours ${courseId}:`, err);
-                setError(err instanceof Error ? err.message : 'Impossible de charger le cours');
+                if (!annule) setError(err instanceof Error ? err.message : 'Impossible de charger le cours');
             } finally {
-                setLoading(false);
+                if (!annule) setLoading(false);
             }
         };
 
@@ -315,7 +333,10 @@ export function useCourse(courseId: number) {
             try {
                 // Le serveur ne compte qu'une vue par personne : on affiche son total
                 const viewCount = (await CourseControllerService.incrementViewCount(courseId))?.data?.viewCount;
-                setCourse(prev => prev && viewCount !== undefined ? { ...prev, viewCount } : prev);
+                if (annule || viewCount === undefined) return;
+                vues = viewCount;
+                setCourse(prev => prev ? { ...prev, viewCount } : prev);
+                setCourseData(prev => prev ? { ...prev, viewCount } : prev);
             } catch (err) {
                 console.error(`❌ Erreur vue cours ${courseId}:`, err);
             }
@@ -325,41 +346,23 @@ export function useCourse(courseId: number) {
             loadCourse();
             incrementView();
         }
+        return () => { annule = true; };
     }, [courseId, authLoading, isAuthenticated]);
 
+    /** Le compteur affiché est celui que rend le serveur ; en cas d'erreur, l'appelant remet son affichage. */
     const toggleLike = async (id: number) => {
-        const currentlyLiked = course?.isLiked;
-        // Optimistic update local
-        setCourse(prev => prev && String(prev.id) === String(id)
-            ? {
-                ...prev,
-                likeCount: currentlyLiked ? Math.max(0, (prev.likeCount || 0) - 1) : (prev.likeCount || 0) + 1,
-                isLiked: !currentlyLiked,
-            }
-            : prev
-        );
-        try {
-            await globalToggleLike(id);
-        } catch (err) {
-            // Rollback
-            setCourse(prev => prev && String(prev.id) === String(id)
-                ? {
-                    ...prev,
-                    likeCount: currentlyLiked ? (prev.likeCount || 0) + 1 : Math.max(0, (prev.likeCount || 0) - 1),
-                    isLiked: currentlyLiked,
-                }
-                : prev
-            );
-        }
+        const aimait = !!course?.isLiked;
+        const reponse = aimait
+            ? await CourseControllerService.decrementLikeCount(id)
+            : await CourseControllerService.incrementLikeCount(id);
+        const likeCount = reponse?.data?.likeCount;
+        setCourse(prev => prev ? { ...prev, isLiked: !aimait, likeCount: likeCount ?? prev.likeCount } : prev);
     };
 
     const incrementDownload = async (id: number) => {
         try {
-            setCourse(prev => prev && String(prev.id) === String(id)
-                ? { ...prev, downloadCount: (prev.downloadCount || 0) + 1 }
-                : prev
-            );
-            await globalIncrementDownload(id);
+            const downloadCount = (await CourseControllerService.incrementDownloadCount(id))?.data?.downloadCount;
+            setCourse(prev => prev ? { ...prev, downloadCount: downloadCount ?? (prev.downloadCount || 0) + 1 } : prev);
         } catch (err) {
             console.error('Error incrementing download:', err);
         }
@@ -367,6 +370,7 @@ export function useCourse(courseId: number) {
 
     return {
         course,
+        courseData,
         loading: loading || authLoading,
         error,
         toggleLike,

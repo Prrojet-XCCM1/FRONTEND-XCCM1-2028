@@ -31,9 +31,18 @@ export type SubItem =
   | { type: 'notion'; data: string | NotionContentData }
   | { type: 'exercise'; data: { title: string; content?: any; questions?: QuestionData[]; id?: string; number?: string } };
 
+/** La vraie section, entre le chapitre et le paragraphe. */
+export interface SectionLue {
+  id?: string;
+  title: string;
+  introduction?: string;
+}
+
 export interface Paragraph {
   id?: string;
   title: string;
+  /** La section qui contient ce paragraphe, s'il y en a une. */
+  section?: SectionLue;
   content: any;
   notions: string[];
   introduction?: string;

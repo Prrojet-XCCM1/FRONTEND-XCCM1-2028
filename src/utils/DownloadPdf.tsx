@@ -50,6 +50,7 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
       subtitle: 20,
       partie: 18,
       chapitre: 16,
+      section: 15,
       paragraphe: 14,
       normal: 12,
       small: 10
@@ -59,6 +60,7 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
       primary: [91, 33, 182],    // Violet-800 (#5B21B6)
       partie: [124, 58, 237],     // Violet-600 (#7C3AED)
       chapitre: [16, 185, 129],    // Emerald-500 (#10B981)
+      section: [14, 165, 233],     // Sky-500 (#0EA5E9)
       paragraphe: [234, 88, 12],  // Orange-600 (#ea580c)
       notion: [220, 38, 38],      // Red-600 (#dc2626)
       exercise: [79, 70, 229],    // Indigo-600 (#4f46e5)
@@ -151,7 +153,7 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
         doc.setFontSize(fontSize.partie);
         doc.setTextColor(...colors.partie);
         doc.setFont("helvetica", "bold");
-        const sectionText = `SECTION ${sIdx + 1} : ${section.title.toUpperCase()}`;
+        const sectionText = section.title ? `PARTIE ${sIdx + 1} : ${section.title.toUpperCase()}` : `PARTIE ${sIdx + 1}`;
         const sectionLines = doc.splitTextToSize(sectionText, pageWidth - margin - 100);
         doc.text(sectionLines, margin, y);
         y += sectionLines.length * (fontSize.partie * 1.8) + 10;
@@ -166,7 +168,7 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
             doc.setFontSize(fontSize.chapitre);
             doc.setTextColor(...colors.chapitre);
             doc.setFont("helvetica", "bold");
-            const chapterText = `   Chapitre ${cIdx + 1} : ${chapter.title}`;
+            const chapterText = chapter.title ? `   Chapitre ${cIdx + 1} : ${chapter.title}` : `   Chapitre ${cIdx + 1}`;
             const chapterLines = doc.splitTextToSize(chapterText, pageWidth - margin - 15 - 100);
             doc.text(chapterLines, margin + 15, y);
             y += chapterLines.length * (fontSize.chapitre * 1.6) + 8;
@@ -177,6 +179,17 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
                   doc.addPage();
                   y = margin;
                 }
+
+                // La section, avant son premier paragraphe
+                if (paragraph.section && paragraph.section !== chapter.paragraphs[pIdx - 1]?.section && paragraph.section.title) {
+                  doc.setFontSize(fontSize.paragraphe);
+                  doc.setTextColor(...colors.section);
+                  doc.setFont("helvetica", "bold");
+                  const sectionLines = doc.splitTextToSize(`      ${paragraph.section.title}`, pageWidth - margin - 30 - 100);
+                  doc.text(sectionLines, margin + 22, y);
+                  y += sectionLines.length * (fontSize.paragraphe * 1.4) + 5;
+                }
+                if (!paragraph.title) return;
 
                 doc.setFontSize(fontSize.paragraphe);
                 doc.setTextColor(...colors.paragraphe);
@@ -503,7 +516,7 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
         doc.setFontSize(fontSize.partie);
         doc.setTextColor(...colors.partie);
         doc.setFont("helvetica", "bold");
-        doc.text(`SECTION ${sIdx + 1} : ${section.title.toUpperCase()}`, margin, y);
+        doc.text(section.title ? `PARTIE ${sIdx + 1} : ${section.title.toUpperCase()}` : `PARTIE ${sIdx + 1}`, margin, y);
         y += fontSize.partie * 1.5 + 10;
 
         renderIntro(section.introduction, colors.partie, margin + 5);
@@ -523,7 +536,7 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
             doc.setFontSize(fontSize.chapitre);
             doc.setTextColor(...colors.chapitre);
             doc.setFont("helvetica", "bold");
-            doc.text(`Chapitre ${cIdx + 1} : ${chapter.title}`, margin + 10, y);
+            doc.text(chapter.title ? `Chapitre ${cIdx + 1} : ${chapter.title}` : `Chapitre ${cIdx + 1}`, margin + 10, y);
             y += fontSize.chapitre * 1.5 + 5;
 
             renderIntro(chapter.introduction, colors.chapitre, margin + 15);
@@ -537,11 +550,23 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
                   y = margin;
                 }
 
-                doc.setFontSize(fontSize.paragraphe);
-                doc.setTextColor(...colors.paragraphe);
-                doc.setFont("helvetica", "bold");
-                doc.text(`${pIdx + 1}. ${paragraph.title}`, margin + 20, y);
-                y += fontSize.paragraphe * 1.5 + 10; // Augmenté de 5 à 10
+                // La section, avant son premier paragraphe
+                if (paragraph.section && paragraph.section !== chapter.paragraphs[pIdx - 1]?.section) {
+                  if (paragraph.section.title) {
+                    y = renderWrappedText(paragraph.section.title, margin + 15, y, fontSize.section, colors.section, "bold", pageWidth - margin - 15 - margin);
+                    y += 6;
+                  }
+                  renderIntro(paragraph.section.introduction, colors.section, margin + 20);
+                  y += 10;
+                }
+
+                if (paragraph.title) {
+                  doc.setFontSize(fontSize.paragraphe);
+                  doc.setTextColor(...colors.paragraphe);
+                  doc.setFont("helvetica", "bold");
+                  doc.text(`${pIdx + 1}. ${paragraph.title}`, margin + 20, y);
+                  y += fontSize.paragraphe * 1.5 + 10; // Augmenté de 5 à 10
+                }
 
                 renderIntro(paragraph.introduction, [249, 115, 22], margin + 25); 
 
@@ -559,15 +584,13 @@ export const downloadCourseAsPDF = async (courseData: CourseData, orientation: '
               });
             }
             
-            // Chapter level exercise removed if already in content, but keeping as fallback for legacy
-            if (!chapter.paragraphs || chapter.paragraphs.length === 0) {
-              if (chapter.exercises && chapter.exercises.length > 0) {
-                chapter.exercises.forEach(ex => {
-                  renderExercise(ex.content, ex, colors.chapitre, margin + 15);
-                });
-              } else if ((chapter as any).exercise) {
-                renderExercise(chapter.exerciseContent, (chapter as any).exercise, colors.chapitre, margin + 15);
-              }
+            // Les exercices du chapitre (et de ses sections), à la fin du chapitre
+            if (chapter.exercises && chapter.exercises.length > 0) {
+              chapter.exercises.forEach(ex => {
+                renderExercise(ex.content, ex, colors.chapitre, margin + 15);
+              });
+            } else if ((chapter as any).exercise) {
+              renderExercise(chapter.exerciseContent, (chapter as any).exercise, colors.chapitre, margin + 15);
             }
             y += 25; // Espace après un chapitre
           });

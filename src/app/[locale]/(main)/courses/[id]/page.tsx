@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Course from "@/components/Course";
 import { useCourse } from "@/hooks/useCourses";
 import { useLoading } from "@/contexts/LoadingContext";
-import { transformTiptapToCourseData } from "@/utils/courseTransformer";
 import { AlertCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
@@ -18,7 +17,7 @@ interface CoursePageProps {
 const CoursePage = ({ params }: CoursePageProps) => {
   const resolvedParams = React.use(params);
   const courseId = parseInt(resolvedParams.id, 10);
-  const { course, loading, error, toggleLike, incrementDownload } = useCourse(courseId);
+  const { course, courseData, loading, error, toggleLike, incrementDownload } = useCourse(courseId);
   const { isLoading: globalLoading, startLoading, stopLoading } = useLoading();
   const { isAuthenticated, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -86,8 +85,6 @@ const CoursePage = ({ params }: CoursePageProps) => {
       </div>
     );
   }
-
-  const courseData = course ? transformTiptapToCourseData(course) : null;
 
   if (!courseData) {
     return <div className="text-center py-20 text-xl text-gray-600 dark:text-gray-400">{t('invalidCourseData')}</div>;

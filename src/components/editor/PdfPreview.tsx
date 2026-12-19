@@ -366,6 +366,7 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
 
                                             {courseData.sections && courseData.sections.map((section: any, sIdx: number) => (
                                                 <div key={sIdx} className="mb-10">
+                                                    {section.title && <>
                                                     <h2
                                                         className={`text-2xl font-bold mb-6 break-words ${onElementClick && section.id ? 'interactive-heading' : ''}`}
                                                         style={{ color: '#6432C8' }}
@@ -374,6 +375,7 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
                                                         {section.title}
                                                     </h2>
                                                     <div className="w-full h-0.5 mb-4" style={{ backgroundColor: '#6432C8' }} />
+                                                    </>}
 
                                                     {section.introduction && (
                                                         <div className="mb-6 text-gray-700 italic border-l-4 border-purple-200 pl-4 py-1">
@@ -383,13 +385,13 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
 
                                                     {section.chapters && section.chapters.map((chapter: any, cIdx: number) => (
                                                         <div key={cIdx} className="mb-8">
-                                                            <h3
+                                                            {chapter.title && <h3
                                                                 className={`text-xl font-bold mb-4 break-words ${onElementClick && chapter.id ? 'interactive-heading' : ''}`}
                                                                 style={{ color: '#008250' }}
                                                                 onClick={() => onElementClick && chapter.id && onElementClick(chapter.id)}
                                                             >
                                                                 {chapter.title}
-                                                            </h3>
+                                                            </h3>}
 
                                                             {chapter.introduction && (
                                                                 <div className="mb-4 text-gray-700 italic border-l-4 border-green-200 pl-4 py-1">
@@ -400,15 +402,37 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
                                                             {chapter.subItems && chapter.subItems.map((subItem: any, idx: number) => {
                                                                 if (subItem.type === 'paragraph') {
                                                                     const paragraph = subItem.data;
+                                                                    // La section, avant son premier paragraphe
+                                                                    const sousSection = paragraph.section
+                                                                        && paragraph.section !== chapter.paragraphs?.[chapter.paragraphs.indexOf(paragraph) - 1]?.section
+                                                                        ? paragraph.section : null;
                                                                     return (
                                                                         <div key={idx} className="mb-6">
-                                                                            <h4
+                                                                            {sousSection && (
+                                                                                <div className="mb-4" data-niveau="section">
+                                                                                    {sousSection.title && (
+                                                                                        <h4
+                                                                                            className={`text-lg font-bold mb-2 break-words ${onElementClick && sousSection.id ? 'interactive-heading' : ''}`}
+                                                                                            style={{ color: '#0EA5E9' }}
+                                                                                            onClick={() => onElementClick && sousSection.id && onElementClick(sousSection.id)}
+                                                                                        >
+                                                                                            {sousSection.title}
+                                                                                        </h4>
+                                                                                    )}
+                                                                                    {sousSection.introduction && (
+                                                                                        <div className="text-gray-700 italic border-l-4 border-sky-200 pl-4 py-1">
+                                                                                            {sousSection.introduction}
+                                                                                        </div>
+                                                                                    )}
+                                                                                </div>
+                                                                            )}
+                                                                            {paragraph.title && <h4
                                                                                 className={`text-lg font-bold mb-3 break-words ${onElementClick && paragraph.id ? 'interactive-heading' : ''}`}
                                                                                 style={{ color: '#E6B400' }}
                                                                                 onClick={() => onElementClick && paragraph.id && onElementClick(paragraph.id)}
                                                                             >
                                                                                 {paragraph.title}
-                                                                            </h4>
+                                                                            </h4>}
                                                                             {paragraph.introduction && (
                                                                                 <div className="mb-3 text-gray-700 italic border-l-4 border-yellow-200 pl-4 py-1">
                                                                                     {paragraph.introduction}

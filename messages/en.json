@@ -1359,7 +1359,10 @@
         "search": "Search...",
         "noContent": "No content available",
         "noSection": "No active section",
-        "download": "Download the course"
+        "download": "Download the course",
+        "untitledPart": "Untitled part",
+        "untitledChapter": "Untitled chapter",
+        "untitledParagraph": "Untitled paragraph"
       },
       "by": "By",
       "views": "views",

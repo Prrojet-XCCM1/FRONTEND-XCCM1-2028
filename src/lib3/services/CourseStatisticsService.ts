@@ -170,7 +170,7 @@ export class CourseStatisticsService {
             // 1. Récupérer les informations du cours
             let courseInfo;
             try {
-                const courseResponse = await CourseControllerService.getEnrichedCourse(courseId);
+                const courseResponse = await CourseControllerService.getEnrichedCourse(courseId, false);
                 courseInfo = courseResponse.data;
             } catch (error) {
                 console.warn('Erreur chargement cours enrichi:', error);

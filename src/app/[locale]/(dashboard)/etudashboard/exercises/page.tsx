@@ -116,7 +116,7 @@ export default function StudentExercisesPage() {
       const enrichedPromises = approvedEnrollments.map(async (enrollment: any) => {
         try {
           // Récupérer les détails du cours via le service
-          const resp = await CourseControllerService.getEnrichedCourse(enrollment.courseId);
+          const resp = await CourseControllerService.getEnrichedCourse(enrollment.courseId, false);
 
           if (resp.success && resp.data) {
             const courseDetail = resp.data as any;

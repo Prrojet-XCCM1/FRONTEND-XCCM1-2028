@@ -114,7 +114,7 @@ export default function StudentHome() {
         // Si non trouvé, on tente de récupérer individuellement
         if (!courseDetail) {
           try {
-            const resp = await CourseControllerService.getEnrichedCourse(enrollment.courseId);
+            const resp = await CourseControllerService.getEnrichedCourse(enrollment.courseId, false);
             if (resp.success && resp.data) {
               courseDetail = resp.data as any;
             }

@@ -1380,7 +1380,10 @@
         "search": "Rechercher...",
         "noContent": "Pas de contenu disponible",
         "noSection": "Aucune section disponible",
-        "download": "Télécharger le cours"
+        "download": "Télécharger le cours",
+        "untitledPart": "Partie sans titre",
+        "untitledChapter": "Chapitre sans titre",
+        "untitledParagraph": "Paragraphe sans titre"
       },
       "backToLibrary": "Retour a la bibliotheque",
       "unavailableTitle": "Titre non disponible",

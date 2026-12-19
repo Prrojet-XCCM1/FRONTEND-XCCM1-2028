@@ -81,7 +81,7 @@ export default function CourseExercisesPage() {
 
         setUser(userData);
 
-        const response = await CourseControllerService.getEnrichedCourse(courseId);
+        const response = await CourseControllerService.getEnrichedCourse(courseId, false);
         if (response && response.success && response.data) {
           const courseData = response.data;
           setCourseInfo({

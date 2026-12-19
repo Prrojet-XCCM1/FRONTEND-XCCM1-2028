@@ -3,6 +3,15 @@
 import { CourseData, Section, Chapter, Paragraph } from '@/types/course';
 import { extractTextFromContent } from './courseTransformer';
 
+const echapper = (texte: string) =>
+    texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Vrai si ce paragraphe est le premier de sa section. */
+const debutDeSection = (chapter: Chapter, pIdx: number) => {
+    const section = chapter.paragraphs[pIdx].section;
+    return !!section && section !== chapter.paragraphs[pIdx - 1]?.section;
+};
+
 /**
  * Downloads course content as a Word-compatible .doc file.
  * This method is used instead of html-to-docx to avoid bundling issues and crashes in Next.js.
@@ -39,7 +48,7 @@ export const downloadCourseAsDocx = async (courseData: CourseData) => {
 
         courseData.sections.forEach((section: Section, sIdx: number) => {
             const sectionId = `section_${sIdx + 1}`;
-            const sectionTitle = `SECTION ${sIdx + 1} : ${section.title.toUpperCase()}`;
+            const sectionTitle = section.title ? `PARTIE ${sIdx + 1} : ${section.title.toUpperCase()}` : `PARTIE ${sIdx + 1}`;
             tocBody += `<div style="margin-top: 15px; margin-bottom: 5px;">
                             <a href="#${sectionId}" style="text-decoration: none; color: #7C3AED; font-weight: bold; font-size: 14pt;">${sectionTitle}</a>
                         </div>`;
@@ -47,12 +56,16 @@ export const downloadCourseAsDocx = async (courseData: CourseData) => {
             if (section.chapters) {
                 section.chapters.forEach((chapter: Chapter, cIdx: number) => {
                     const chapterId = `section_${sIdx + 1}_chapter_${cIdx + 1}`;
-                    const chapterTitle = `Chapitre ${cIdx + 1} : ${chapter.title}`;
+                    const chapterTitle = chapter.title ? `Chapitre ${cIdx + 1} : ${chapter.title}` : `Chapitre ${cIdx + 1}`;
                     tocBody += `<div style="margin-left: 25px; margin-top: 5px; margin-bottom: 3px;">
                                     <a href="#${chapterId}" style="text-decoration: none; color: #10B981; font-weight: bold; font-size: 12pt;">${chapterTitle}</a>
                                 </div>`;
 
                     chapter.paragraphs.forEach((para: Paragraph, pIdx: number) => {
+                        if (debutDeSection(chapter, pIdx) && para.section!.title) {
+                            tocBody += `<div style="margin-left: 38px; margin-top: 4px; margin-bottom: 2px; color: #0EA5E9; font-weight: bold; font-size: 11pt;">${echapper(para.section!.title)}</div>`;
+                        }
+                        if (!para.title) return;
                         const paraId = `section_${sIdx + 1}_chapter_${cIdx + 1}_para_${pIdx + 1}`;
                         const paraTitle = `${pIdx + 1}. ${para.title}`;
                         tocBody += `<div style="margin-left: 50px; margin-top: 3px; margin-bottom: 2px;">
@@ -143,16 +156,25 @@ export const downloadCourseAsDocx = async (courseData: CourseData) => {
 
         // Loop through sections
         courseData.sections.forEach((section: Section, sIdx: number) => {
-            body += `<h2 id="section_${sIdx + 1}" style="margin-left: 0px;">SECTION ${sIdx + 1} : ${section.title.toUpperCase()}</h2>`;
+            body += `<h2 id="section_${sIdx + 1}" style="margin-left: 0px;">PARTIE ${sIdx + 1}${section.title ? ` : ${section.title.toUpperCase()}` : ''}</h2>`;
             body += getIntroHtml(section.introduction, '#7C3AED', 15); // Violet
 
             if (section.chapters) {
                 section.chapters.forEach((chapter: Chapter, cIdx: number) => {
-                    body += `<h3 id="section_${sIdx + 1}_chapter_${cIdx + 1}" style="margin-left: 20px;">Chapitre ${cIdx + 1} : ${chapter.title}</h3>`;
+                    body += `<h3 id="section_${sIdx + 1}_chapter_${cIdx + 1}" style="margin-left: 20px;">Chapitre ${cIdx + 1}${chapter.title ? ` : ${chapter.title}` : ''}</h3>`;
                     body += getIntroHtml(chapter.introduction, '#10B981', 35); // Vert
 
                     chapter.paragraphs.forEach((para: Paragraph, pIdx: number) => {
-                        body += `<h4 id="section_${sIdx + 1}_chapter_${cIdx + 1}_para_${pIdx + 1}" style="color: #ea580c; margin-left: 40px;">${pIdx + 1}. ${para.title}</h4>`;
+                        // La section, avant son premier paragraphe
+                        if (debutDeSection(chapter, pIdx)) {
+                            if (para.section!.title) {
+                                body += `<h4 style="color: #0EA5E9; margin-left: 30px;">${echapper(para.section!.title)}</h4>`;
+                            }
+                            body += getIntroHtml(para.section!.introduction, '#0EA5E9', 45);
+                        }
+                        if (para.title) {
+                            body += `<h4 id="section_${sIdx + 1}_chapter_${cIdx + 1}_para_${pIdx + 1}" style="color: #ea580c; margin-left: 40px;">${pIdx + 1}. ${para.title}</h4>`;
+                        }
                         body += getIntroHtml(para.introduction, '#ea580c', 55);
 
                         const paraContent = extractTextFromContent(para.content)

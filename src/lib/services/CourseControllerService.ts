@@ -263,11 +263,13 @@ export class CourseControllerService {
     }
     /**
      * @param courseId
+     * @param content faux pour ne pas recevoir le texte du cours : la page qui le montre le lit dans l'arbre
      * @returns ApiResponseEnrichedCourseResponse OK
      * @throws ApiError
      */
     public static getEnrichedCourse(
         courseId: number,
+        content: boolean = true,
     ): CancelablePromise<ApiResponseEnrichedCourseResponse> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -275,6 +277,7 @@ export class CourseControllerService {
             path: {
                 'courseId': courseId,
             },
+            query: content ? undefined : { content: false },
         });
     }
     /**
