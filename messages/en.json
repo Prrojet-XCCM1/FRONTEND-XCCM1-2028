@@ -631,7 +631,8 @@
         "PRIVE": "Private: only you",
         "ETABLISSEMENT": "Teachers of the institution",
         "PUBLIC": "Public"
-      }
+      },
+      "history": "History"
     },
     "myCoursesPanel": {
       "fetchErrorLog": "Error while fetching courses:",
@@ -772,6 +773,63 @@
       "expand": "Open",
       "collapse": "Close",
       "hint": "Drag an element into the course, or click + to add it where the cursor is. Your own elements stay the same in all your courses; those of colleagues and XCSM are copied."
+    },
+    "history": {
+      "title": "History",
+      "close": "Close",
+      "draft": "Draft",
+      "loading": "Loading…",
+      "neverPublished": "This course has never been published: students cannot see it yet.",
+      "unpublished": "The course was moved back to draft: students no longer see it.",
+      "upToDate": "Students read exactly this draft (version {number}).",
+      "pending": "{count, plural, one {One change is} other {# changes are}} waiting for the next publication. Students read version {number}.",
+      "publishChanges": "Publish these changes",
+      "publish": "Publish",
+      "authorPublishes": "Only the course author publishes it.",
+      "versions": "Published versions",
+      "noVersion": "No published version yet.",
+      "version": "Version {number}",
+      "online": "Online",
+      "by": "by {name}",
+      "view": "View",
+      "whatChanged": "Changes",
+      "restore": "Restore into draft",
+      "firstVersion": "First publication of the course.",
+      "loadError": "Could not load.",
+      "noChange": "No change since the previous version.",
+      "elementHint": "To go back on a single element, open its menu in the table of contents, then “History”.",
+      "restoreTitle": "Restore version {number} into the draft?",
+      "restoreMessage": "The draft takes back the outline, texts, title and description of this version. Students keep reading the online version until the next publication. The current draft stays in each element's history.",
+      "restored": "Version {number} restored into the draft",
+      "restoreError": "Could not restore",
+      "changes": {
+        "ADDED": "Added",
+        "REMOVED": "Removed",
+        "MODIFIED": "Modified"
+      },
+      "types": {
+        "COURS": "Course",
+        "EXERCICE": "Exercise",
+        "PARTIE": "Part",
+        "CHAPITRE": "Chapter",
+        "SECTION": "Section",
+        "PARAGRAPHE": "Paragraph",
+        "NOTION": "Notion"
+      },
+      "courseInfo": "Course title, description or outline",
+      "untitled": "Untitled",
+      "andMore": "and {count, plural, one {one more} other {# more}}",
+      "elementTitle": "History of “{title}”",
+      "state": "State {number}",
+      "current": "current",
+      "onlyCurrent": "No other state yet: a state is kept at most every ten minutes, and at each publication.",
+      "noText": "No text.",
+      "sharedAuthor": "This element is in {count} of your courses: the restored text will show there too.",
+      "sharedCollaborator": "This element is also in other courses of the author: this course will get its own copy.",
+      "textOnly": "Only the text changes: what the element contains stays as it is.",
+      "restoreText": "Restore this text",
+      "elementRestored": "Text restored",
+      "pendingSoon": "Changes are waiting for the next publication. Students read version {number}."
     }
   },
   "pdfPreview": {

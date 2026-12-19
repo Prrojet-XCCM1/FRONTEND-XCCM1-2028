@@ -42,6 +42,8 @@ interface TableOfContentsProps {
   peutChangerVisibilite?: boolean;
   onItemDetach?: (itemId: string) => void;
   onItemVisibility?: (itemId: string, visibilite: Visibilite) => void;
+  /** Ouvre l'historique d'un élément enregistré. */
+  onItemHistory?: (itemId: string) => void;
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({
@@ -61,6 +63,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   peutChangerVisibilite = false,
   onItemDetach,
   onItemVisibility,
+  onItemHistory,
 }) => {
   const locale = useLocale();
   const { stompClient, isConnected, courseId } = useCollaboration();
@@ -768,6 +771,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           peutChangerVisibilite={peutChangerVisibilite}
           onDetach={onItemDetach && ((id) => { closeContextMenu(); onItemDetach(id); })}
           onVisibility={onItemVisibility && ((id, v) => { closeContextMenu(); onItemVisibility(id, v); })}
+          onHistory={onItemHistory && ((id) => { closeContextMenu(); onItemHistory(id); })}
         />
       )}
     </div>

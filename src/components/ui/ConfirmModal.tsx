@@ -12,6 +12,8 @@ interface ConfirmModalProps {
     onConfirm: () => void;
     title: string;
     message: string;
+    /** Affiché sous le message : une liste, un détail. */
+    details?: React.ReactNode;
     confirmText?: string;
     cancelText?: string;
     type?: 'danger' | 'warning' | 'info';
@@ -24,6 +26,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     onConfirm,
     title,
     message,
+    details,
     confirmText,
     cancelText,
     type = 'danger',
@@ -121,6 +124,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
                             <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
                                 {message}
                             </p>
+                            {details && <div className="mt-3">{details}</div>}
                         </div>
 
                         {/* Actions */}

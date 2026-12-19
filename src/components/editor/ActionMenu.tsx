@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import {
     Trash2, Copy, ClipboardPaste,
     GripVertical, Edit2, X,
-    ArrowUpRight, Unlink, Lock, Building2, Globe
+    ArrowUpRight, Unlink, Lock, Building2, Globe, History
 } from 'lucide-react';
 import type { Visibilite } from '@/lib/services/BibliothequeService';
 import type { InfosPartage } from './TableOfContents';
@@ -62,6 +62,8 @@ interface ActionMenuProps {
     peutChangerVisibilite?: boolean;
     onDetach?: (itemId: string) => void;
     onVisibility?: (itemId: string, visibilite: Visibilite) => void;
+    /** Ses états enregistrés : seulement pour un élément enregistré élément par élément. */
+    onHistory?: (itemId: string) => void;
 }
 
 const ActionMenu: React.FC<ActionMenuProps> = ({
@@ -82,6 +84,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     peutChangerVisibilite = false,
     onDetach,
     onVisibility,
+    onHistory,
 }) => {
     const t = useTranslations('editor.actionMenu');
     const menuRef = useRef<HTMLDivElement>(null);
@@ -193,6 +196,17 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
                     <Edit2 size={12} className="text-violet-500" />
                     <span>{t('rename')}</span>
                 </button>
+
+                {partage && onHistory && (
+                    <button
+                        data-action="historique"
+                        className="flex items-center w-full gap-1.5 px-2 py-0.5 text-xs rounded-md hover:bg-purple-50 text-gray-700 transition-colors"
+                        onClick={() => onHistory(item.id)}
+                    >
+                        <History size={12} className="text-teal-600" />
+                        <span>{t('history')}</span>
+                    </button>
+                )}
 
                 <button
                     className="flex items-center w-full gap-1.5 px-2 py-0.5 text-xs rounded-md hover:bg-purple-50 text-gray-700 transition-colors"

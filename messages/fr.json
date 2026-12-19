@@ -631,7 +631,8 @@
         "PRIVE": "Privé : vous seul",
         "ETABLISSEMENT": "Enseignants de l'établissement",
         "PUBLIC": "Public"
-      }
+      },
+      "history": "Historique"
     },
     "myCoursesPanel": {
       "fetchErrorLog": "Erreur lors de la récupération des cours:",
@@ -773,6 +774,63 @@
       "expand": "Ouvrir",
       "collapse": "Fermer",
       "hint": "Glissez un élément dans le cours, ou cliquez sur + pour l'ajouter là où se trouve le curseur. Vos propres éléments restent les mêmes dans tous vos cours ; ceux des collègues et de XCSM sont copiés."
+    },
+    "history": {
+      "title": "Historique",
+      "close": "Fermer",
+      "draft": "Brouillon",
+      "loading": "Lecture…",
+      "neverPublished": "Ce cours n'a jamais été publié : les étudiants ne le voient pas encore.",
+      "unpublished": "Le cours a été remis en brouillon : les étudiants ne le voient plus.",
+      "upToDate": "Les étudiants lisent exactement ce brouillon (version {number}).",
+      "pending": "{count, plural, one {Un changement attend} other {# changements attendent}} la prochaine publication. Les étudiants lisent la version {number}.",
+      "publishChanges": "Publier ces changements",
+      "publish": "Publier",
+      "authorPublishes": "Seul l'auteur du cours le publie.",
+      "versions": "Versions publiées",
+      "noVersion": "Aucune version publiée pour l'instant.",
+      "version": "Version {number}",
+      "online": "En ligne",
+      "by": "par {name}",
+      "view": "Voir",
+      "whatChanged": "Changements",
+      "restore": "Remettre dans le brouillon",
+      "firstVersion": "Première publication du cours.",
+      "loadError": "Lecture impossible.",
+      "noChange": "Aucun changement par rapport à la version précédente.",
+      "elementHint": "Pour revenir sur un seul élément, ouvrez son menu dans la table des matières, puis « Historique ».",
+      "restoreTitle": "Remettre la version {number} dans le brouillon ?",
+      "restoreMessage": "Le brouillon reprend le plan, les textes, le titre et la description de cette version. Les étudiants continuent de lire la version en ligne jusqu'à la prochaine publication. Le brouillon actuel reste dans l'historique de chaque élément.",
+      "restored": "Version {number} remise dans le brouillon",
+      "restoreError": "Restauration impossible",
+      "changes": {
+        "ADDED": "Ajouté",
+        "REMOVED": "Retiré",
+        "MODIFIED": "Modifié"
+      },
+      "types": {
+        "COURS": "Cours",
+        "EXERCICE": "Exercice",
+        "PARTIE": "Partie",
+        "CHAPITRE": "Chapitre",
+        "SECTION": "Section",
+        "PARAGRAPHE": "Paragraphe",
+        "NOTION": "Notion"
+      },
+      "courseInfo": "Titre, description ou plan du cours",
+      "untitled": "Sans titre",
+      "andMore": "et {count, plural, one {un autre} other {# autres}}",
+      "elementTitle": "Historique de « {title} »",
+      "state": "État {number}",
+      "current": "actuel",
+      "onlyCurrent": "Pas encore d'autre état : un état est gardé au plus toutes les dix minutes, et à chaque publication.",
+      "noText": "Pas de texte.",
+      "sharedAuthor": "Cet élément est dans {count} de vos cours : le texte remis s'y verra aussi.",
+      "sharedCollaborator": "Cet élément est aussi dans d'autres cours de l'auteur : ce cours en recevra sa propre copie.",
+      "textOnly": "Seul le texte change : ce que l'élément contient reste tel quel.",
+      "restoreText": "Remettre ce texte",
+      "elementRestored": "Texte remis",
+      "pendingSoon": "Des changements attendent la prochaine publication. Les étudiants lisent la version {number}."
     }
   },
   "pdfPreview": {

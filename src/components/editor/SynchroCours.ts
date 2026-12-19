@@ -79,12 +79,16 @@ export interface Ecouteurs {
   partage: (partage: Partage) => Promise<ChoixPartage>;
   /** L'état connu du serveur a changé (partage, visibilité) : la table des matières se redessine. */
   arbre?: () => void;
+  /** Le brouillon a changé, ici ou ailleurs : la prochaine publication aura quelque chose à montrer. */
+  modifie?: () => void;
+  /** Le cours a été publié (PUBLISHED) ou remis en brouillon, ici ou ailleurs. */
+  statut?: (statut: string) => void;
 }
 
 /** Message SAVED du serveur (AnnoncesCours.java). */
 export interface Annonce {
   nodeKey?: string;
-  payload?: { authorId?: string; version?: number; structural?: boolean };
+  payload?: { authorId?: string; version?: number; structural?: boolean; status?: string };
 }
 
 /** Marque les transactions de ce module : elles ne sont pas des modifications de l'enseignant. */
@@ -118,6 +122,8 @@ export class SynchroCours {
   private suspendu = false;
   /** Un autre éditeur a changé la forme du cours pendant la suspension. */
   private rechargerApres = false;
+  /** Ce passage a écrit dans le brouillon. */
+  private ecrit = false;
 
   constructor(
     private readonly editor: Editor,
@@ -158,6 +164,7 @@ export class SynchroCours {
       const place = devant ? this.cle(devant) : null;
       for (const id of elementIds) {
         await BibliothequeService.ajouter(this.courseId, id, parent, place);
+        this.ecouteurs.modifie?.();
       }
     });
     await this.vider();
@@ -184,6 +191,19 @@ export class SynchroCours {
     };
     marquer(cle);
     this.ecouteurs.arbre?.();
+  }
+
+  /**
+   * Remet dans le brouillon un état passé (une version publiée, ou le texte d'un élément). Ce qui attend est
+   * enregistré avant, rien ne part pendant, et le cours est relu après.
+   */
+  async restaurer(operation: () => Promise<unknown>): Promise<CourseTree | null> {
+    if (!(await this.vider())) throw new Error("le cours n'a pas pu être enregistré avant la restauration");
+    await this.suspendre(async () => {
+      await operation();
+      this.ecouteurs.modifie?.();
+    });
+    return this.recharger();
   }
 
   get etat(): EtatSynchro {
@@ -233,6 +253,11 @@ export class SynchroCours {
     if (this.arrete) return;
     const { nodeKey: cle, payload = {} } = annonce;
     const deMoi = !!this.moi && payload.authorId === this.moi;
+    if (payload.status) {
+      this.ecouteurs.statut?.(payload.status);
+      return;
+    }
+    if (!deMoi) this.ecouteurs.modifie?.();
     if (payload.structural) {
       if (deMoi) return;
       if (this.suspendu) {
@@ -285,6 +310,10 @@ export class SynchroCours {
           await this.unPassage();
         } while (this.encore && !this.arrete);
         this.changerEtat(this.differences() ? 'modifie' : 'enregistre');
+        if (this.ecrit) {
+          this.ecrit = false;
+          this.ecouteurs.modifie?.();
+        }
       } catch (e) {
         console.error('Enregistrement du cours', e);
         this.changerEtat('erreur');
@@ -324,6 +353,7 @@ export class SynchroCours {
       const reponse = (await CourseTreeService.create(this.courseId, {
         type: TYPE_API[lu.type] as never, title: titre, parentId: parent, beforeId: null,
       })).data!;
+      this.ecrit = true;
       cles[lu.id] = reponse.id;
       this.renommer({ [lu.id]: reponse.id });
       this.apprendre(reponse.course);
@@ -350,6 +380,7 @@ export class SynchroCours {
         if (await this.accord(connu.parent) || await this.accord(parent)) return recommencer();
         this.apprendre((await CourseTreeService.move(this.courseId, id,
           devant ? { beforeId: devant } : { parentId: parent })).data!);
+        this.ecrit = true;
       }
     }
 
@@ -362,6 +393,7 @@ export class SynchroCours {
       if (await this.accord(connu.parent)) return recommencer();
       try {
         this.apprendre((await CourseTreeService.remove(this.courseId, id)).data!);
+        this.ecrit = true;
       } catch (e) {
         if (statut(e) !== 404) throw e;
         this.connus.delete(id);
@@ -388,6 +420,7 @@ export class SynchroCours {
         ...(introChangee && lu.type !== 'exercice' ? { introduction: lu.introduction } : {}),
         ...(texteChange ? { content: lu.blocs } : {}),
       })).data!;
+      this.ecrit = true;
       const copies = reponse.copies ?? {};
       const cle = copies[lu.id] ?? lu.id;
       if (Object.keys(copies).length > 0) {
@@ -446,6 +479,7 @@ export class SynchroCours {
 
   private async detacherMaintenant(cle: string) {
     const { copies } = (await BibliothequeService.detacher(this.courseId, cle)).data!;
+    this.ecouteurs.modifie?.();
     this.renommer(copies);
     this.apprendre((await CourseTreeService.tree(this.courseId)).data!);
   }
@@ -477,9 +511,10 @@ export class SynchroCours {
   }
 
   /** Relit tout le cours depuis le serveur, en gardant le curseur dans le même élément si possible. */
-  private async recharger() {
-    const cours = (await CourseTreeService.tree(this.courseId)).data;
+  private async recharger(): Promise<CourseTree | null> {
+    const cours = (await CourseTreeService.tree(this.courseId)).data ?? null;
     if (cours) this.charger(cours);
+    return cours;
   }
 
   /** Remplace le texte d'un élément par celui du serveur, sans toucher à ce qu'il contient. */

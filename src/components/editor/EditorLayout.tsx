@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Editor } from '@tiptap/react';
 import { useSearchParams } from 'next/navigation';
-import { Sparkles, Wand2 } from 'lucide-react';
+import { History, Sparkles, Wand2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   FaCloudUploadAlt,
@@ -47,6 +47,10 @@ import CollaborationSync from './CollaborationSync';
 import { Annonce, ChoixPartage, EtatSynchro, Partage, SynchroCours } from './SynchroCours';
 import BibliothequePanel from './BibliothequePanel';
 import AvertissementPartage from './AvertissementPartage';
+import HistoriquePanel, { ListeChangements } from './HistoriquePanel';
+import HistoriqueElement from './HistoriqueElement';
+import { usePublication, type EtatPublication } from './usePublication';
+import { VersionsService } from '@/lib/services/VersionsService';
 import { CourseTree, CourseTreeService } from '@/lib/services/CourseTreeService';
 import type { Visibilite } from '@/lib/services/BibliothequeService';
 import type { DepotBibliotheque } from '@/types/editor.types';
@@ -59,6 +63,14 @@ const LIBELLES_SYNCHRO: Record<EtatSynchro, { texte: string; couleur: string }> 
   modifie: { texte: 'Modifications…', couleur: 'text-gray-500 dark:text-gray-400' },
   enregistrement: { texte: 'Enregistrement…', couleur: 'text-purple-600 dark:text-purple-400' },
   erreur: { texte: 'Non enregistré', couleur: 'text-red-600 dark:text-red-400' },
+};
+
+/** Ce que montre l'indicateur sous le bouton Publier. */
+const LIBELLES_PUBLICATION: Partial<Record<EtatPublication, { texte: string; titre: string; couleur: string }>> = {
+  jamais: { texte: 'Brouillon', titre: "Pas encore publié : les étudiants ne voient pas ce cours", couleur: 'text-gray-500 dark:text-gray-400' },
+  retire: { texte: 'Retiré', titre: "Remis en brouillon : les étudiants ne voient plus ce cours", couleur: 'text-gray-500 dark:text-gray-400' },
+  aJour: { texte: 'En ligne', titre: 'Les étudiants lisent exactement ce brouillon', couleur: 'text-green-600 dark:text-green-400' },
+  aPublier: { texte: 'À publier', titre: "Des changements ne sont pas encore publiés : les étudiants lisent la version précédente", couleur: 'text-amber-600 dark:text-amber-400' },
 };
 import ImageUploader from '../upload/ImageUploader';
 import CollabInviteButton from './CollabInviteButton';
@@ -79,7 +91,7 @@ interface EditorLayoutProps {
 /**
  * Right panel types matching original implementation
  */
-type RightPanelType = 'structure' | 'info' | 'feedback' | 'author' | 'worksheet' | 'properties' | 'exercises' | 'grading' | 'preview' | 'recommendations' | null;
+type RightPanelType = 'structure' | 'info' | 'feedback' | 'author' | 'worksheet' | 'properties' | 'exercises' | 'grading' | 'preview' | 'recommendations' | 'history' | null;
 
 /**
  * EditorLayout Component
@@ -137,6 +149,14 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const [partage, setPartage] = useState<(Partage & { repondre: (choix: ChoixPartage) => void }) | null>(null);
   /** Change quand le partage ou la visibilité d'un élément change : la table des matières se redessine. */
   const [versionArbre, setVersionArbre] = useState(0);
+  /** Ce que lisent les étudiants, par rapport au brouillon (serveur Couchbase seulement). */
+  const publication = usePublication(currentCourseId, modeArbre === true);
+  const publicationRef = React.useRef(publication);
+  useEffect(() => {
+    publicationRef.current = publication;
+  });
+  /** Élément dont l'historique est ouvert. */
+  const [historiqueDe, setHistoriqueDe] = useState<{ id: string; titre: string; nombreDeCours: number } | null>(null);
   /** Titre, catégorie, description et image tels que le serveur les a : ils s'enregistrent à part du texte. */
   const metaEnregistreesRef = React.useRef<string | null>(null);
   const { startLoading, stopLoading, isLoading: globalLoading } = useLoading();
@@ -300,6 +320,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       erreur: (message) => toast.error(`Enregistrement : ${message}`, { id: 'synchro-cours' }),
       partage: (p) => new Promise<ChoixPartage>(repondre => setPartage({ ...p, repondre })),
       arbre: () => setVersionArbre(v => v + 1),
+      modifie: () => publicationRef.current.marquerModifie(),
+      statut: () => void publicationRef.current.recalculer(),
     }, user?.id);
     synchroRef.current = synchro;
     if (adopter) return synchro.adopter(cours);
@@ -409,6 +431,35 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
       toast.error(`Visibilité inchangée : ${message}`);
     }
+  };
+
+  /** Remet une version publiée dans le brouillon : texte, plan, titre et description. */
+  const restaurerVersion = async (numero: number) => {
+    const synchro = synchroRef.current;
+    if (!synchro) throw new Error("le cours n'est pas ouvert");
+    const cours = await synchro.restaurer(() => VersionsService.restaurerVersion(synchro.courseId, numero));
+    if (cours) {
+      setCourseTitle(cours.title);
+      setCourseDescription(cours.description ?? '');
+      metaEnregistreesRef.current = JSON.stringify([cours.title, courseCategory, cours.description ?? '', courseImage]);
+    }
+  };
+
+  /** Remet le texte qu'un élément avait à un état passé. */
+  const restaurerRevision = async (elementId: string, version: number) => {
+    const synchro = synchroRef.current;
+    if (!synchro) throw new Error("le cours n'est pas ouvert");
+    await synchro.restaurer(() => VersionsService.restaurerRevision(synchro.courseId, elementId, version));
+  };
+
+  /** Ouvre l'historique d'un élément, depuis la table des matières. */
+  const ouvrirHistorique = (id: string) => {
+    let titre = '';
+    editorInstance?.state.doc.descendants(n => {
+      if (n.attrs.id === id) titre = n.attrs.title || '';
+      return !titre;
+    });
+    setHistoriqueDe({ id, titre, nombreDeCours: synchroRef.current?.nombreDeCours(id) ?? 1 });
   };
 
   const getAccessibleCourses = React.useCallback(async (userId: string) => {
@@ -604,8 +655,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     try {
       setExerciseLoading(true);
 
+      let reponse;
       if (exercise.id && exercise.id > 0) {
-        await EnseignantService.updateExercise(exercise.id, {
+        reponse = await EnseignantService.updateExercise(exercise.id, {
           title: exercise.title,
           description: exercise.description,
           maxScore: exercise.maxScore,
@@ -614,7 +666,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         toast.success(t('toast.exerciseUpdated'));
       } else {
         if (!currentCourseId) throw new Error('Course ID manquant');
-        await EnseignantService.createExercise(currentCourseId, {
+        reponse = await EnseignantService.createExercise(currentCourseId, {
           title: exercise.title,
           description: exercise.description,
           maxScore: exercise.maxScore,
@@ -622,6 +674,12 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         });
         toast.success(t('toast.exerciseCreated'));
       }
+      // Avec Couchbase, une date limite appartient à une classe : sans classe, elle n'est pas gardée
+      if (exercise.dueDate && !reponse?.data?.dueDate) {
+        toast("La date limite n'est pas gardée : ce cours n'est dans aucune classe. Ajoutez-le à une classe pour fixer une date.",
+          { icon: '⚠️', duration: 7000, id: 'date-limite' });
+      }
+      if (modeArbre) publication.marquerModifie();
 
       setEditingExercise(null);
       await loadExercises();
@@ -808,6 +866,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
       if (publish) {
         await CourseControllerService.updateCourseStatus(id, 'PUBLISHED');
+        if (synchroRef.current) void publication.recalculer();
       }
 
       if (!silent) {
@@ -848,6 +907,30 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
   const triggerSaveConfirm = (isPublish: boolean) => {
     setConfirmConfig({ isOpen: true, type: isPublish ? 'publish' : 'save' });
+    // Ce que la publication va changer, une fois enregistré ce qui attend
+    const synchro = synchroRef.current;
+    if (isPublish && synchro) void synchro.vider().then(() => publication.recalculer());
+  };
+
+  /** Sous le message de publication : ce que les étudiants verront changer. */
+  const detailsPublication = () => {
+    switch (publication.etat) {
+      case 'jamais':
+        return <p className="text-xs text-gray-500">Première publication : les étudiants inscrits pourront lire tout le cours.</p>;
+      case 'retire':
+        return <p className="text-xs text-gray-500">Le cours a été retiré : il redevient visible des étudiants.</p>;
+      case 'aJour':
+        return <p className="text-xs text-gray-500">Aucun changement depuis la version {publication.enLigne?.number} : les étudiants lisent déjà ce brouillon.</p>;
+      case 'aPublier':
+        return (
+          <div id="publication-changements">
+            <p className="mb-1 text-xs font-medium text-gray-700 dark:text-gray-200">Ce que les étudiants verront changer :</p>
+            <ListeChangements changements={publication.changements} max={8} />
+          </div>
+        );
+      default:
+        return null;
+    }
   };
 
   const handleConfirmedAction = () => {
@@ -1026,6 +1109,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             ? t('confirm.publishMessage')
             : t('confirm.saveMessage')
           }
+          details={confirmConfig.type === 'publish' && modeArbre ? detailsPublication() : undefined}
           confirmText={confirmConfig.type === 'publish' ? t('confirm.publishConfirm') : t('confirm.saveConfirm')}
           type={confirmConfig.type === 'publish' ? 'info' : 'warning'}
         />
@@ -1057,6 +1141,20 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             editorInstance?.commands.focus();
           }}
         />
+        {/* Historique d'un élément, ouvert depuis la table des matières */}
+        {historiqueDe && editorInstance && currentCourseId && (
+          <HistoriqueElement
+            key={historiqueDe.id}
+            courseId={currentCourseId}
+            elementId={historiqueDe.id}
+            titre={historiqueDe.titre}
+            schema={editorInstance.schema}
+            nombreDeCours={historiqueDe.nombreDeCours}
+            estAuteur={estAuteur}
+            onClose={() => setHistoriqueDe(null)}
+            onRestaurer={(version) => restaurerRevision(historiqueDe.id, version)}
+          />
+        )}
         {/* Spacer for Navbar at the top */}
         <nav id="navbar" className="h-16 flex-none z-10">
           <Navbar />
@@ -1112,6 +1210,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               peutChangerVisibilite={estAuteur}
               onItemDetach={modeArbre ? detacherElement : undefined}
               onItemVisibility={modeArbre ? changerVisibilite : undefined}
+              onItemHistory={modeArbre ? ouvrirHistorique : undefined}
             />
           </aside>
 
@@ -1183,6 +1282,18 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 panelType="recommendations"
                 colorClass="text-purple-600 dark:text-purple-400"
               />
+              {modeArbre && currentCourseId && (
+                <button
+                  id="btn-historique"
+                  onClick={() => togglePanel('history')}
+                  className={`relative flex h-12 w-12 items-center justify-center rounded-lg transition-all ${activePanel === 'history'
+                    ? 'text-teal-600 dark:text-teal-400 bg-purple-100 dark:bg-purple-900'
+                    : 'text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                  title="Historique"
+                >
+                  <History className="h-4 w-4" id="icon-history" />
+                </button>
+              )}
 
               <div className="flex-grow" />
 
@@ -1280,11 +1391,24 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               <button
                 id="btn-publish-course"
                 onClick={() => triggerSaveConfirm(true)}
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900 transition-colors"
+                className="relative flex h-10 w-10 items-center justify-center rounded-lg text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900 transition-colors"
                 title={t('toolbar.publish')}
               >
                 <FaPaperPlane className="text-lg" />
+                {publication.etat === 'aPublier' && (
+                  <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-500" />
+                )}
               </button>
+              {modeArbre && LIBELLES_PUBLICATION[publication.etat] && (
+                <span
+                  id="etat-publication"
+                  data-etat={publication.etat}
+                  className={`text-center text-[10px] font-medium leading-tight ${LIBELLES_PUBLICATION[publication.etat]!.couleur}`}
+                  title={LIBELLES_PUBLICATION[publication.etat]!.titre}
+                >
+                  {LIBELLES_PUBLICATION[publication.etat]!.texte}
+                </span>
+              )}
             </div>
             {/* Panel Area - Slides based on activePanel */}
             <div
@@ -1310,6 +1434,19 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   content={editorInstance?.getJSON()}
                   title={courseTitle}
                   onElementClick={handleTOCItemClick}
+                />
+              )}
+
+              {/* Historique : versions publiées, et ce que la prochaine publication changera */}
+              {activePanel === 'history' && modeArbre && currentCourseId && (
+                <HistoriquePanel
+                  courseId={currentCourseId}
+                  publication={publication}
+                  estAuteur={estAuteur}
+                  onClose={() => setActivePanel(null)}
+                  onPublier={() => triggerSaveConfirm(true)}
+                  onRestaurer={restaurerVersion}
+                  onAllerA={handleTOCItemClick}
                 />
               )}
 
@@ -1555,6 +1692,13 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                         <FaTimes />
                       </button>
                     </div>
+
+                    {modeArbre && (publication.etat === 'aJour' || publication.etat === 'aPublier') && (
+                      <p id="avis-exercices-publication" className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+                        Les étudiants voient un exercice nouveau ou modifié après la prochaine publication du cours.
+                        Une suppression se voit tout de suite.
+                      </p>
+                    )}
 
                     {!currentCourseId ? (
                       <div className="text-center py-8">
