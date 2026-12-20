@@ -17,9 +17,24 @@ import { useCollaboration } from '@/contexts/CollaborationContext';
 import throttle from 'lodash.throttle';
 import { XCCM_KNOWLEDGE_MIME } from '@/types/editor.types';
 import type { Visibilite } from '@/lib/services/BibliothequeService';
+import type { EtatBranche } from '@/lib/services/CourseTreeService';
 
-/** Partage d'un élément enregistré : nombre de cours qui le contiennent, et qui le voit dans la bibliothèque. */
-export type InfosPartage = { courseCount: number; visibility?: Visibilite };
+/**
+ * Partage d'un élément enregistré : nombre de cours qui le contiennent, et qui le voit dans la bibliothèque. Dans une
+ * branche, ce que la branche a changé à l'élément.
+ */
+export type InfosPartage = { courseCount: number; visibility?: Visibilite; branchState?: EtatBranche };
+
+/** Pastille d'un élément changé dans une branche. */
+const ETATS_BRANCHE: Record<EtatBranche, { fr: string; en: string; titreFr: string; titreEn: string; couleur: string }> = {
+  NEW: { fr: 'nouveau', en: 'new', titreFr: 'Créé dans cette branche', titreEn: 'Created in this branch',
+    couleur: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' },
+  MODIFIED: { fr: 'modifié', en: 'changed', titreFr: 'Changé dans cette branche', titreEn: 'Changed in this branch',
+    couleur: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+  CONFLICT: { fr: 'conflit', en: 'conflict', titreFr: 'Changé dans cette branche et dans la version officielle depuis la copie',
+    titreEn: 'Changed in this branch and in the official version since the copy',
+    couleur: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' },
+};
 
 interface TableOfContentsProps {
   className?: string;
@@ -651,6 +666,22 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
                 )}
               </div>
             )}
+
+            {(() => {
+              const etat = partageDe?.(item.id)?.branchState;
+              if (!etat) return null;
+              const e = ETATS_BRANCHE[etat];
+              return (
+                <span
+                  data-etat-branche={etat}
+                  data-element={item.id}
+                  className={`ml-1 inline-flex shrink-0 items-center rounded-full px-1.5 text-[10px] font-semibold ${e.couleur}`}
+                  title={locale === 'fr' ? e.titreFr : e.titreEn}
+                >
+                  {locale === 'fr' ? e.fr : e.en}
+                </span>
+              );
+            })()}
 
             {(() => {
               const infos = partageDe?.(item.id);

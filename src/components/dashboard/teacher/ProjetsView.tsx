@@ -9,12 +9,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Check, FolderGit2, LogOut, Plus, Trash2, UserPlus, X } from 'lucide-react';
+import { BookOpen, Check, FolderGit2, GitBranch, LogOut, Plus, Trash2, UserPlus, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/core/ApiError';
 import { CourseControllerService } from '@/lib';
 import { ClassesDeCoursService } from '@/lib/services/ClassesDeCoursService';
 import { MemberRole, Project, ProjetsService } from '@/lib/services/ProjetsService';
+import { Branch, BranchesService } from '@/lib/services/BranchesService';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 
 interface Choix {
@@ -352,9 +353,10 @@ function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onSupprimer, 
                             {c.status && <span className="text-xs text-gray-500">{t(`status.${c.status}`)}</span>}
                         </div>
                         <div className="flex items-center gap-3 text-sm">
-                            {ecrit
-                                ? <Link href={`/editor?courseId=${c.id}`} className="font-semibold text-purple-600 hover:underline">{t('edit')}</Link>
-                                : <Link href={`/courses/${c.id}`} className="font-semibold text-purple-600 hover:underline">{t('read')}</Link>}
+                            {/* Un contributeur y lit la version officielle et écrit dans ses branches */}
+                            <Link href={`/editor?courseId=${c.id}`} data-ouvrir-cours={c.id} className="font-semibold text-purple-600 hover:underline">
+                                {ecrit ? t('edit') : t('openEditor')}
+                            </Link>
                             {proprietaire && (
                                 <button
                                     data-retirer-cours={c.id}
@@ -394,6 +396,8 @@ function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onSupprimer, 
                     </div>
                 )}
             </div>
+
+            <BranchesProjet projet={projet} />
 
             {/* Membres */}
             <div className="space-y-2" id="projet-membres">
@@ -479,6 +483,138 @@ function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onSupprimer, 
                     </div>
                 )}
             </div>
+        </div>
+    );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Les branches du projet : chaque membre lit celles des autres et écrit dans les siennes. Une branche couvre tous les
+ * cours du projet : elle s'ouvre dans l'éditeur, cours par cours.
+ */
+function BranchesProjet({ projet }: { projet: Project }) {
+    const t = useTranslations('teacherDashboard.projects');
+    const [branches, setBranches] = useState<Branch[] | null>(null);
+    const [nom, setNom] = useState('');
+    const [aSupprimer, setASupprimer] = useState<Branch | null>(null);
+
+    const charger = useCallback(async () => {
+        try {
+            setBranches((await BranchesService.list(projet.id)).data ?? []);
+        } catch {
+            setBranches([]);
+        }
+    }, [projet.id]);
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement initial
+        charger();
+    }, [charger]);
+
+    const creer = async () => {
+        if (!nom.trim()) return;
+        try {
+            await BranchesService.create(projet.id, nom.trim());
+            toast.success(t('branchCreated', { name: nom.trim() }));
+            setNom('');
+            await charger();
+        } catch (e) {
+            toast.error(messageErreur(e, t('actionError')));
+        }
+    };
+
+    const supprimer = async (b: Branch) => {
+        try {
+            await BranchesService.remove(projet.id, b.id);
+            toast.success(t('branchDeleted', { name: b.name }));
+            await charger();
+        } catch (e) {
+            toast.error(messageErreur(e, t('actionError')));
+        }
+    };
+
+    // Les siennes d'abord
+    const triees = [...(branches ?? [])].sort((a, b) => Number(b.mine) - Number(a.mine));
+
+    return (
+        <div className="space-y-2" id="projet-branches">
+            <h3 className="text-sm font-bold uppercase tracking-wide text-gray-500">{t('branches')}</h3>
+            <p className="text-xs text-gray-500">{t('branchesHelp')}</p>
+            {branches === null && <p className="text-sm text-gray-500">{t('loading')}</p>}
+            {branches?.length === 0 && <p className="text-sm text-gray-500">{t('noBranches')}</p>}
+            {triees.map(b => (
+                <div key={b.id} data-branche={b.id} className="space-y-1 rounded-xl border border-gray-100 px-3 py-2 dark:border-gray-700">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <GitBranch className="h-4 w-4 shrink-0 text-purple-600" />
+                            <span className="truncate font-medium text-gray-800 dark:text-gray-200">{b.name}</span>
+                            <span className="shrink-0 text-xs text-gray-500">
+                                {b.mine ? t('yourBranch') : t('branchOf', { name: b.owner.name || b.owner.email || '?' })}
+                                {' · '}{t('branchChanges', { count: b.changes })}
+                            </span>
+                        </div>
+                        {(b.mine || projet.myRole === 'OWNER') && (
+                            <button
+                                data-supprimer-branche={b.id}
+                                onClick={() => setASupprimer(b)}
+                                className="text-gray-400 hover:text-red-600"
+                                title={t('deleteBranch')}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </button>
+                        )}
+                    </div>
+                    {projet.courses.length > 0 && (
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 pl-6 text-xs">
+                            {projet.courses.map(c => (
+                                <Link
+                                    key={c.id}
+                                    href={`/editor?courseId=${c.id}&branch=${b.id}`}
+                                    data-ouvrir-branche={`${b.id}-${c.id}`}
+                                    className="text-purple-600 hover:underline"
+                                >
+                                    {c.title}
+                                </Link>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            ))}
+            {projet.myStatus !== 'INVITED' && (
+                <div className="flex gap-2">
+                    <input
+                        id="projet-branche-nom"
+                        value={nom}
+                        maxLength={80}
+                        onChange={e => setNom(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') void creer(); }}
+                        placeholder={t('branchNamePlaceholder')}
+                        className="flex-1 rounded-lg border border-gray-300 px-2 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                    />
+                    <button
+                        id="btn-projet-creer-branche"
+                        onClick={creer}
+                        disabled={!nom.trim()}
+                        className="flex items-center gap-1 rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+                    >
+                        <Plus className="h-4 w-4" /> {t('createBranch')}
+                    </button>
+                </div>
+            )}
+            <ConfirmModal
+                isOpen={aSupprimer !== null}
+                onClose={() => setASupprimer(null)}
+                onConfirm={() => {
+                    if (aSupprimer) void supprimer(aSupprimer);
+                    setASupprimer(null);
+                }}
+                title={t('deleteBranch')}
+                message={t('deleteBranchMessage', { name: aSupprimer?.name ?? '' })}
+                confirmText={t('deleteBranch')}
+                cancelText={t('cancel')}
+                type="danger"
+            />
         </div>
     );
 }

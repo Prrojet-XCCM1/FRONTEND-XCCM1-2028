@@ -8,6 +8,9 @@
  *   « xccm:element-enregistre », reçu par SynchroCours), qui relit alors cet élément.
  *
  * Le texte ne passe plus par ici : chaque éditeur l'enregistre lui-même, élément par élément.
+ *
+ * Dans une branche, ou en lecture seule, seules les annonces SAVED servent : la version officielle peut changer ce que
+ * la branche n'a pas changé. Ni verrou ni curseur : ils désignent des places dans la version officielle.
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -64,9 +67,11 @@ const showRefusal = (lock: ElementLock) => {
 
 interface CollaborationSyncProps {
     editorInstance?: Editor | null;
+    /** Vrai dans une branche ou en lecture seule : seulement les annonces SAVED. */
+    annoncesSeulement?: boolean;
 }
 
-export default function CollaborationSync({ editorInstance }: CollaborationSyncProps) {
+export default function CollaborationSync({ editorInstance, annoncesSeulement = false }: CollaborationSyncProps) {
     const { stompClient, isConnected, courseId } = useCollaboration();
     const { user } = useAuth();
 
@@ -121,7 +126,7 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
                 }));
                 return;
             }
-            if (info.authorId === myId) return;
+            if (info.authorId === myId || annoncesSeulement) return;
 
             if (type === 'LOCK') {
                 addLock(action);
@@ -143,6 +148,7 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
         });
 
         const subPresents = stompClient.subscribe(`/app/projet/${courseId}/presents`, (message) => {
+            if (annoncesSeulement) return;
             try {
                 JSON.parse(message.body).filter((p: PresentPerson) => p.nodeId && p.userId !== myId)
                     .forEach((p: PresentPerson) => addLock({ ...p, type: 'LOCK', payload: { nodeId: p.nodeId, userName: p.userName } }));
@@ -152,7 +158,7 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
         const subErrors = stompClient.subscribe('/user/queue/errors', (message) => {
             try {
                 const error = JSON.parse(message.body);
-                if (!error.nodeKey) return;
+                if (!error.nodeKey || annoncesSeulement) return;
                 addLock(error);
                 toast.error(`${error.payload?.userName || 'Un collaborateur'} modifie cet élément`, { id: 'element-verrouille' });
             } catch (e) { console.error(e); }
@@ -164,7 +170,7 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
             subErrors.unsubscribe();
             setLockedNodes([]);
         };
-    }, [stompClient, isConnected, courseId, user?.id]);
+    }, [stompClient, isConnected, courseId, user?.id, annoncesSeulement]);
 
     // Les verrous dont le propriétaire est parti sans les rendre expirent
     useEffect(() => {
@@ -176,16 +182,16 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
 
     // Un élément verrouillé par un autre ne se modifie pas ici
     useEffect(() => {
-        if (!editorInstance) return;
+        if (!editorInstance || annoncesSeulement) return;
         editorInstance.registerPlugin(elementLocksPlugin(() => lockedNodesRef.current, showRefusal));
         return () => {
             if (!editorInstance.isDestroyed) editorInstance.unregisterPlugin(elementLocksKey);
         };
-    }, [editorInstance]);
+    }, [editorInstance, annoncesSeulement]);
 
     // ─── Curseurs ───────────────────────────────────────────────────────────────
     useEffect(() => {
-        if (!isConnected || !stompClient || !courseId) return;
+        if (!isConnected || !stompClient || !courseId || annoncesSeulement) return;
         const myColor = COLORS[Math.abs((user?.id || 'a').charCodeAt(0)) % COLORS.length];
 
         const handleMouseMove = throttle((e: MouseEvent) => {
@@ -213,11 +219,11 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
             handleMouseMove.cancel();
             window.removeEventListener('mousemove', handleMouseMove);
         };
-    }, [stompClient, isConnected, courseId, user]);
+    }, [stompClient, isConnected, courseId, user, annoncesSeulement]);
 
     // ─── Verrou de l'élément où l'on écrit ──────────────────────────────────────
     useEffect(() => {
-        if (!editorInstance || !stompClient || !isConnected || !courseId) return;
+        if (!editorInstance || !stompClient || !isConnected || !courseId || annoncesSeulement) return;
         const myColor = COLORS[Math.abs((user?.id || 'a').charCodeAt(0)) % COLORS.length];
 
         const publishLock = (type: 'LOCK' | 'UNLOCK', nodeId: string) => safePublish({
@@ -269,7 +275,7 @@ export default function CollaborationSync({ editorInstance }: CollaborationSyncP
                 lastLockedNodeIdRef.current = null;
             }
         };
-    }, [editorInstance, stompClient, isConnected, courseId, user]);
+    }, [editorInstance, stompClient, isConnected, courseId, user, annoncesSeulement]);
 
     const lockStyles = lockedNodes.map(lock => {
         const ids = [`[data-id=${JSON.stringify(lock.nodeId)}]`];

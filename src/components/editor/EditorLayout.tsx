@@ -44,7 +44,9 @@ import EditorEntranceModal from './EditorEntranceModal';
 import CreateCourseModal from '@/components/create-course/page';
 import { CollaborationProvider } from '@/contexts/CollaborationContext';
 import CollaborationSync from './CollaborationSync';
-import { Annonce, ChoixPartage, EtatSynchro, Partage, SynchroCours } from './SynchroCours';
+import { Annonce, ChoixPartage, EtatSynchro, OptionsSynchro, Partage, SynchroCours } from './SynchroCours';
+import SelecteurBranche from './SelecteurBranche';
+import { Branch, BranchesService, CourseBranches } from '@/lib/services/BranchesService';
 import BibliothequePanel from './BibliothequePanel';
 import AvertissementPartage from './AvertissementPartage';
 import HistoriquePanel, { ListeChangements } from './HistoriquePanel';
@@ -56,6 +58,19 @@ import type { Visibilite } from '@/lib/services/BibliothequeService';
 import type { DepotBibliotheque } from '@/types/editor.types';
 import { depuisAncienFormat, placeDepot, versAncienFormat } from '@/utils/arbreEditeur';
 import { elementNeuf } from '@/extensions/niveaux';
+
+/**
+ * Comment l'éditeur ouvre le cours : dans la version officielle ou dans une branche, en écriture ou en lecture. Seul
+ * l'auteur d'une branche y écrit ; la version officielle s'écrit avec le droit de la modifier. Sans réponse du serveur
+ * sur les branches (serveur PostgreSQL), le cours s'ouvre comme avant, en écriture.
+ */
+function modeEdition(infos: CourseBranches | null, branche: number | null): Required<OptionsSynchro> {
+  if (branche !== null) return { branche, lectureSeule: !infos?.branches.find(b => b.id === branche)?.mine };
+  return { branche: null, lectureSeule: !!infos && !infos.canEditOfficial };
+}
+
+const messageErreur = (e: unknown) =>
+  e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
 
 /** Ce que montre l'indicateur d'enregistrement. */
 const LIBELLES_SYNCHRO: Record<EtatSynchro, { texte: string; couleur: string }> = {
@@ -149,6 +164,16 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const [partage, setPartage] = useState<(Partage & { repondre: (choix: ChoixPartage) => void }) | null>(null);
   /** Change quand le partage ou la visibilité d'un élément change : la table des matières se redessine. */
   const [versionArbre, setVersionArbre] = useState(0);
+  /** Les branches du projet du cours ouvert ; null hors projet ou sans réponse du serveur. */
+  const [infosBranches, setInfosBranches] = useState<CourseBranches | null>(null);
+  /** Branche ouverte dans l'éditeur ; null pour la version officielle. */
+  const [branche, setBranche] = useState<number | null>(null);
+  const [changementVersion, setChangementVersion] = useState(false);
+  /** Le mode que reçoit la prochaine SynchroCours : réglé avant de la démarrer. */
+  const modeRef = React.useRef<Required<OptionsSynchro>>({ branche: null, lectureSeule: false });
+  const { lectureSeule } = modeEdition(infosBranches, branche);
+  /** Dans une branche ou en lecture seule : bibliothèque, partage, historique et publication ne s'appliquent pas. */
+  const horsOfficiel = branche !== null || lectureSeule;
   /** Ce que lisent les étudiants, par rapport au brouillon (serveur Couchbase seulement). */
   const publication = usePublication(currentCourseId, modeArbre === true);
   const publicationRef = React.useRef(publication);
@@ -322,7 +347,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       arbre: () => setVersionArbre(v => v + 1),
       modifie: () => publicationRef.current.marquerModifie(),
       statut: () => void publicationRef.current.recalculer(),
-    }, user?.id);
+    }, user?.id, { ...modeRef.current });
     synchroRef.current = synchro;
     if (adopter) return synchro.adopter(cours);
     synchro.charger(cours);
@@ -366,9 +391,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
    * Ouvre l'arbre du cours. Vrai si le serveur enregistre élément par élément ; faux s'il ne connaît que le cours
    * entier (réponse 501, serveur PostgreSQL).
    */
-  const ouvrirArbre = React.useCallback(async (id: number): Promise<CourseTree | null> => {
+  const ouvrirArbre = React.useCallback(async (id: number, brancheOuverte: number | null = null): Promise<CourseTree | null> => {
     try {
-      const cours = (await CourseTreeService.tree(id)).data ?? null;
+      const cours = (await CourseTreeService.tree(id, false, brancheOuverte)).data ?? null;
       setModeArbre(true);
       return cours;
     } catch (error) {
@@ -380,6 +405,18 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     }
   }, []);
 
+  /** Un autre cours, ou un cours neuf, s'ouvre : il part de la version officielle, en écriture. */
+  const oublierBranches = React.useCallback(() => {
+    modeRef.current = { branche: null, lectureSeule: false };
+    setInfosBranches(null);
+    setBranche(null);
+  }, []);
+
+  // Le texte ne se change pas en lecture seule ; setEditable sans « update », pour ne rien enregistrer
+  useEffect(() => {
+    if (editorInstance && editorInstance.isEditable === lectureSeule) editorInstance.setEditable(!lectureSeule, false);
+  }, [editorInstance, lectureSeule]);
+
   const estAuteur = !!user?.id && !!currentCourseAuthorId && user.id === currentCourseAuthorId;
 
   /** Ajoute au cours des éléments de la bibliothèque : glissés dans l'éditeur, ou « + » à l'endroit du curseur. */
@@ -387,6 +424,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     beforeId: string | null) => {
     const synchro = synchroRef.current;
     if (!synchro) return;
+    if (modeRef.current.branche !== null || modeRef.current.lectureSeule) {
+      toast.error("La bibliothèque s'utilise dans la version officielle du cours", { id: 'bibliotheque-branche' });
+      return;
+    }
     const attente = toast.loading('Ajout au cours…');
     try {
       const ajoutes = await synchro.ajouter(depot.ids, parentId, beforeId);
@@ -462,6 +503,68 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     setHistoriqueDe({ id, titre, nombreDeCours: synchroRef.current?.nombreDeCours(id) ?? 1 });
   };
 
+  /**
+   * Ouvre le cours dans une autre version : la version officielle (null) ou une branche. Ce qui attend d'être
+   * enregistré part d'abord, dans la version qu'on quitte.
+   */
+  const ouvrirVersion = async (id: number | null, infos: CourseBranches | null = infosBranches) => {
+    const coursId = currentCourseId;
+    const editor = editorInstance;
+    if (!coursId || !editor) return;
+    setChangementVersion(true);
+    try {
+      if (synchroRef.current && !(await synchroRef.current.vider())) return; // l'erreur est déjà montrée
+      const arbre = (await CourseTreeService.tree(coursId, false, id)).data;
+      if (!arbre) throw new Error('réponse vide');
+      modeRef.current = modeEdition(infos, id);
+      setBranche(id);
+      setHistoriqueDe(null);
+      if (activePanel === 'history') setActivePanel('structure');
+      demarrerSynchro(editor, arbre, false);
+      // L'adresse garde la version ouverte : la recharger ou la copier rouvre la même
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set('branch', String(id));
+      else url.searchParams.delete('branch');
+      window.history.replaceState(window.history.state, '', url);
+      // Nombre de changements à jour
+      BranchesService.forCourse(coursId).then(r => { if (r.data) setInfosBranches(r.data); }).catch(() => undefined);
+    } catch (e) {
+      toast.error(`Impossible d'ouvrir cette version : ${messageErreur(e)}`);
+    } finally {
+      setChangementVersion(false);
+    }
+  };
+
+  /** Crée une branche du projet et l'ouvre : vrai si elle est créée. */
+  const creerBranche = async (nom: string): Promise<boolean> => {
+    const projet = infosBranches?.projectId;
+    if (!projet || !currentCourseId) return false;
+    try {
+      const creee = (await BranchesService.create(projet, nom)).data;
+      const infos = (await BranchesService.forCourse(currentCourseId)).data ?? null;
+      setInfosBranches(infos);
+      toast.success(`Branche « ${nom} » créée`);
+      if (creee) await ouvrirVersion(creee.id, infos);
+      return true;
+    } catch (e) {
+      toast.error(`Branche non créée : ${messageErreur(e)}`);
+      return false;
+    }
+  };
+
+  /** Supprime une de ses branches ; si elle est ouverte, l'éditeur revient d'abord à la version officielle. */
+  const supprimerBranche = async (b: Branch) => {
+    if (!currentCourseId) return;
+    try {
+      if (branche === b.id) await ouvrirVersion(null);
+      await BranchesService.remove(b.projectId, b.id);
+      setInfosBranches((await BranchesService.forCourse(currentCourseId)).data ?? null);
+      toast.success(`Branche « ${b.name} » supprimée`);
+    } catch (e) {
+      toast.error(`Branche non supprimée : ${messageErreur(e)}`);
+    }
+  };
+
   const getAccessibleCourses = React.useCallback(async (userId: string) => {
     const [authorResponse, enrollmentsResponse, allCoursesResponse] = await Promise.all([
       CourseControllerService.getAuthorCourses(userId),
@@ -534,7 +637,15 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           }
         }
 
-        const arbre = await ouvrirArbre(resolvedCourse.id || id);
+        // Les branches du projet du cours, et celle que demande l'adresse (?branch=N)
+        const coursId: number = resolvedCourse.id || id;
+        const infos = await BranchesService.forCourse(coursId).then(r => r.data ?? null).catch(() => null);
+        const demandee = Number(searchParams?.get('branch'));
+        const choisie = infos?.branches.some(b => b.id === demandee) ? demandee : null;
+        modeRef.current = modeEdition(infos, choisie);
+        setInfosBranches(infos);
+        setBranche(choisie);
+        const arbre = await ouvrirArbre(coursId, choisie);
         if (arbre) setArbreEnAttente(arbre);
         else setPendingContent(depuisAncienFormat(content) || '');
         metaEnregistreesRef.current = JSON.stringify([resolvedCourse.title || 'Sans titre', resolvedCourse.category || 'Informatique',
@@ -750,13 +861,13 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const skipNextAutoSaveRef = React.useRef(false);
 
   const handleTOCItemRename = (itemId: string, newTitle: string) => {
-    if (editorRef.current) {
+    if (editorRef.current && !lectureSeule) {
       editorRef.current.handleTOCAction('rename', itemId, newTitle);
     }
   };
 
   const handleTOCItemDelete = (itemId: string) => {
-    if (editorRef.current) {
+    if (editorRef.current && !lectureSeule) {
       editorRef.current.handleTOCAction('delete', itemId);
     }
   };
@@ -857,6 +968,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         }
       } else if (synchroRef.current) {
         if (!await synchroRef.current.vider()) return; // l'erreur est déjà montrée
+        if (synchroRef.current.branche !== null || synchroRef.current.lectureSeule) {
+          // Seul le texte s'écrit dans une branche ; les informations du cours restent celles de la version officielle
+          if (!silent && synchroRef.current.branche !== null) toast.success('Branche enregistrée');
+          return;
+        }
         await CourseControllerService.updateCourse(id, { ...meta, coverImage: courseImage, photoUrl: courseImage });
         metaEnregistreesRef.current = JSON.stringify([courseTitle, courseCategory, courseDescription, courseImage]);
       } else {
@@ -884,7 +1000,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
   // Avec un serveur Couchbase, titre, catégorie, description et image s'enregistrent seuls, comme le texte
   useEffect(() => {
-    if (!modeArbre || !currentCourseId || metaEnregistreesRef.current === null) return;
+    if (!modeArbre || horsOfficiel || !currentCourseId || metaEnregistreesRef.current === null) return;
     const actuelles = JSON.stringify([courseTitle, courseCategory, courseDescription, courseImage]);
     if (actuelles === metaEnregistreesRef.current) return;
     const timer = setTimeout(async () => {
@@ -903,7 +1019,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       }
     }, 1500);
     return () => clearTimeout(timer);
-  }, [modeArbre, currentCourseId, courseTitle, courseCategory, courseDescription, courseImage]);
+  }, [modeArbre, horsOfficiel, currentCourseId, courseTitle, courseCategory, courseDescription, courseImage]);
 
   const triggerSaveConfirm = (isPublish: boolean) => {
     setConfirmConfig({ isOpen: true, type: isPublish ? 'publish' : 'save' });
@@ -970,6 +1086,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       }
 
       fermerSynchro();
+      oublierBranches();
       setCourseTitle(finalTitle);
       setCourseDescription(finalDescription);
       setCurrentCourseId(createdCourseId);
@@ -1024,6 +1141,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     setCustomCategory(["Informatique", "Mathématiques", "Physique", "Langues"].includes(data.category) ? "" : data.category);
     setCourseDescription(data.description);
     fermerSynchro();
+    oublierBranches();
     setModeArbre(null);
     metaEnregistreesRef.current = null;
     setCurrentCourseId(null);
@@ -1069,6 +1187,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             setCourseTitle(title);
             setIsEntranceModalOpen(false);
             fermerSynchro();
+            oublierBranches();
             setModeArbre(null);
             metaEnregistreesRef.current = null;
             setCurrentCourseId(null);
@@ -1180,17 +1299,17 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               onItemRename={handleTOCItemRename}
               onItemDelete={handleTOCItemDelete}
               onAddItem={(type, _title, parentId) => {
-                if (editorRef.current && parentId) {
+                if (!lectureSeule && editorRef.current && parentId) {
                   editorRef.current.handleTOCAction('add', parentId, type);
                 }
               }}
               onItemDuplicate={(itemId) => {
-                if (editorRef.current) {
+                if (!lectureSeule && editorRef.current) {
                   editorRef.current.handleTOCAction('duplicate', itemId);
                 }
               }}
               onItemPaste={(targetId, item) => {
-                if (editorRef.current) {
+                if (!lectureSeule && editorRef.current) {
                   editorRef.current.handleTOCAction('paste', targetId, item);
                 }
               }}
@@ -1201,16 +1320,16 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 console.log('Item copié dans TOC:', item.title);
               }}
               onItemMove={(itemId, targetId, position) => {
-                if (editorRef.current) {
+                if (!lectureSeule && editorRef.current) {
                   editorRef.current.handleTOCAction('move', itemId, { targetId, position });
                 }
               }}
               partageDe={modeArbre ? (id) => synchroRef.current?.infos(id) ?? null : undefined}
               versionPartage={versionArbre}
               peutChangerVisibilite={estAuteur}
-              onItemDetach={modeArbre ? detacherElement : undefined}
-              onItemVisibility={modeArbre ? changerVisibilite : undefined}
-              onItemHistory={modeArbre ? ouvrirHistorique : undefined}
+              onItemDetach={modeArbre && !horsOfficiel ? detacherElement : undefined}
+              onItemVisibility={modeArbre && !horsOfficiel ? changerVisibilite : undefined}
+              onItemHistory={modeArbre && !horsOfficiel ? ouvrirHistorique : undefined}
             />
           </aside>
 
@@ -1227,6 +1346,17 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
           {/* Main Editor Area */}
           <main id="main-editor-container" className="flex-1 flex flex-col min-w-0 bg-gray-100 dark:bg-gray-900 relative z-0 overflow-hidden">
+            {modeArbre && infosBranches && (infosBranches.projectId || lectureSeule) && (
+              <SelecteurBranche
+                infos={infosBranches}
+                branche={branche}
+                lectureSeule={lectureSeule}
+                occupe={changementVersion}
+                onChoisir={(id) => void ouvrirVersion(id)}
+                onCreer={creerBranche}
+                onSupprimer={supprimerBranche}
+              />
+            )}
             <MainEditor
               initialContent=""
               onContentChange={handleEditorChange}
@@ -1236,7 +1366,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               }}
               ref={editorRef}
             >
-              <CollaborationSync editorInstance={editorInstance} />
+              <CollaborationSync editorInstance={editorInstance} annoncesSeulement={horsOfficiel} />
             </MainEditor>
           </main>
 
@@ -1282,7 +1412,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 panelType="recommendations"
                 colorClass="text-purple-600 dark:text-purple-400"
               />
-              {modeArbre && currentCourseId && (
+              {modeArbre && currentCourseId && !horsOfficiel && (
                 <button
                   id="btn-historique"
                   onClick={() => togglePanel('history')}
@@ -1371,7 +1501,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   </div>
                 )}
               </div>
-              {modeArbre && currentCourseId && (
+              {modeArbre && currentCourseId && !lectureSeule && (
                 <span
                   id="etat-enregistrement"
                   className={`mb-1 text-center text-[10px] font-medium leading-tight ${LIBELLES_SYNCHRO[etatSynchro].couleur}`}
@@ -1380,6 +1510,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   {LIBELLES_SYNCHRO[etatSynchro].texte}
                 </span>
               )}
+              {!lectureSeule && (
               <button
                 id="btn-save-course"
                 onClick={() => triggerSaveConfirm(false)}
@@ -1388,6 +1519,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               >
                 <FaSave className="text-lg" />
               </button>
+              )}
+              {!horsOfficiel && (
               <button
                 id="btn-publish-course"
                 onClick={() => triggerSaveConfirm(true)}
@@ -1399,7 +1532,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-500" />
                 )}
               </button>
-              {modeArbre && LIBELLES_PUBLICATION[publication.etat] && (
+              )}
+              {modeArbre && !horsOfficiel && LIBELLES_PUBLICATION[publication.etat] && (
                 <span
                   id="etat-publication"
                   data-etat={publication.etat}
@@ -1438,7 +1572,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               )}
 
               {/* Historique : versions publiées, et ce que la prochaine publication changera */}
-              {activePanel === 'history' && modeArbre && currentCourseId && (
+              {activePanel === 'history' && modeArbre && currentCourseId && !horsOfficiel && (
                 <HistoriquePanel
                   courseId={currentCourseId}
                   publication={publication}

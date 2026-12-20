@@ -6,6 +6,9 @@ import type { ApiData } from './ForumService';
 /** Type d'un élément, comme le modèle. */
 export type TreeElementType = 'PARTIE' | 'CHAPITRE' | 'SECTION' | 'PARAGRAPHE' | 'NOTION' | 'EXERCICE';
 
+/** Dans une branche : élément créé, changé, ou changé alors que la version officielle a changé depuis la copie. */
+export type EtatBranche = 'NEW' | 'MODIFIED' | 'CONFLICT';
+
 /** Un élément du cours, avec ses enfants (CourseTreeResponse.Element). */
 export interface TreeElement {
     /** Clé : « noeud::… » ou « exercice::12 ». */
@@ -28,6 +31,11 @@ export interface TreeElement {
     exerciseType?: string;
     maxScore?: number;
     children?: TreeElement[];
+    /**
+     * Dans une branche seulement, pour un élément qu'elle a changé : NEW (créé dans la branche), MODIFIED (copié, la
+     * version officielle n'a pas changé depuis) ou CONFLICT (la version officielle a changé depuis la copie).
+     */
+    branchState?: EtatBranche;
 }
 
 export interface CourseTree {
@@ -62,25 +70,30 @@ export interface Place {
     beforeId?: string | null;
 }
 
+/** Une branche du projet du cours (?branch=7), ou rien pour la version officielle. */
+const dans = (branch?: number | null) => (branch ? { branch } : undefined);
+
 /**
- * Le cours élément par élément. Ces routes n'existent que si le serveur garde les cours dans Couchbase : sinon elles
+ * Le cours élément par élément. Avec branch, le cours tel qu'une branche de son projet le voit : seul son auteur y
+ * écrit, et rien n'y change la version officielle. Ces routes n'existent que si le serveur garde les cours dans Couchbase : sinon elles
  * répondent 501, et l'éditeur envoie le cours entier comme avant.
  */
 export class CourseTreeService {
-    public static tree(courseId: number, published = false): CancelablePromise<ApiData<CourseTree>> {
+    public static tree(courseId: number, published = false, branch?: number | null): CancelablePromise<ApiData<CourseTree>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/courses/{courseId}/tree',
             path: { courseId },
-            query: published ? { published: true } : undefined,
+            query: published ? { published: true } : dans(branch),
         });
     }
 
-    public static element(courseId: number, elementId: string): CancelablePromise<ApiData<TreeElement>> {
+    public static element(courseId: number, elementId: string, branch?: number | null): CancelablePromise<ApiData<TreeElement>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/courses/{courseId}/elements/{elementId}',
             path: { courseId, elementId },
+            query: dans(branch),
         });
     }
 
@@ -90,43 +103,47 @@ export class CourseTreeService {
      */
     public static update(courseId: number, elementId: string, body: {
         version: number; title: string; introduction?: string; content?: any[];
-    }): CancelablePromise<ApiData<ElementSaved>> {
+    }, branch?: number | null): CancelablePromise<ApiData<ElementSaved>> {
         return __request(OpenAPI, {
             method: 'PUT',
             url: '/courses/{courseId}/elements/{elementId}',
             path: { courseId, elementId },
+            query: dans(branch),
             body,
             mediaType: 'application/json',
         });
     }
 
-    public static create(courseId: number, body: { type: TreeElementType; title: string } & Place)
+    public static create(courseId: number, body: { type: TreeElementType; title: string } & Place, branch?: number | null)
         : CancelablePromise<ApiData<ElementCreated>> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/courses/{courseId}/elements/new',
             path: { courseId },
+            query: dans(branch),
             body,
             mediaType: 'application/json',
         });
     }
 
-    public static move(courseId: number, elementId: string, place: Place): CancelablePromise<ApiData<CourseTree>> {
+    public static move(courseId: number, elementId: string, place: Place, branch?: number | null): CancelablePromise<ApiData<CourseTree>> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/courses/{courseId}/elements/{elementId}/move',
             path: { courseId, elementId },
+            query: dans(branch),
             body: place,
             mediaType: 'application/json',
         });
     }
 
     /** Retire l'élément et ce qu'il contient de ce cours ; les autres cours qui l'ont le gardent. */
-    public static remove(courseId: number, elementId: string): CancelablePromise<ApiData<CourseTree>> {
+    public static remove(courseId: number, elementId: string, branch?: number | null): CancelablePromise<ApiData<CourseTree>> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/courses/{courseId}/elements/{elementId}',
             path: { courseId, elementId },
+            query: dans(branch),
         });
     }
 }

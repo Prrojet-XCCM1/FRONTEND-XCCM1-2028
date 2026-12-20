@@ -831,6 +831,26 @@
       "restoreText": "Restore this text",
       "elementRestored": "Text restored",
       "pendingSoon": "Changes are waiting for the next publication. Students read version {number}."
+    },
+    "branches": {
+      "project": "Project “{title}”",
+      "version": "Course version",
+      "official": "Official version",
+      "mine": "My branches",
+      "others": "Other members' branches",
+      "ofPerson": "{name} ({person})",
+      "readOnly": "Read only",
+      "changes": "{count, plural, =0 {no changes} one {# change} other {# changes}}",
+      "new": "New branch",
+      "namePlaceholder": "Branch name",
+      "create": "Create",
+      "cancel": "Cancel",
+      "delete": "Delete branch",
+      "deleteConfirm": "Delete this branch and its changes?",
+      "helpMine": "Your branch: your changes stay here and the official version does not change. What you do not change follows the official version.",
+      "helpOther": "{name}'s branch: you can read it but not change it.",
+      "helpOfficialReadOnly": "You are reading the official version. To suggest changes, create a branch or open one of yours.",
+      "helpReadOnly": "You can read this course but not change it."
     }
   },
   "pdfPreview": {
@@ -2688,7 +2708,7 @@
       "roleHelp": {
         "OWNER": "You manage the project and write to the official version.",
         "MAINTAINER": "Writes directly to the official version of the courses.",
-        "CONTRIBUTOR": "Reads the official version of the courses without changing it; they will propose changes from their branches."
+        "CONTRIBUTOR": "Reads the official version of the courses without changing it; writes in their own branches."
       },
       "status": {
         "DRAFT": "draft",
@@ -2730,7 +2750,20 @@
       "roleChanged": "Role changed",
       "emailPlaceholder": "A teacher's email",
       "invite": "Invite",
-      "invited": "Invitation sent"
+      "invited": "Invitation sent",
+      "openEditor": "Open in editor",
+      "branches": "Branches",
+      "branchesHelp": "A branch is a working version of all the project's courses. Everyone writes in their own and reads the others'.",
+      "noBranches": "No branches yet.",
+      "yourBranch": "your branch",
+      "branchOf": "{name}'s branch",
+      "branchChanges": "{count, plural, =0 {no changes} one {# change} other {# changes}}",
+      "branchNamePlaceholder": "New branch name",
+      "createBranch": "Create branch",
+      "branchCreated": "Branch “{name}” created",
+      "branchDeleted": "Branch “{name}” deleted",
+      "deleteBranch": "Delete branch",
+      "deleteBranchMessage": "The branch “{name}” and all its changes will be deleted. The official version does not change."
     }
   },
   "teacherProfile": {

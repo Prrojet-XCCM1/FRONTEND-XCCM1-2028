@@ -13,13 +13,16 @@
  *
  * Un élément peut être dans plusieurs cours (partage) : avant d'en changer un, ou ce qu'il contient, l'enseignant
  * choisit une fois s'il le change partout ou s'il le détache pour ce cours ({@link Ecouteurs.partage}).
+ *
+ * Dans une branche ({@link OptionsSynchro.branche}), les mêmes écritures vont dans la branche : rien n'y est partagé,
+ * et la version officielle ne change pas. En lecture seule, rien n'est envoyé : le document suit seulement le serveur.
  */
 
 import type { Editor, JSONContent } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { ApiError } from '@/lib/core/ApiError';
-import { CourseTree, CourseTreeService, TreeElement } from '@/lib/services/CourseTreeService';
+import { CourseTree, CourseTreeService, EtatBranche, TreeElement } from '@/lib/services/CourseTreeService';
 import { BibliothequeService, Visibilite } from '@/lib/services/BibliothequeService';
 import { ELEMENTS, LIBELLES, TYPE_API, TypeElement } from '@/extensions/niveaux';
 import { arbreVersDocument, blocsDe } from '@/utils/arbreEditeur';
@@ -33,6 +36,8 @@ interface Connu {
   courseCount: number;
   /** Absent pour un exercice. */
   visibility?: Visibilite;
+  /** Dans une branche : ce que la branche a changé à cet élément. Absent s'il suit la version officielle. */
+  etatBranche?: EtatBranche;
   titre: string;
   introduction: string;
   /** JSON du texte tel que l'éditeur l'écrit ; vide pour un élément qui ne contient que d'autres éléments. */
@@ -91,6 +96,13 @@ export interface Annonce {
   payload?: { authorId?: string; version?: number; structural?: boolean; status?: string };
 }
 
+export interface OptionsSynchro {
+  /** Numéro de la branche ouverte ; absent pour la version officielle. */
+  branche?: number | null;
+  /** Vrai si la personne ne peut pas écrire dans ce qu'elle lit : rien n'est envoyé. */
+  lectureSeule?: boolean;
+}
+
 /** Marque les transactions de ce module : elles ne sont pas des modifications de l'enseignant. */
 export const META_SYNCHRO = 'xccm-synchro';
 
@@ -131,8 +143,20 @@ export class SynchroCours {
     private readonly ecouteurs: Ecouteurs,
     /** Identifiant de la personne connectée : ses propres annonces sont ignorées. */
     private readonly moi?: string,
+    options: OptionsSynchro = {},
   ) {
+    this.branche = options.branche ?? null;
+    this.lectureSeule = !!options.lectureSeule;
     editor.on('update', this.surModification);
+  }
+
+  /** Branche ouverte ; null pour la version officielle. */
+  readonly branche: number | null;
+  readonly lectureSeule: boolean;
+
+  /** Bibliothèque, détachement, visibilité et restauration ne concernent que la version officielle. */
+  private officielle(action: string) {
+    if (this.branche !== null || this.lectureSeule) throw new Error(`${action} : seulement dans la version officielle, en écriture`);
   }
 
   /** Nombre de cours qui contiennent cet élément, pour l'avertissement avant de modifier un élément partagé. */
@@ -141,9 +165,9 @@ export class SynchroCours {
   }
 
   /** Ce que le serveur dit du partage de cet élément ; null pour un élément pas encore enregistré. */
-  infos(id: string): { courseCount: number; visibility?: Visibilite } | null {
+  infos(id: string): { courseCount: number; visibility?: Visibilite; branchState?: EtatBranche } | null {
     const connu = this.connus.get(id);
-    return connu ? { courseCount: connu.courseCount, visibility: connu.visibility } : null;
+    return connu ? { courseCount: connu.courseCount, visibility: connu.visibility, branchState: connu.etatBranche } : null;
   }
 
   /**
@@ -153,6 +177,7 @@ export class SynchroCours {
    * @return les clés des éléments ajoutés, tels qu'ils sont maintenant dans le cours
    */
   async ajouter(elementIds: string[], parentId: string | null, beforeId: string | null): Promise<string[]> {
+    this.officielle('Ajouter depuis la bibliothèque');
     if (!(await this.vider())) throw new Error("le cours n'a pas pu être enregistré avant l'ajout");
     const avant = new Set(this.connus.keys());
     await this.suspendre(async () => {
@@ -175,12 +200,14 @@ export class SynchroCours {
 
   /** Donne à ce cours sa propre copie d'un élément partagé. */
   async detacher(id: string) {
+    this.officielle('Détacher');
     if (!(await this.vider())) throw new Error("le cours n'a pas pu être enregistré avant le détachement");
     await this.suspendre(() => this.detacherMaintenant(this.cle(id)));
   }
 
   /** Qui voit l'élément, et tout ce qu'il contient, dans la bibliothèque des autres enseignants. */
   async changerVisibilite(id: string, visibilite: Visibilite) {
+    this.officielle('Changer la visibilité');
     const cle = this.cle(id);
     await BibliothequeService.visibilite(this.courseId, cle, visibilite);
     const marquer = (c: string) => {
@@ -198,6 +225,7 @@ export class SynchroCours {
    * enregistré avant, rien ne part pendant, et le cours est relu après.
    */
   async restaurer(operation: () => Promise<unknown>): Promise<CourseTree | null> {
+    this.officielle('Restaurer');
     if (!(await this.vider())) throw new Error("le cours n'a pas pu être enregistré avant la restauration");
     await this.suspendre(async () => {
       await operation();
@@ -242,6 +270,7 @@ export class SynchroCours {
    * @return faux si un enregistrement a échoué
    */
   async vider(): Promise<boolean> {
+    if (this.lectureSeule) return true;
     clearTimeout(this.minuteur);
     await this.synchroniser();
     if (this.enCours) await this.enCours;
@@ -274,7 +303,7 @@ export class SynchroCours {
     const lu = this.lire().find(l => l.id === cle);
     if (lu && (lu.titre !== connu.titre || lu.introduction !== connu.introduction || lu.texte !== connu.texte)) return;
     try {
-      const element = (await CourseTreeService.element(this.courseId, cle)).data;
+      const element = (await CourseTreeService.element(this.courseId, cle, this.branche)).data;
       if (element) this.prendre(element);
     } catch (e) {
       if (statut(e) === 404) await this.recharger();
@@ -284,7 +313,7 @@ export class SynchroCours {
   // ---------------------------------------------------------------------------------------------------------------
 
   private surModification = ({ transaction }: { transaction: { docChanged: boolean; getMeta: (k: string) => unknown } }) => {
-    if (this.arrete || !transaction.docChanged || transaction.getMeta(META_SYNCHRO)) return;
+    if (this.arrete || this.lectureSeule || !transaction.docChanged || transaction.getMeta(META_SYNCHRO)) return;
     this.changerEtat('modifie');
     clearTimeout(this.minuteur);
     this.minuteur = setTimeout(() => this.synchroniser(), ATTENTE_MS);
@@ -352,7 +381,7 @@ export class SynchroCours {
       const titre = lu.titre.trim() || LIBELLES[lu.type];
       const reponse = (await CourseTreeService.create(this.courseId, {
         type: TYPE_API[lu.type] as never, title: titre, parentId: parent, beforeId: null,
-      })).data!;
+      }, this.branche)).data!;
       this.ecrit = true;
       cles[lu.id] = reponse.id;
       this.renommer({ [lu.id]: reponse.id });
@@ -379,7 +408,7 @@ export class SynchroCours {
         if (connu.parent === parent && suivant === devant) continue;
         if (await this.accord(connu.parent) || await this.accord(parent)) return recommencer();
         this.apprendre((await CourseTreeService.move(this.courseId, id,
-          devant ? { beforeId: devant } : { parentId: parent })).data!);
+          devant ? { beforeId: devant } : { parentId: parent }, this.branche)).data!);
         this.ecrit = true;
       }
     }
@@ -392,7 +421,7 @@ export class SynchroCours {
       if (!connu || (connu.parent !== null && retires.includes(connu.parent) && this.connus.has(connu.parent))) continue;
       if (await this.accord(connu.parent)) return recommencer();
       try {
-        this.apprendre((await CourseTreeService.remove(this.courseId, id)).data!);
+        this.apprendre((await CourseTreeService.remove(this.courseId, id, this.branche)).data!);
         this.ecrit = true;
       } catch (e) {
         if (statut(e) !== 404) throw e;
@@ -419,24 +448,28 @@ export class SynchroCours {
         title: lu.titre.trim() || LIBELLES[lu.type],
         ...(introChangee && lu.type !== 'exercice' ? { introduction: lu.introduction } : {}),
         ...(texteChange ? { content: lu.blocs } : {}),
-      })).data!;
+      }, this.branche)).data!;
       this.ecrit = true;
       const copies = reponse.copies ?? {};
       const cle = copies[lu.id] ?? lu.id;
       if (Object.keys(copies).length > 0) {
         // L'élément était partagé : il a été copié pour ce cours, avec ses parents partagés
         this.renommer(copies);
-        this.apprendre((await CourseTreeService.tree(this.courseId)).data!);
+        this.apprendre((await CourseTreeService.tree(this.courseId, false, this.branche)).data!);
       }
       const apres = this.connus.get(cle);
       if (apres) {
         Object.assign(apres, { version: reponse.element.version, titre: lu.titre, introduction: lu.introduction, texte: lu.texte });
+        if (this.branche && apres.etatBranche !== reponse.element.branchState) {
+          apres.etatBranche = reponse.element.branchState;
+          this.ecouteurs.arbre?.();
+        }
       }
     } catch (e) {
       const code = statut(e);
       if (code === 409 || code === 423) {
         const garder = code === 409 && await this.ecouteurs.conflit({ titre: lu.titre || LIBELLES[lu.type] });
-        const serveur = (await CourseTreeService.element(this.courseId, lu.id)).data!;
+        const serveur = (await CourseTreeService.element(this.courseId, lu.id, this.branche)).data!;
         if (garder) {
           await this.envoyerTexte(lu, connu, true, avecTexte(lu.type), serveur.version);
         } else {
@@ -512,7 +545,7 @@ export class SynchroCours {
 
   /** Relit tout le cours depuis le serveur, en gardant le curseur dans le même élément si possible. */
   private async recharger(): Promise<CourseTree | null> {
-    const cours = (await CourseTreeService.tree(this.courseId)).data ?? null;
+    const cours = (await CourseTreeService.tree(this.courseId, false, this.branche)).data ?? null;
     if (cours) this.charger(cours);
     return cours;
   }
@@ -539,6 +572,7 @@ export class SynchroCours {
     this.editor.view.dispatch(tr.setMeta(META_SYNCHRO, true).setMeta('addToHistory', false).setMeta('isRemote', true));
     const lu = this.lire().find(l => l.id === element.id);
     Object.assign(connu, { version: element.version, titre: lu?.titre ?? element.title, introduction: lu?.introduction ?? '', texte: lu?.texte ?? '' });
+    if (this.branche) connu.etatBranche = element.branchState;
   }
 
   /** Change les identifiants dans le document, sans entrer dans l'historique (Ctrl+Z). */
@@ -577,6 +611,7 @@ export class SynchroCours {
         version: e.version,
         courseCount: e.courseCount ?? 1,
         visibility: e.visibility as Visibilite | undefined,
+        etatBranche: e.branchState,
         titre: ancien?.titre ?? e.title ?? '',
         introduction: ancien?.introduction ?? e.introduction ?? '',
         texte: ancien?.texte ?? '',

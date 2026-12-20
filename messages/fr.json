@@ -832,6 +832,26 @@
       "restoreText": "Remettre ce texte",
       "elementRestored": "Texte remis",
       "pendingSoon": "Des changements attendent la prochaine publication. Les étudiants lisent la version {number}."
+    },
+    "branches": {
+      "project": "Projet « {title} »",
+      "version": "Version du cours",
+      "official": "Version officielle",
+      "mine": "Mes branches",
+      "others": "Branches des autres membres",
+      "ofPerson": "{name} ({person})",
+      "readOnly": "Lecture seule",
+      "changes": "{count, plural, =0 {aucun changement} one {# changement} other {# changements}}",
+      "new": "Nouvelle branche",
+      "namePlaceholder": "Nom de la branche",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "delete": "Supprimer la branche",
+      "deleteConfirm": "Supprimer cette branche et ses changements ?",
+      "helpMine": "Votre branche : vos changements y restent, la version officielle ne change pas. Ce que vous ne changez pas suit la version officielle.",
+      "helpOther": "Branche de {name} : vous la lisez sans la modifier.",
+      "helpOfficialReadOnly": "Vous lisez la version officielle. Pour proposer des changements, créez une branche ou ouvrez une des vôtres.",
+      "helpReadOnly": "Vous lisez ce cours sans pouvoir le modifier."
     }
   },
   "pdfPreview": {
@@ -2690,7 +2710,7 @@
       "roleHelp": {
         "OWNER": "Vous gérez le projet et écrivez dans la version officielle.",
         "MAINTAINER": "Écrit directement dans la version officielle des cours.",
-        "CONTRIBUTOR": "Lit la version officielle des cours sans la modifier ; il proposera ses changements depuis ses branches."
+        "CONTRIBUTOR": "Lit la version officielle des cours sans la modifier ; écrit dans ses propres branches."
       },
       "status": {
         "DRAFT": "brouillon",
@@ -2732,7 +2752,20 @@
       "roleChanged": "Rôle changé",
       "emailPlaceholder": "Adresse d'un enseignant",
       "invite": "Inviter",
-      "invited": "Invitation envoyée"
+      "invited": "Invitation envoyée",
+      "openEditor": "Ouvrir dans l'éditeur",
+      "branches": "Branches",
+      "branchesHelp": "Une branche est une version de travail de tous les cours du projet. Chacun écrit dans les siennes et lit celles des autres.",
+      "noBranches": "Aucune branche pour l'instant.",
+      "yourBranch": "votre branche",
+      "branchOf": "branche de {name}",
+      "branchChanges": "{count, plural, =0 {aucun changement} one {# changement} other {# changements}}",
+      "branchNamePlaceholder": "Nom de la nouvelle branche",
+      "createBranch": "Créer la branche",
+      "branchCreated": "Branche « {name} » créée",
+      "branchDeleted": "Branche « {name} » supprimée",
+      "deleteBranch": "Supprimer la branche",
+      "deleteBranchMessage": "La branche « {name} » et tous ses changements seront supprimés. La version officielle ne change pas."
     }
   },
   "teacherProfile": {
