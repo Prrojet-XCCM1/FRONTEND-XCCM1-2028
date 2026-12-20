@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import {
     Trash2, Copy, ClipboardPaste,
     GripVertical, Edit2, X,
-    ArrowUpRight, Unlink, Lock, Building2, Globe, History
+    ArrowUpRight, Unlink, Lock, Building2, Globe, History, BadgeCheck
 } from 'lucide-react';
 import type { Visibilite } from '@/lib/services/BibliothequeService';
 import type { InfosPartage } from './TableOfContents';
@@ -64,6 +64,8 @@ interface ActionMenuProps {
     onVisibility?: (itemId: string, visibilite: Visibilite) => void;
     /** Ses états enregistrés : seulement pour un élément enregistré élément par élément. */
     onHistory?: (itemId: string) => void;
+    /** Marque relu un élément produit par l'IA (avecEnfants : aussi ce qu'il contient). */
+    onValidate?: (itemId: string, avecEnfants: boolean) => void;
 }
 
 const ActionMenu: React.FC<ActionMenuProps> = ({
@@ -85,6 +87,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     onDetach,
     onVisibility,
     onHistory,
+    onValidate,
 }) => {
     const t = useTranslations('editor.actionMenu');
     const menuRef = useRef<HTMLDivElement>(null);
@@ -196,6 +199,29 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
                     <Edit2 size={12} className="text-violet-500" />
                     <span>{t('rename')}</span>
                 </button>
+
+                {partage?.toValidate && onValidate && (
+                    <>
+                        <button
+                            data-action="valider"
+                            className="flex items-center w-full gap-1.5 px-2 py-0.5 text-xs rounded-md hover:bg-amber-50 text-gray-700 transition-colors"
+                            onClick={() => onValidate(item.id, false)}
+                        >
+                            <BadgeCheck size={12} className="text-amber-600" />
+                            <span>{t('validate')}</span>
+                        </button>
+                        {item.children && item.children.length > 0 && (
+                            <button
+                                data-action="valider-tout"
+                                className="flex items-center w-full gap-1.5 px-2 py-0.5 text-xs rounded-md hover:bg-amber-50 text-gray-700 transition-colors"
+                                onClick={() => onValidate(item.id, true)}
+                            >
+                                <BadgeCheck size={12} className="text-amber-600" />
+                                <span>{t('validateWithChildren')}</span>
+                            </button>
+                        )}
+                    </>
+                )}
 
                 {partage && onHistory && (
                     <button

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Editor } from '@tiptap/react';
 import { useSearchParams } from 'next/navigation';
-import { History, Sparkles, Wand2 } from 'lucide-react';
+import { BadgeCheck, History, Sparkles, Wand2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   FaCloudUploadAlt,
@@ -47,6 +47,7 @@ import CollaborationSync from './CollaborationSync';
 import { Annonce, ChoixPartage, EtatSynchro, OptionsSynchro, Partage, SynchroCours } from './SynchroCours';
 import SelecteurBranche from './SelecteurBranche';
 import { Branch, BranchesService, CourseBranches } from '@/lib/services/BranchesService';
+import { GenerationService } from '@/lib/services/GenerationService';
 import BibliothequePanel from './BibliothequePanel';
 import AvertissementPartage from './AvertissementPartage';
 import HistoriquePanel, { ListeChangements } from './HistoriquePanel';
@@ -174,6 +175,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const { lectureSeule } = modeEdition(infosBranches, branche);
   /** Dans une branche ou en lecture seule : bibliothèque, partage, historique et publication ne s'appliquent pas. */
   const horsOfficiel = branche !== null || lectureSeule;
+  /** Éléments produits par l'IA et pas encore relus, dans l'ordre du cours : tant qu'il en reste, pas de publication. */
+  const [aValider, setAValider] = useState<string[]>([]);
+  const [confirmerToutValider, setConfirmerToutValider] = useState(false);
+  const [publicationBloquee, setPublicationBloquee] = useState(false);
   /** Ce que lisent les étudiants, par rapport au brouillon (serveur Couchbase seulement). */
   const publication = usePublication(currentCourseId, modeArbre === true);
   const publicationRef = React.useRef(publication);
@@ -329,6 +334,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     synchroRef.current?.arreter();
     synchroRef.current = null;
     setEtatSynchro('enregistre');
+    setAValider([]);
   }, []);
 
   /**
@@ -344,7 +350,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       conflit: ({ titre }) => new Promise<boolean>(repondre => setConflit({ titre, repondre })),
       erreur: (message) => toast.error(`Enregistrement : ${message}`, { id: 'synchro-cours' }),
       partage: (p) => new Promise<ChoixPartage>(repondre => setPartage({ ...p, repondre })),
-      arbre: () => setVersionArbre(v => v + 1),
+      arbre: () => {
+        setVersionArbre(v => v + 1);
+        setAValider(synchro.aValider());
+      },
       modifie: () => publicationRef.current.marquerModifie(),
       statut: () => void publicationRef.current.recalculer(),
     }, user?.id, { ...modeRef.current });
@@ -471,6 +480,19 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     } catch (e) {
       const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
       toast.error(`Visibilité inchangée : ${message}`);
+    }
+  };
+
+  /** Marque relu un élément produit par l'IA, ou tout le cours (id null). */
+  const validerElements = async (id: string | null, avecEnfants: boolean) => {
+    try {
+      const restants = await synchroRef.current?.valider(id, avecEnfants);
+      toast.success(restants
+        ? t('aiReview.validatedSome', { count: restants })
+        : t('aiReview.validatedAll'), { id: 'validation-ia' });
+    } catch (e) {
+      const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
+      toast.error(`${t('aiReview.validateError')} : ${message}`);
     }
   };
 
@@ -1022,6 +1044,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   }, [modeArbre, horsOfficiel, currentCourseId, courseTitle, courseCategory, courseDescription, courseImage]);
 
   const triggerSaveConfirm = (isPublish: boolean) => {
+    // Un cours produit par l'IA ne se publie qu'une fois relu (le serveur le refuse aussi)
+    if (isPublish && modeArbre && !horsOfficiel && aValider.length > 0) {
+      setPublicationBloquee(true);
+      return;
+    }
     setConfirmConfig({ isOpen: true, type: isPublish ? 'publish' : 'save' });
     // Ce que la publication va changer, une fois enregistré ce qui attend
     const synchro = synchroRef.current;
@@ -1058,7 +1085,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     setConfirmConfig({ isOpen: false, type: null });
   };
 
-  const handleAIGenerated = async (content: object, title: string, description: string) => {
+  const handleAIGenerated = async (jobId: string | null, content: object, title: string, description: string) => {
     if (!user?.id) {
       toast.error(t('toast.notLoggedIn'));
       throw new Error('Utilisateur non connecté');
@@ -1077,7 +1104,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         photoUrl: courseImage,
       };
 
-      const response = await CourseControllerService.createCourse(user.id, createData);
+      // Le serveur crée le cours à partir de la génération : ses éléments sont alors à valider avant la publication
+      const response = jobId
+        ? await GenerationService.createCourse(jobId, { title: finalTitle, description: finalDescription, category: finalCategory, photoUrl: courseImage })
+        : await CourseControllerService.createCourse(user.id, createData);
       const responseData = (response as any).data || response;
       const createdCourseId = responseData?.id;
 
@@ -1090,6 +1120,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       setCourseTitle(finalTitle);
       setCourseDescription(finalDescription);
       setCurrentCourseId(createdCourseId);
+      // L'adresse garde le cours : il se relit souvent en plusieurs fois avant d'être publié
+      const url = new URL(window.location.href);
+      url.searchParams.set('courseId', String(createdCourseId));
+      url.searchParams.delete('branch');
+      window.history.replaceState(window.history.state, '', url);
       setCurrentCourseAuthorId(user.id);
       metaEnregistreesRef.current = JSON.stringify([finalTitle, courseCategory, finalDescription, courseImage]);
 
@@ -1232,6 +1267,34 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           confirmText={confirmConfig.type === 'publish' ? t('confirm.publishConfirm') : t('confirm.saveConfirm')}
           type={confirmConfig.type === 'publish' ? 'info' : 'warning'}
         />
+        {/* Publication refusée : des éléments produits par l'IA ne sont pas relus */}
+        <ConfirmModal
+          isOpen={publicationBloquee}
+          onClose={() => setPublicationBloquee(false)}
+          onConfirm={() => {
+            setPublicationBloquee(false);
+            if (aValider[0]) handleTOCItemClick(aValider[0]);
+          }}
+          title={t('aiReview.blockedTitle')}
+          message={t('aiReview.blockedMessage', { count: aValider.length })}
+          confirmText={t('aiReview.showFirst')}
+          cancelText={t('aiReview.close')}
+          type="warning"
+        />
+        {/* Tout valider sans relire : on le demande une fois */}
+        <ConfirmModal
+          isOpen={confirmerToutValider}
+          onClose={() => setConfirmerToutValider(false)}
+          onConfirm={() => {
+            setConfirmerToutValider(false);
+            void validerElements(null, true);
+          }}
+          title={t('aiReview.validateAllTitle')}
+          message={t('aiReview.validateAllMessage', { count: aValider.length })}
+          confirmText={t('aiReview.validateAll')}
+          cancelText={t('aiReview.close')}
+          type="warning"
+        />
         {/* Deux personnes ont changé le même élément */}
         <ConfirmModal
           isOpen={!!conflit}
@@ -1330,6 +1393,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               onItemDetach={modeArbre && !horsOfficiel ? detacherElement : undefined}
               onItemVisibility={modeArbre && !horsOfficiel ? changerVisibilite : undefined}
               onItemHistory={modeArbre && !horsOfficiel ? ouvrirHistorique : undefined}
+              onItemValidate={modeArbre && !horsOfficiel ? (id, enfants) => void validerElements(id, enfants) : undefined}
             />
           </aside>
 
@@ -1362,6 +1426,40 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   }
                 }}
               />
+            )}
+            {modeArbre && !horsOfficiel && aValider.length > 0 && (
+              <div
+                id="bandeau-a-valider"
+                data-nombre={aValider.length}
+                className="flex flex-none flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200 print:hidden"
+              >
+                <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1">{t('aiReview.banner', { count: aValider.length })}</span>
+                <button
+                  id="btn-premier-a-valider"
+                  type="button"
+                  onClick={() => handleTOCItemClick(aValider[0])}
+                  className="rounded-md px-2 py-1 text-xs font-medium hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                >
+                  {t('aiReview.showFirst')}
+                </button>
+                <button
+                  id="btn-tout-valider"
+                  type="button"
+                  onClick={() => setConfirmerToutValider(true)}
+                  className="rounded-md bg-amber-600 px-2 py-1 text-xs font-semibold text-white hover:bg-amber-700"
+                >
+                  {t('aiReview.validateAll')}
+                </button>
+              </div>
+            )}
+            {modeArbre && aValider.length > 0 && (
+              // Dans le texte, chaque élément à valider porte une pastille
+              <style>{`${aValider.map(c => `.ProseMirror [data-id="${c.replace(/["\\]/g, '')}"]::before`).join(',\n')} {
+                content: "${t('aiReview.badge').replace(/["\\]/g, '')}"; position: absolute; top: 6px; right: 8px; z-index: 1;
+                font-size: 10px; font-weight: 600; line-height: 16px; padding: 0 6px; border-radius: 9999px;
+                background: #fef3c7; color: #92400e; pointer-events: none;
+              }`}</style>
             )}
             <MainEditor
               initialContent=""

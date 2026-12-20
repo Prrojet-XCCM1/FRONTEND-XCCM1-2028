@@ -23,7 +23,7 @@ import type { EtatBranche } from '@/lib/services/CourseTreeService';
  * Partage d'un élément enregistré : nombre de cours qui le contiennent, et qui le voit dans la bibliothèque. Dans une
  * branche, ce que la branche a changé à l'élément.
  */
-export type InfosPartage = { courseCount: number; visibility?: Visibilite; branchState?: EtatBranche };
+export type InfosPartage = { courseCount: number; visibility?: Visibilite; branchState?: EtatBranche; toValidate?: boolean };
 
 /** Pastille d'un élément changé dans une branche. */
 const ETATS_BRANCHE: Record<EtatBranche, { fr: string; en: string; titreFr: string; titreEn: string; couleur: string }> = {
@@ -59,6 +59,8 @@ interface TableOfContentsProps {
   onItemVisibility?: (itemId: string, visibilite: Visibilite) => void;
   /** Ouvre l'historique d'un élément enregistré. */
   onItemHistory?: (itemId: string) => void;
+  /** Marque relu un élément produit par l'IA. */
+  onItemValidate?: (itemId: string, avecEnfants: boolean) => void;
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({
@@ -79,6 +81,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   onItemDetach,
   onItemVisibility,
   onItemHistory,
+  onItemValidate,
 }) => {
   const locale = useLocale();
   const { stompClient, isConnected, courseId } = useCollaboration();
@@ -683,6 +686,16 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
               );
             })()}
 
+            {partageDe?.(item.id)?.toValidate && (
+              <span
+                data-a-valider={item.id}
+                className="ml-1 inline-flex shrink-0 items-center rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
+                title={locale === 'fr' ? "Produit par l'IA, pas encore relu : le cours ne se publie pas tant qu'il en reste" : 'Written by the AI, not reviewed yet: the course cannot be published until all are'}
+              >
+                {locale === 'fr' ? 'à valider' : 'to review'}
+              </span>
+            )}
+
             {(() => {
               const infos = partageDe?.(item.id);
               if (!infos || infos.courseCount <= 1) return null;
@@ -803,6 +816,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           onDetach={onItemDetach && ((id) => { closeContextMenu(); onItemDetach(id); })}
           onVisibility={onItemVisibility && ((id, v) => { closeContextMenu(); onItemVisibility(id, v); })}
           onHistory={onItemHistory && ((id) => { closeContextMenu(); onItemHistory(id); })}
+          onValidate={onItemValidate && ((id, enfants) => { closeContextMenu(); onItemValidate(id, enfants); })}
         />
       )}
     </div>

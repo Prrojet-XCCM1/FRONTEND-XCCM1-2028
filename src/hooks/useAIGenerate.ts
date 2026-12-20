@@ -69,6 +69,8 @@ export function useAIGenerate() {
   const [hasUnreadError, setHasUnreadError] = useState(false);
   const [steps, setSteps] = useState<AIGenerateStep[]>([]);
   const [result, setResult] = useState<AIGenerateResult | null>(null);
+  /** Job qui a produit result : le serveur crée le cours à partir de lui. */
+  const [resultJobId, setResultJobId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const activeJobIdRef = useRef<string | null>(null);
@@ -158,6 +160,7 @@ export function useAIGenerate() {
     if (job.status === 'COMPLETED' && job.result && isDonePayload(job.result)) {
       const durationMs = job.result.generation_meta?.duration_ms ?? 0;
       setResult(job.result);
+      setResultJobId(job.jobId);
       setError(null);
       addStep('done', `Cours généré en ${(durationMs / 1000).toFixed(1)}s`);
       if (isInBackgroundRef.current) {
@@ -240,6 +243,7 @@ export function useAIGenerate() {
     setIsGenerating(true);
     setSteps([]);
     setResult(null);
+    setResultJobId(null);
     setError(null);
     setHasUnreadCompletion(false);
     setHasUnreadError(false);
@@ -312,6 +316,7 @@ export function useAIGenerate() {
     setTrackedJobId(null);
     setSteps([]);
     setResult(null);
+    setResultJobId(null);
     setError(null);
     setHasUnreadCompletion(false);
     setHasUnreadError(false);
@@ -330,6 +335,7 @@ export function useAIGenerate() {
     hasUnreadError,
     steps,
     result,
+    resultJobId,
     error,
     reset,
     sendToBackground,

@@ -12,7 +12,8 @@ const TOAST_ERROR_ID = 'ai-generation-error';
 interface AIGenerateCourseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onGenerated: (content: object, title: string, description: string) => void | Promise<void>;
+  /** @param jobId le job qui a produit le cours : le serveur le crée à partir de lui, avec ses éléments à valider */
+  onGenerated: (jobId: string | null, content: object, title: string, description: string) => void | Promise<void>;
 }
 
 const DISCIPLINES = [
@@ -55,6 +56,7 @@ export default function AIGenerateCourseModal({
     isInBackground,
     steps,
     result,
+    resultJobId,
     error,
     reset,
     sendToBackground,
@@ -83,7 +85,7 @@ export default function AIGenerateCourseModal({
     if (!result) return;
     try {
       setIsApplying(true);
-      await onGenerated(result.content, result.title, result.description);
+      await onGenerated(resultJobId, result.content, result.title, result.description);
       onClose();
       reset();
     } finally {

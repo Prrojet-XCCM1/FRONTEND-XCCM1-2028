@@ -633,7 +633,9 @@
         "ETABLISSEMENT": "Teachers of the institution",
         "PUBLIC": "Public"
       },
-      "history": "History"
+      "history": "History",
+      "validate": "Mark as reviewed",
+      "validateWithChildren": "Mark as reviewed with its content"
     },
     "myCoursesPanel": {
       "fetchErrorLog": "Error while fetching courses:",
@@ -853,6 +855,20 @@
       "helpReadOnly": "You can read this course but not change it.",
       "openRequest": "Merge request #{id}",
       "requestMerge": "Request merge"
+    },
+    "aiReview": {
+      "banner": "{count, plural, =0 {Everything is reviewed.} one {This course was written by the AI: # element must be reviewed and marked as such before publishing.} other {This course was written by the AI: # elements must be reviewed and marked as such before publishing.}}",
+      "badge": "To review",
+      "showFirst": "Show the first",
+      "validateAll": "Mark all as reviewed",
+      "validateAllTitle": "Mark all as reviewed?",
+      "validateAllMessage": "{count, plural, =0 {Nothing to review.} one {The remaining element will be marked as reviewed without you opening it.} other {The # remaining elements will be marked as reviewed without you opening them.}}",
+      "validatedSome": "{count, plural, =0 {Everything is reviewed} one {Reviewed: # element left} other {Reviewed: # elements left}}",
+      "validatedAll": "Everything is reviewed: the course can be published",
+      "validateError": "Could not mark as reviewed",
+      "blockedTitle": "Cannot publish",
+      "blockedMessage": "{count, plural, =0 {} one {1 element written by the AI has not been reviewed yet. Read it, then mark it as reviewed from the table of contents menu or the banner at the top of the course.} other {# elements written by the AI have not been reviewed yet. Read them, then mark them as reviewed from the table of contents menu or the banner at the top of the course.}}",
+      "close": "Close"
     }
   },
   "pdfPreview": {

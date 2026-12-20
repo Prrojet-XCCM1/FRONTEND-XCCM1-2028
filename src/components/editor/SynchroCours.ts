@@ -38,6 +38,8 @@ interface Connu {
   visibility?: Visibilite;
   /** Dans une branche : ce que la branche a changé à cet élément. Absent s'il suit la version officielle. */
   etatBranche?: EtatBranche;
+  /** Produit par l'IA et pas encore relu : le cours ne se publie pas tant qu'il en reste. */
+  aValider: boolean;
   titre: string;
   introduction: string;
   /** JSON du texte tel que l'éditeur l'écrit ; vide pour un élément qui ne contient que d'autres éléments. */
@@ -165,9 +167,47 @@ export class SynchroCours {
   }
 
   /** Ce que le serveur dit du partage de cet élément ; null pour un élément pas encore enregistré. */
-  infos(id: string): { courseCount: number; visibility?: Visibilite; branchState?: EtatBranche } | null {
+  infos(id: string): { courseCount: number; visibility?: Visibilite; branchState?: EtatBranche; toValidate?: boolean } | null {
     const connu = this.connus.get(id);
-    return connu ? { courseCount: connu.courseCount, visibility: connu.visibility, branchState: connu.etatBranche } : null;
+    return connu
+      ? { courseCount: connu.courseCount, visibility: connu.visibility, branchState: connu.etatBranche, toValidate: connu.aValider || undefined }
+      : null;
+  }
+
+  /** Clés des éléments produits par l'IA et pas encore relus, dans l'ordre du cours. */
+  aValider(): string[] {
+    const cles: string[] = [];
+    const parcourir = (ids: string[]) => ids.forEach(id => {
+      const connu = this.connus.get(id);
+      if (!connu) return;
+      if (connu.aValider) cles.push(id);
+      parcourir(connu.enfants);
+    });
+    parcourir(this.racines);
+    return cles;
+  }
+
+  /**
+   * Marque relus des éléments produits par l'IA : un élément (avec ce qu'il contient si avecEnfants), ou tout le
+   * cours (id null). Le texte ne change pas ; les éditeurs ouverts sont prévenus par le serveur.
+   *
+   * @return le nombre d'éléments encore à valider
+   */
+  async valider(id: string | null, avecEnfants: boolean): Promise<number> {
+    this.officielle('Valider');
+    const r = id === null
+      ? (await CourseTreeService.validateAll(this.courseId)).data!
+      : (await CourseTreeService.validate(this.courseId, this.cle(id), avecEnfants)).data!;
+    const marquer = (c: string, enfants: boolean) => {
+      const connu = this.connus.get(c);
+      if (!connu) return;
+      connu.aValider = false;
+      if (enfants) connu.enfants.forEach(e => marquer(e, true));
+    };
+    if (id === null) this.racines.forEach(c => marquer(c, true));
+    else marquer(this.cle(id), avecEnfants);
+    this.ecouteurs.arbre?.();
+    return r.remaining;
   }
 
   /**
@@ -612,6 +652,7 @@ export class SynchroCours {
         courseCount: e.courseCount ?? 1,
         visibility: e.visibility as Visibilite | undefined,
         etatBranche: e.branchState,
+        aValider: e.status === 'A_VALIDER',
         titre: ancien?.titre ?? e.title ?? '',
         introduction: ancien?.introduction ?? e.introduction ?? '',
         texte: ancien?.texte ?? '',

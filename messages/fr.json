@@ -633,7 +633,9 @@
         "ETABLISSEMENT": "Enseignants de l'établissement",
         "PUBLIC": "Public"
       },
-      "history": "Historique"
+      "history": "Historique",
+      "validate": "Valider",
+      "validateWithChildren": "Valider avec son contenu"
     },
     "myCoursesPanel": {
       "fetchErrorLog": "Erreur lors de la récupération des cours:",
@@ -854,6 +856,20 @@
       "helpReadOnly": "Vous lisez ce cours sans pouvoir le modifier.",
       "openRequest": "Demande de fusion n° {id}",
       "requestMerge": "Demander la fusion"
+    },
+    "aiReview": {
+      "banner": "{count, plural, =0 {Tout est relu.} one {Ce cours a été produit par l'IA : # élément est à relire et à valider avant la publication.} other {Ce cours a été produit par l'IA : # éléments sont à relire et à valider avant la publication.}}",
+      "badge": "À valider",
+      "showFirst": "Voir le premier",
+      "validateAll": "Tout valider",
+      "validateAllTitle": "Tout valider ?",
+      "validateAllMessage": "{count, plural, =0 {Rien à valider.} one {L'élément restant sera marqué comme relu, sans que vous l'ayez ouvert.} other {Les # éléments restants seront marqués comme relus, sans que vous les ayez ouverts.}}",
+      "validatedSome": "{count, plural, =0 {Tout est validé} one {Validé : encore # élément à relire} other {Validé : encore # éléments à relire}}",
+      "validatedAll": "Tout est validé : le cours peut être publié",
+      "validateError": "Validation impossible",
+      "blockedTitle": "Publication impossible",
+      "blockedMessage": "{count, plural, =0 {} one {1 élément produit par l'IA n'a pas encore été validé. Relisez-le, puis validez-le depuis le menu de la table des matières ou le bandeau en haut du cours.} other {# éléments produits par l'IA n'ont pas encore été validés. Relisez-les, puis validez-les depuis le menu de la table des matières ou le bandeau en haut du cours.}}",
+      "close": "Fermer"
     }
   },
   "pdfPreview": {

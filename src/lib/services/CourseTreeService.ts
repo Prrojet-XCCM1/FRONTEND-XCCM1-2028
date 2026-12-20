@@ -38,6 +38,14 @@ export interface TreeElement {
     branchState?: EtatBranche;
 }
 
+/** Résultat d'une validation d'éléments produits par l'IA. */
+export interface ValidationResult {
+    /** Éléments que cette demande a validés. */
+    validated: number;
+    /** Éléments du cours encore à valider : tant qu'il en reste, le cours ne se publie pas. */
+    remaining: number;
+}
+
 export interface CourseTree {
     id: number;
     title: string;
@@ -145,5 +153,20 @@ export class CourseTreeService {
             path: { courseId, elementId },
             query: dans(branch),
         });
+    }
+
+    /** Marque relu un élément produit par l'IA ; avec children, aussi ce qu'il contient. Version officielle seulement. */
+    public static validate(courseId: number, elementId: string, children = false): CancelablePromise<ApiData<ValidationResult>> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/courses/{courseId}/elements/{elementId}/validate',
+            path: { courseId, elementId },
+            query: { children },
+        });
+    }
+
+    /** Marque relus tous les éléments du cours produits par l'IA. */
+    public static validateAll(courseId: number): CancelablePromise<ApiData<ValidationResult>> {
+        return __request(OpenAPI, { method: 'POST', url: '/courses/{courseId}/validate', path: { courseId } });
     }
 }
