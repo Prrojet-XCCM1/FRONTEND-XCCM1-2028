@@ -6,14 +6,14 @@ import type { ApiData, ApiPage } from './ForumService';
 export type AppNotification = {
     id: string;
     type: 'NEW_TOPIC' | 'TOPIC_REPLY' | 'ENROLLMENT_REQUEST' | 'ENROLLMENT_ACCEPTED' | 'ENROLLMENT_REJECTED'
-        | 'COURSE_INVITATION' | 'SUBMISSION_GRADED';
+        | 'COURSE_INVITATION' | 'SUBMISSION_GRADED' | 'PROJECT_INVITATION';
     read: boolean;
     date: string;
     /** Absent si le compte a été supprimé. */
     actorName?: string;
     actorPhotoUrl?: string;
     title: string;
-    targetType: 'TOPIC' | 'CLASS' | 'COURSE' | 'SUBMISSION';
+    targetType: 'TOPIC' | 'CLASS' | 'COURSE' | 'SUBMISSION' | 'PROJECT';
     targetId: number;
 };
 

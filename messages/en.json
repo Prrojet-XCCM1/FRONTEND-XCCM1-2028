@@ -205,7 +205,8 @@
       "classes": "My classes",
       "exercises": "My exercises",
       "compositions": "My courses",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "projects": "My projects"
     }
   },
   "adminSidebar": {
@@ -2661,6 +2662,75 @@
       "share": "Share",
       "deleting": "Deleting...",
       "deleteExercise": "Delete exercise"
+    },
+    "projects": {
+      "title": "My projects",
+      "subtitle": "Courses written together: everyone works, and the owner keeps the official version.",
+      "new": "New project",
+      "loading": "Loading projects…",
+      "loadError": "Could not load the projects.",
+      "actionError": "The operation failed.",
+      "unavailable": "Projects require the server to keep courses in Couchbase.",
+      "invitations": "Invitations",
+      "invitedBy": "Invited by {name}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "You joined the project",
+      "declined": "Invitation declined",
+      "empty": "No projects yet.",
+      "counts": "{courses, plural, =0 {no courses} one {# course} other {# courses}} · {members, plural, one {# member} other {# members}}",
+      "pick": "Choose a project to see its courses and members.",
+      "roles": {
+        "OWNER": "Owner",
+        "MAINTAINER": "Maintainer",
+        "CONTRIBUTOR": "Contributor"
+      },
+      "roleHelp": {
+        "OWNER": "You manage the project and write to the official version.",
+        "MAINTAINER": "Writes directly to the official version of the courses.",
+        "CONTRIBUTOR": "Reads the official version of the courses without changing it; they will propose changes from their branches."
+      },
+      "status": {
+        "DRAFT": "draft",
+        "PUBLISHED": "published",
+        "ARCHIVED": "archived"
+      },
+      "ownedBy": "Project of {name}",
+      "forClass": "for the class {name}",
+      "descriptionPlaceholder": "Description (optional)",
+      "titlePlaceholder": "Project title",
+      "targetClass": "Target class:",
+      "noClass": "none",
+      "targetClassHelp": "Only a suggestion: attaching a course to a class remains a separate choice.",
+      "save": "Save",
+      "saved": "Project saved",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "create": "Create",
+      "created": "Project created",
+      "deleted": "Project deleted",
+      "deleteTitle": "Delete the project?",
+      "deleteMessage": "You keep the courses of “{title}”, but their collaborators will no longer be able to edit them.",
+      "leave": "Leave the project",
+      "left": "You left the project",
+      "courses": "Courses",
+      "noCourses": "No courses in this project.",
+      "noOwnCourses": "You have no courses yet.",
+      "edit": "Open in the editor",
+      "read": "Read",
+      "removeCourse": "Remove from the project",
+      "pickCourse": "Choose one of your courses…",
+      "addCourse": "Add",
+      "courseAdded": "Course added to the project",
+      "courseRemoved": "Course removed from the project",
+      "members": "Members",
+      "pending": "invitation sent",
+      "removeMember": "Remove from the project",
+      "memberRemoved": "Member removed",
+      "roleChanged": "Role changed",
+      "emailPlaceholder": "A teacher's email",
+      "invite": "Invite",
+      "invited": "Invitation sent"
     }
   },
   "teacherProfile": {
@@ -2764,7 +2834,8 @@
       "ENROLLMENT_ACCEPTED": "Your enrollment in “{title}” was accepted",
       "ENROLLMENT_REJECTED": "Your enrollment in “{title}” was rejected",
       "COURSE_INVITATION": "{actor} invites you to collaborate on the course “{title}”",
-      "SUBMISSION_GRADED": "Your work “{title}” has been graded"
+      "SUBMISSION_GRADED": "Your work “{title}” has been graded",
+      "PROJECT_INVITATION": "{actor} invites you to the project “{title}”"
     }
   },
   "studentClasses": {

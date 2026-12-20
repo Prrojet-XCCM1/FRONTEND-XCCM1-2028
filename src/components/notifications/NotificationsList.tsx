@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Bell, CheckCheck, GraduationCap, MessageCircle, UserPlus } from 'lucide-react';
+import { Bell, CheckCheck, FolderGit2, GraduationCap, MessageCircle, UserPlus } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,11 +12,12 @@ import type { ApiPage } from '@/lib/services/ForumService';
 import { AppNotification, NotificationService } from '@/lib/services/NotificationService';
 import { getApiErrorMessage } from '@/utils/apiError';
 
-const ICONES = { TOPIC: MessageCircle, CLASS: UserPlus, COURSE: UserPlus, SUBMISSION: GraduationCap };
+const ICONES = { TOPIC: MessageCircle, CLASS: UserPlus, COURSE: UserPlus, SUBMISSION: GraduationCap, PROJECT: FolderGit2 };
 
 /** Page où se trouve ce dont parle la notification. */
 function lien(n: AppNotification, enseignant: boolean): string {
     if (n.type === 'ENROLLMENT_REQUEST') return '/profdashboard?tab=inscriptions';
+    if (n.type === 'PROJECT_INVITATION' || n.targetType === 'PROJECT') return '/profdashboard?tab=projets';
     if (n.type === 'COURSE_INVITATION') return enseignant ? '/profdashboard?tab=notifications' : '/etudashboard/cours';
     switch (n.targetType) {
         case 'TOPIC': return `/forum/topics/${n.targetId}`;

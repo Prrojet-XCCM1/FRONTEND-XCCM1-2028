@@ -8,6 +8,7 @@ import ClassesView from '@/components/dashboard/teacher/ClassesView';
 import InscriptionsView from '@/components/dashboard/teacher/InscriptionsView';
 import ExercisesView from '@/components/dashboard/teacher/ExercisesView';
 import NotificationsView from '@/components/dashboard/teacher/NotificationsView';
+import ProjetsView from '@/components/dashboard/teacher/ProjetsView';
 import DashboardSkeleton from '@/components/professor/DashboardSkeleton';
 
 export default function ProfDashboardSPA() {
@@ -47,6 +48,8 @@ export default function ProfDashboardSPA() {
             return <ClassesView mode="compositions" />;
         case 'notifications':
             return <NotificationsView />;
+        case 'projets':
+            return <ProjetsView />;
         case 'accueil':
         default:
             return <HomeView />;

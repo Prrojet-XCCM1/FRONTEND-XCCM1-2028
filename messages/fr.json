@@ -205,7 +205,8 @@
       "classes": "Mes classes",
       "exercises": "Mes exercices",
       "compositions": "Mes cours",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "projects": "Mes projets"
     }
   },
   "adminSidebar": {
@@ -2663,6 +2664,75 @@
       "share": "Partager",
       "deleting": "Suppression...",
       "deleteExercise": "Supprimer l'exercice"
+    },
+    "projects": {
+      "title": "Mes projets",
+      "subtitle": "Des cours écrits à plusieurs : chacun travaille, et le propriétaire garde la version officielle.",
+      "new": "Nouveau projet",
+      "loading": "Chargement des projets…",
+      "loadError": "Impossible de charger les projets.",
+      "actionError": "L'opération a échoué.",
+      "unavailable": "Les projets demandent que le serveur garde les cours dans Couchbase.",
+      "invitations": "Invitations",
+      "invitedBy": "Invitation de {name}",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "accepted": "Vous êtes dans le projet",
+      "declined": "Invitation refusée",
+      "empty": "Aucun projet pour l'instant.",
+      "counts": "{courses, plural, =0 {aucun cours} one {# cours} other {# cours}} · {members, plural, one {# membre} other {# membres}}",
+      "pick": "Choisissez un projet pour voir ses cours et ses membres.",
+      "roles": {
+        "OWNER": "Propriétaire",
+        "MAINTAINER": "Mainteneur",
+        "CONTRIBUTOR": "Contributeur"
+      },
+      "roleHelp": {
+        "OWNER": "Vous gérez le projet et écrivez dans la version officielle.",
+        "MAINTAINER": "Écrit directement dans la version officielle des cours.",
+        "CONTRIBUTOR": "Lit la version officielle des cours sans la modifier ; il proposera ses changements depuis ses branches."
+      },
+      "status": {
+        "DRAFT": "brouillon",
+        "PUBLISHED": "publié",
+        "ARCHIVED": "archivé"
+      },
+      "ownedBy": "Projet de {name}",
+      "forClass": "pour la classe {name}",
+      "descriptionPlaceholder": "Description (facultative)",
+      "titlePlaceholder": "Titre du projet",
+      "targetClass": "Classe visée :",
+      "noClass": "aucune",
+      "targetClassHelp": "Seulement une suggestion : rattacher un cours à une classe reste un choix à part.",
+      "save": "Enregistrer",
+      "saved": "Projet enregistré",
+      "delete": "Supprimer",
+      "cancel": "Annuler",
+      "create": "Créer",
+      "created": "Projet créé",
+      "deleted": "Projet supprimé",
+      "deleteTitle": "Supprimer le projet ?",
+      "deleteMessage": "Les cours de « {title} » vous restent, mais leurs collaborateurs ne pourront plus les modifier.",
+      "leave": "Quitter le projet",
+      "left": "Vous avez quitté le projet",
+      "courses": "Cours",
+      "noCourses": "Aucun cours dans ce projet.",
+      "noOwnCourses": "Vous n'avez pas encore de cours.",
+      "edit": "Ouvrir dans l'éditeur",
+      "read": "Lire",
+      "removeCourse": "Retirer du projet",
+      "pickCourse": "Choisir un de vos cours…",
+      "addCourse": "Ajouter",
+      "courseAdded": "Cours ajouté au projet",
+      "courseRemoved": "Cours retiré du projet",
+      "members": "Membres",
+      "pending": "invitation envoyée",
+      "removeMember": "Retirer du projet",
+      "memberRemoved": "Membre retiré",
+      "roleChanged": "Rôle changé",
+      "emailPlaceholder": "Adresse d'un enseignant",
+      "invite": "Inviter",
+      "invited": "Invitation envoyée"
     }
   },
   "teacherProfile": {
@@ -2766,7 +2836,8 @@
       "ENROLLMENT_ACCEPTED": "Votre inscription à « {title} » est acceptée",
       "ENROLLMENT_REJECTED": "Votre inscription à « {title} » est refusée",
       "COURSE_INVITATION": "{actor} vous invite à collaborer au cours « {title} »",
-      "SUBMISSION_GRADED": "Votre copie « {title} » est corrigée"
+      "SUBMISSION_GRADED": "Votre copie « {title} » est corrigée",
+      "PROJECT_INVITATION": "{actor} vous invite dans le projet « {title} »"
     }
   },
   "studentClasses": {
