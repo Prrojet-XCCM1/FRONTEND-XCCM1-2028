@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { GitBranch, Lock, Plus, Trash2 } from 'lucide-react';
+import { GitBranch, GitPullRequest, Lock, Plus, Trash2 } from 'lucide-react';
 import type { Branch, CourseBranches } from '@/lib/services/BranchesService';
+import { NouvelleDemande } from '@/components/dashboard/teacher/FusionsProjet';
 
 interface SelecteurBrancheProps {
   infos: CourseBranches;
@@ -15,16 +17,23 @@ interface SelecteurBrancheProps {
   onChoisir: (branche: number | null) => void;
   onCreer: (nom: string) => Promise<boolean>;
   onSupprimer: (branche: Branch) => Promise<void>;
+  /** Enregistre ce qui attend avant une demande de fusion : faux si l'enregistrement échoue. */
+  onPreparerFusion: () => Promise<boolean>;
+  /** Une demande de fusion vient d'être ouverte : les branches sont relues. */
+  onFusionDemandee: () => void;
 }
 
 /**
  * Au-dessus du texte d'un cours de projet : la version ouverte (officielle ou une branche), le passage d'une version à
  * l'autre, et la création ou la suppression de ses propres branches.
  */
-export default function SelecteurBranche({ infos, branche, lectureSeule, occupe, onChoisir, onCreer, onSupprimer }: SelecteurBrancheProps) {
+export default function SelecteurBranche({
+  infos, branche, lectureSeule, occupe, onChoisir, onCreer, onSupprimer, onPreparerFusion, onFusionDemandee,
+}: SelecteurBrancheProps) {
   const t = useTranslations('editor.branches');
   const [nom, setNom] = useState<string | null>(null);
   const [confirmer, setConfirmer] = useState(false);
+  const [demande, setDemande] = useState(false);
 
   const miennes = infos.branches.filter(b => b.mine);
   const autres = infos.branches.filter(b => !b.mine);
@@ -59,6 +68,7 @@ export default function SelecteurBranche({ infos, branche, lectureSeule, occupe,
           disabled={occupe}
           onChange={(e) => {
             setConfirmer(false);
+            setDemande(false);
             onChoisir(e.target.value ? Number(e.target.value) : null);
           }}
           className="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
@@ -89,6 +99,26 @@ export default function SelecteurBranche({ infos, branche, lectureSeule, occupe,
         )}
 
         <div className="ml-auto flex items-center gap-2">
+          {courante && infos.projectId && courante.openMergeRequest && (
+            <Link
+              id="lien-demande-fusion"
+              href={`/profdashboard?tab=projets&projet=${infos.projectId}&demande=${courante.openMergeRequest}`}
+              className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-200"
+            >
+              <GitPullRequest className="h-3 w-3" aria-hidden /> {t('openRequest', { id: courante.openMergeRequest })}
+            </Link>
+          )}
+          {courante?.mine && !courante.openMergeRequest && !demande && (
+            <button
+              id="btn-demander-fusion"
+              type="button"
+              disabled={occupe}
+              onClick={async () => { if (await onPreparerFusion()) setDemande(true); }}
+              className="inline-flex items-center gap-1 rounded-md bg-purple-600 px-2 py-1 text-xs font-medium text-white hover:bg-purple-700 disabled:opacity-50"
+            >
+              <GitPullRequest className="h-3 w-3" aria-hidden /> {t('requestMerge')}
+            </button>
+          )}
           {infos.canCreateBranch && nom === null && (
             <button
               id="btn-nouvelle-branche"
@@ -146,6 +176,17 @@ export default function SelecteurBranche({ infos, branche, lectureSeule, occupe,
         </div>
       </div>
       {aide && <p id="aide-branche" className="mt-1 text-xs text-gray-500 dark:text-gray-400">{aide}</p>}
+      {demande && courante && infos.projectId && (
+        <div className="mt-2 max-w-xl">
+          <NouvelleDemande
+            projectId={infos.projectId}
+            branchId={courante.id}
+            nomBranche={courante.name}
+            onAnnuler={() => setDemande(false)}
+            onOuverte={() => { setDemande(false); onFusionDemandee(); }}
+          />
+        </div>
+      )}
     </div>
   );
 }

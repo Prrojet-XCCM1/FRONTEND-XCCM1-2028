@@ -848,10 +848,12 @@
       "cancel": "Annuler",
       "delete": "Supprimer la branche",
       "deleteConfirm": "Supprimer cette branche et ses changements ?",
-      "helpMine": "Votre branche : vos changements y restent, la version officielle ne change pas. Ce que vous ne changez pas suit la version officielle.",
+      "helpMine": "Votre branche : vos changements y restent, la version officielle ne change pas. Ce que vous ne changez pas suit la version officielle. Quand vos changements sont prêts, demandez leur fusion.",
       "helpOther": "Branche de {name} : vous la lisez sans la modifier.",
       "helpOfficialReadOnly": "Vous lisez la version officielle. Pour proposer des changements, créez une branche ou ouvrez une des vôtres.",
-      "helpReadOnly": "Vous lisez ce cours sans pouvoir le modifier."
+      "helpReadOnly": "Vous lisez ce cours sans pouvoir le modifier.",
+      "openRequest": "Demande de fusion n° {id}",
+      "requestMerge": "Demander la fusion"
     }
   },
   "pdfPreview": {
@@ -2765,7 +2767,84 @@
       "branchCreated": "Branche « {name} » créée",
       "branchDeleted": "Branche « {name} » supprimée",
       "deleteBranch": "Supprimer la branche",
-      "deleteBranchMessage": "La branche « {name} » et tous ses changements seront supprimés. La version officielle ne change pas."
+      "deleteBranchMessage": "La branche « {name} » et tous ses changements seront supprimés. La version officielle ne change pas.",
+      "merge": {
+        "title": "Demandes de fusion",
+        "help": "L'auteur d'une branche demande que ses changements entrent dans la version officielle. Le propriétaire et les mainteneurs les acceptent ou les refusent un par un.",
+        "loading": "Chargement…",
+        "none": "Aucune demande de fusion.",
+        "loadError": "Impossible de charger la demande de fusion.",
+        "actionError": "L'action n'a pas abouti.",
+        "byOn": "{name}, branche « {branch} »",
+        "status": {
+          "OPEN": "Ouverte",
+          "CLOSED": "Close"
+        },
+        "request": "Demander la fusion",
+        "openRequest": "Demande n° {id}",
+        "titlePlaceholder": "Titre de la demande",
+        "messagePlaceholder": "Message pour les relecteurs (facultatif)",
+        "send": "Envoyer la demande",
+        "cancel": "Annuler",
+        "opened": "Demande de fusion envoyée",
+        "back": "Retour au projet « {title} »",
+        "closedBy": "Close par {name}",
+        "acceptAll": "{count, plural, =0 {Tout accepter} one {Accepter le changement sans conflit} other {Accepter les # changements sans conflit}}",
+        "acceptedAll": "{count, plural, =0 {Aucun changement accepté} one {# changement accepté} other {# changements acceptés}}",
+        "close": "Clore la demande",
+        "closeMessage": "Clore cette demande ? Les changements non acceptés restent dans la branche ; son auteur pourra en ouvrir une autre.",
+        "closedToast": "Demande close",
+        "pending": "{count, plural, =0 {Rien à examiner} one {# changement à examiner} other {# changements à examiner}}",
+        "acceptedCount": "{count, plural, =0 {aucun accepté} one {# accepté} other {# acceptés}}",
+        "rejectedCount": "{count, plural, =0 {aucun refusé} one {# refusé} other {# refusés}}",
+        "readOnlyHelp": "Seuls le propriétaire et les mainteneurs acceptent ou refusent les changements.",
+        "noChanges": "La branche ne change plus rien à la version officielle : tout a été accepté. Vous pouvez clore la demande.",
+        "acceptedToast": "Changement accepté : il est dans la version officielle",
+        "rejectedToast": "Changement refusé",
+        "accept": "Accepter",
+        "reject": "Refuser",
+        "rejectedBy": "Refusé par {name}",
+        "kinds": {
+          "NEW": "Nouveau",
+          "MODIFIED": "Modifié",
+          "CONFLICT": "Conflit",
+          "GONE": "Disparu"
+        },
+        "types": {
+          "PARTIE": "Partie",
+          "CHAPITRE": "Chapitre",
+          "SECTION": "Section",
+          "PARAGRAPHE": "Paragraphe",
+          "NOTION": "Notion",
+          "EXERCICE": "Exercice",
+          "COURSE": "Plan"
+        },
+        "plan": "Parties du cours « {title} »",
+        "untitled": "Sans titre",
+        "inPlace": "dans « {title} »",
+        "topLevel": "au premier niveau",
+        "inCourse": "cours « {title} »",
+        "newElements": "{count, plural, =0 {} one {# élément créé} other {# éléments créés}}",
+        "conflictHelp": "La version officielle a aussi changé depuis la copie. Accepter remplace le texte officiel par celui de la branche ; refuser garde le texte officiel.",
+        "goneHelp": "Cet élément n'est plus dans la version officielle : ce changement ne peut que se refuser.",
+        "officialSinceCopy": "Version officielle depuis la copie",
+        "inBranch": "Dans la branche",
+        "officialToBranch": "Version officielle → branche",
+        "newContent": "Contenu créé",
+        "fields": {
+          "title": "Titre",
+          "introduction": "Introduction",
+          "content": "Texte",
+          "exerciseType": "Type d'exercice",
+          "maxScore": "Barème"
+        },
+        "contains": "Contient",
+        "added": "Ajoutés",
+        "removed": "Retirés",
+        "newOrder": "Nouvel ordre",
+        "movedFrom": "venu de « {title} »",
+        "movedTo": "déplacé dans « {title} »"
+      }
     }
   },
   "teacherProfile": {
@@ -2870,7 +2949,9 @@
       "ENROLLMENT_REJECTED": "Votre inscription à « {title} » est refusée",
       "COURSE_INVITATION": "{actor} vous invite à collaborer au cours « {title} »",
       "SUBMISSION_GRADED": "Votre copie « {title} » est corrigée",
-      "PROJECT_INVITATION": "{actor} vous invite dans le projet « {title} »"
+      "PROJECT_INVITATION": "{actor} vous invite dans le projet « {title} »",
+      "MERGE_REQUEST": "{actor} demande la fusion de « {title} »",
+      "MERGE_REQUEST_CLOSED": "{actor} a clos votre demande de fusion « {title} »"
     }
   },
   "studentClasses": {

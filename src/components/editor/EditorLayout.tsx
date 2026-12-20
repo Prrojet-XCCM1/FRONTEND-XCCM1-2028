@@ -1355,6 +1355,12 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 onChoisir={(id) => void ouvrirVersion(id)}
                 onCreer={creerBranche}
                 onSupprimer={supprimerBranche}
+                onPreparerFusion={async () => !synchroRef.current || synchroRef.current.vider()}
+                onFusionDemandee={() => {
+                  if (currentCourseId) {
+                    BranchesService.forCourse(currentCourseId).then(r => { if (r.data) setInfosBranches(r.data); }).catch(() => undefined);
+                  }
+                }}
               />
             )}
             <MainEditor

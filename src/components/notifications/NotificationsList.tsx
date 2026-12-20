@@ -17,7 +17,8 @@ const ICONES = { TOPIC: MessageCircle, CLASS: UserPlus, COURSE: UserPlus, SUBMIS
 /** Page où se trouve ce dont parle la notification. */
 function lien(n: AppNotification, enseignant: boolean): string {
     if (n.type === 'ENROLLMENT_REQUEST') return '/profdashboard?tab=inscriptions';
-    if (n.type === 'PROJECT_INVITATION' || n.targetType === 'PROJECT') return '/profdashboard?tab=projets';
+    if (n.type === 'PROJECT_INVITATION') return '/profdashboard?tab=projets';
+    if (n.targetType === 'PROJECT') return `/profdashboard?tab=projets&projet=${n.targetId}`;
     if (n.type === 'COURSE_INVITATION') return enseignant ? '/profdashboard?tab=notifications' : '/etudashboard/cours';
     switch (n.targetType) {
         case 'TOPIC': return `/forum/topics/${n.targetId}`;

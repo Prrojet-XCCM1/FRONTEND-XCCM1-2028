@@ -7,9 +7,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Check, FolderGit2, GitBranch, LogOut, Plus, Trash2, UserPlus, X } from 'lucide-react';
+import { BookOpen, Check, FolderGit2, GitBranch, GitPullRequest, LogOut, Plus, Trash2, UserPlus, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/core/ApiError';
 import { CourseControllerService } from '@/lib';
@@ -17,6 +18,7 @@ import { ClassesDeCoursService } from '@/lib/services/ClassesDeCoursService';
 import { MemberRole, Project, ProjetsService } from '@/lib/services/ProjetsService';
 import { Branch, BranchesService } from '@/lib/services/BranchesService';
 import ConfirmModal from '@/components/ui/ConfirmModal';
+import { DemandesProjet, NouvelleDemande, RevueFusion } from './FusionsProjet';
 
 interface Choix {
     id: number;
@@ -29,9 +31,12 @@ const messageErreur = (e: unknown, defaut: string) =>
 export default function ProjetsView() {
     const t = useTranslations('teacherDashboard.projects');
     const { user } = useAuth();
+    const parametres = useSearchParams();
     const [projets, setProjets] = useState<Project[] | null>(null);
     const [indisponible, setIndisponible] = useState(false);
-    const [choisi, setChoisi] = useState<number | null>(null);
+    // L'adresse peut nommer un projet et une de ses demandes de fusion (lien d'une notification)
+    const [choisi, setChoisiEtat] = useState<number | null>(() => Number(parametres.get('projet')) || null);
+    const [demande, setDemandeEtat] = useState<number | null>(() => Number(parametres.get('demande')) || null);
     const [mesCours, setMesCours] = useState<Choix[]>([]);
     const [mesClasses, setMesClasses] = useState<Choix[]>([]);
     const [creation, setCreation] = useState(false);
@@ -68,6 +73,23 @@ export default function ProjetsView() {
     const invitations = useMemo(() => (projets ?? []).filter(p => p.myStatus === 'INVITED'), [projets]);
     const actifs = useMemo(() => (projets ?? []).filter(p => p.myStatus !== 'INVITED'), [projets]);
     const projet = actifs.find(p => p.id === choisi) ?? null;
+
+    /** Garde le projet et la demande ouverts dans l'adresse : la recharger ou la copier les rouvre. */
+    const garderDansAdresse = (p: number | null, d: number | null) => {
+        const url = new URL(window.location.href);
+        if (p) url.searchParams.set('projet', String(p)); else url.searchParams.delete('projet');
+        if (d) url.searchParams.set('demande', String(d)); else url.searchParams.delete('demande');
+        window.history.replaceState(window.history.state, '', url);
+    };
+    const setChoisi = (p: number | null) => {
+        setChoisiEtat(p);
+        setDemandeEtat(null);
+        garderDansAdresse(p, null);
+    };
+    const setDemande = (d: number | null) => {
+        setDemandeEtat(d);
+        garderDansAdresse(choisi, d);
+    };
 
     /** Remplace un projet dans la liste après une réponse du serveur. */
     const remplacer = (p: Project | null | undefined, id: number) =>
@@ -180,7 +202,14 @@ export default function ProjetsView() {
                 </section>
 
                 <section>
-                    {projet ? (
+                    {projet && demande ? (
+                        <RevueFusion
+                            key={`${projet.id}-${demande}`}
+                            projet={projet}
+                            demandeId={demande}
+                            onRetour={() => setDemande(null)}
+                        />
+                    ) : projet ? (
                         <DetailProjet
                             key={projet.id}
                             projet={projet}
@@ -188,6 +217,7 @@ export default function ProjetsView() {
                             mesCours={mesCours}
                             mesClasses={mesClasses}
                             agir={agir}
+                            onOuvrirDemande={setDemande}
                             onSupprimer={() => setASupprimer(projet)}
                             onQuitter={async () => {
                                 try {
@@ -255,11 +285,12 @@ interface DetailProps {
     mesCours: Choix[];
     mesClasses: Choix[];
     agir: (action: () => Promise<{ data?: Project | null }>, id: number, succes: string) => Promise<boolean>;
+    onOuvrirDemande: (id: number) => void;
     onSupprimer: () => void;
     onQuitter: () => void;
 }
 
-function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onSupprimer, onQuitter }: DetailProps) {
+function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onOuvrirDemande, onSupprimer, onQuitter }: DetailProps) {
     const t = useTranslations('teacherDashboard.projects');
     const proprietaire = projet.myRole === 'OWNER';
     const ecrit = projet.myRole !== 'CONTRIBUTOR';
@@ -397,7 +428,9 @@ function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onSupprimer, 
                 )}
             </div>
 
-            <BranchesProjet projet={projet} />
+            <BranchesProjet projet={projet} onOuvrirDemande={onOuvrirDemande} />
+
+            <DemandesProjet projet={projet} onOuvrir={onOuvrirDemande} />
 
             {/* Membres */}
             <div className="space-y-2" id="projet-membres">
@@ -493,11 +526,12 @@ function DetailProjet({ projet, moiId, mesCours, mesClasses, agir, onSupprimer, 
  * Les branches du projet : chaque membre lit celles des autres et écrit dans les siennes. Une branche couvre tous les
  * cours du projet : elle s'ouvre dans l'éditeur, cours par cours.
  */
-function BranchesProjet({ projet }: { projet: Project }) {
+function BranchesProjet({ projet, onOuvrirDemande }: { projet: Project; onOuvrirDemande: (id: number) => void }) {
     const t = useTranslations('teacherDashboard.projects');
     const [branches, setBranches] = useState<Branch[] | null>(null);
     const [nom, setNom] = useState('');
     const [aSupprimer, setASupprimer] = useState<Branch | null>(null);
+    const [demandePour, setDemandePour] = useState<number | null>(null);
 
     const charger = useCallback(async () => {
         try {
@@ -554,17 +588,45 @@ function BranchesProjet({ projet }: { projet: Project }) {
                                 {' · '}{t('branchChanges', { count: b.changes })}
                             </span>
                         </div>
-                        {(b.mine || projet.myRole === 'OWNER') && (
-                            <button
-                                data-supprimer-branche={b.id}
-                                onClick={() => setASupprimer(b)}
-                                className="text-gray-400 hover:text-red-600"
-                                title={t('deleteBranch')}
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </button>
-                        )}
+                        <div className="flex shrink-0 items-center gap-2">
+                            {b.openMergeRequest ? (
+                                <button
+                                    data-voir-demande={b.openMergeRequest}
+                                    onClick={() => onOuvrirDemande(b.openMergeRequest!)}
+                                    className="flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-200"
+                                >
+                                    <GitPullRequest className="h-3 w-3" /> {t('merge.openRequest', { id: b.openMergeRequest })}
+                                </button>
+                            ) : b.mine && b.changes > 0 && demandePour !== b.id && (
+                                <button
+                                    data-demander-fusion={b.id}
+                                    onClick={() => setDemandePour(b.id)}
+                                    className="flex items-center gap-1 rounded-lg border border-purple-300 px-2 py-0.5 text-xs font-medium text-purple-700 hover:bg-purple-50 dark:border-purple-700 dark:text-purple-300 dark:hover:bg-purple-900/40"
+                                >
+                                    <GitPullRequest className="h-3 w-3" /> {t('merge.request')}
+                                </button>
+                            )}
+                            {(b.mine || projet.myRole === 'OWNER') && (
+                                <button
+                                    data-supprimer-branche={b.id}
+                                    onClick={() => setASupprimer(b)}
+                                    className="text-gray-400 hover:text-red-600"
+                                    title={t('deleteBranch')}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </button>
+                            )}
+                        </div>
                     </div>
+                    {demandePour === b.id && (
+                        <NouvelleDemande
+                            projectId={projet.id}
+                            branchId={b.id}
+                            nomBranche={b.name}
+                            onAnnuler={() => setDemandePour(null)}
+                            onOuverte={d => { setDemandePour(null); onOuvrirDemande(d.id); }}
+                        />
+                    )}
                     {projet.courses.length > 0 && (
                         <div className="flex flex-wrap gap-x-3 gap-y-1 pl-6 text-xs">
                             {projet.courses.map(c => (

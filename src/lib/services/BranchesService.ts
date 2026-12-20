@@ -14,6 +14,8 @@ export interface Branch {
     mine: boolean;
     /** Éléments changés ou créés dans la branche. */
     changes: number;
+    /** Numéro de la demande de fusion ouverte de la branche, s'il y en a une. */
+    openMergeRequest?: number | null;
     createdAt?: string;
     updatedAt?: string;
 }

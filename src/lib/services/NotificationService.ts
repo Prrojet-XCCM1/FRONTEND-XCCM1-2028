@@ -6,7 +6,7 @@ import type { ApiData, ApiPage } from './ForumService';
 export type AppNotification = {
     id: string;
     type: 'NEW_TOPIC' | 'TOPIC_REPLY' | 'ENROLLMENT_REQUEST' | 'ENROLLMENT_ACCEPTED' | 'ENROLLMENT_REJECTED'
-        | 'COURSE_INVITATION' | 'SUBMISSION_GRADED' | 'PROJECT_INVITATION';
+        | 'COURSE_INVITATION' | 'SUBMISSION_GRADED' | 'PROJECT_INVITATION' | 'MERGE_REQUEST' | 'MERGE_REQUEST_CLOSED';
     read: boolean;
     date: string;
     /** Absent si le compte a été supprimé. */
