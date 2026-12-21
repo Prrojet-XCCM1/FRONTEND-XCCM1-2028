@@ -16,6 +16,7 @@ import Dropcursor from '@tiptap/extension-dropcursor';
 import Gapcursor from '@tiptap/extension-gapcursor';
 import FontFamily from '@tiptap/extension-font-family';
 import { Fragment, Slice, Node as PMNode, Schema } from '@tiptap/pm/model';
+import { TextSelection } from '@tiptap/pm/state';
 import { QuickExerciseModal, QuestionData } from './QuickExerciseModal';
 import { QuestionType } from '@/types/exercise';
 // Custom XCCM Hierarchy Nodes
@@ -711,7 +712,22 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
       if (targetDepth < $pos.depth) {
         insertPos = $pos.after(targetDepth + 1);
       }
-      view.dispatch(tr.insert(insertPos, node).scrollIntoView());
+      tr.insert(insertPos, node);
+      // On place le curseur dans le premier bloc de texte du nouvel élément (le paragraphe
+      // de sa notion). Sans cela, une sélection « tout le document » (AllSelection, qu'on
+      // obtient en cliquant dans un éditeur vide) reste active et couvre la nouvelle
+      // structure : la première lettre tapée remplacerait alors tout le document.
+      let cible = node.isTextblock ? insertPos + 1 : -1;
+      node.descendants((enfant, decalage) => {
+        if (cible !== -1) return false;
+        if (enfant.isTextblock) { cible = insertPos + 1 + decalage + 1; return false; }
+        return true;
+      });
+      tr.setSelection(cible !== -1
+        ? TextSelection.create(tr.doc, cible)
+        : TextSelection.near(tr.doc.resolve(Math.min(insertPos + node.nodeSize, tr.doc.content.size))));
+      view.dispatch(tr.scrollIntoView());
+      view.focus();
     } else {
       // Fallback: standard Tiptap insertion which might split (but usually schema forbids it now)
       editor.chain().focus().insertContent(node.toJSON()).run();
