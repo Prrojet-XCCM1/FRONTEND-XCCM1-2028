@@ -207,7 +207,9 @@
       "compositions": "Mes cours",
       "notifications": "Notifications",
       "projects": "Mes projets"
-    }
+    },
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu"
   },
   "adminSidebar": {
     "administrator": "Administrateur",
@@ -217,7 +219,9 @@
     "courses": "Cours",
     "enrollments": "Inscriptions",
     "administrators": "Administrateurs",
-    "logout": "Deconnexion"
+    "logout": "Deconnexion",
+    "menu": "Menu",
+    "closeMenu": "Fermer le menu"
   },
   "navbar": {
     "home": "Accueil",
@@ -1422,7 +1426,8 @@
         "download": "Télécharger le cours",
         "untitledPart": "Partie sans titre",
         "untitledChapter": "Chapitre sans titre",
-        "untitledParagraph": "Paragraphe sans titre"
+        "untitledParagraph": "Paragraphe sans titre",
+        "closeSummary": "Fermer le sommaire"
       },
       "backToLibrary": "Retour a la bibliotheque",
       "unavailableTitle": "Titre non disponible",
@@ -1462,7 +1467,8 @@
       "enrollToCertify": "Vous devez être inscrit pour obtenir un certificat.",
       "enrollToDownload": "Vous devez être inscrit pour télécharger ce cours.",
       "pendingEnrollment": "Votre inscription est en attente de validation.",
-      "requiredPercent": "70% requis."
+      "requiredPercent": "70% requis.",
+      "openSummary": "Sommaire"
     },
     "pricing": {
       "title": "Tarifs adaptés",
@@ -1582,7 +1588,8 @@
         "ticketsDesc": "Suivi des demandes",
         "livechat": "Chat en direct",
         "livechatDesc": "Disponible 9h-18h",
-        "startChat": "Démarrer le chat"
+        "startChat": "Démarrer le chat",
+        "allCategories": "Toutes les questions"
       },
       "searchPlaceholder": "Rechercher dans l'aide...",
       "faqTitle": "Foire Aux Questions",
@@ -2891,7 +2898,10 @@
     "freeCoursesCount": "{count} cours",
     "freeCoursesDescription": "Ces cours sont publiés indépendamment de toute classe et accessibles directement.",
     "loadError": "Impossible de charger le profil",
-    "loadErrorToast": "Erreur de chargement du profil"
+    "loadErrorToast": "Erreur de chargement du profil",
+    "loginRequiredTitle": "Connexion requise",
+    "loginRequiredDescription": "Connectez-vous pour voir le profil de cet enseignant et ses cours.",
+    "login": "Se connecter"
   },
   "downloadOptions": {
     "title": "Télécharger le cours",
@@ -2988,5 +2998,24 @@
     "join": "Demander à rejoindre",
     "requested": "Demande envoyée à l'enseignant",
     "loadError": "L'opération a échoué. Veuillez réessayer."
+  },
+  "invitation": {
+    "title": "Invitation à éditer un cours",
+    "text": "{inviter} vous invite à modifier le cours « {course} ».",
+    "address": "Invitation envoyée à {email}. Connectez-vous avec cette adresse.",
+    "accept": "Accepter l'invitation",
+    "accepting": "Acceptation...",
+    "connectedAs": "Connecté avec {email}",
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "expired": "Cette invitation a expiré. Demandez à l'auteur du cours de vous inviter à nouveau.",
+    "alreadyUsed": "Cette invitation a déjà été utilisée.",
+    "acceptedTitle": "Invitation acceptée",
+    "acceptedText": "Vous pouvez maintenant modifier « {course} ».",
+    "openEditor": "Ouvrir l'éditeur",
+    "invalid": "Ce lien d'invitation n'est pas valide.",
+    "loadError": "Impossible de lire cette invitation. Réessayez plus tard.",
+    "acceptError": "L'invitation n'a pas pu être acceptée.",
+    "home": "Retour à l'accueil"
   }
 }

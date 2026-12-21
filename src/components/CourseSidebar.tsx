@@ -12,7 +12,8 @@ import {
   Bookmark,
   Coffee,
   List,
-  Target
+  Target,
+  X
 } from 'lucide-react';
 import { CourseData, Section, Chapter, Paragraph } from '@/types/course';
 import { nomDuParagraphe } from '@/utils/lectureCours';
@@ -36,6 +37,9 @@ interface CourseSidebarProps {
   setCourseCompleted: (completed: boolean) => void;
   onDownloadRequest: () => void;
   isEnrolled: boolean;
+  /** Sur un petit écran, le sommaire est un tiroir ouvert par le bouton Sommaire de la page. */
+  ouvert?: boolean;
+  onFermer?: () => void;
 }
 
 const CourseSidebar: React.FC<CourseSidebarProps> = ({
@@ -49,7 +53,9 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
   setShowExercise,
   setCourseCompleted,
   onDownloadRequest,
-  isEnrolled
+  isEnrolled,
+  ouvert = false,
+  onFermer
 }) => {
   const t = useTranslations('pages.course.sidebar');
   const [expandedParts, setExpandedParts] = useState<{ [key: number]: boolean }>({});
@@ -210,12 +216,20 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
   };
 
   return (
-    <aside className="w-72 bg-white dark:bg-gray-900 shadow-lg sticky top-0 h-screen flex flex-col transition-colors duration-300">
+    <>
+    {ouvert && (
+      <button type="button" aria-label={t('closeSummary')} onClick={onFermer} className="lg:hidden fixed inset-0 z-[55] bg-black/40" />
+    )}
+    {/* Grand écran : colonne fixe à gauche. Petit écran : tiroir, caché tant qu'il n'est pas ouvert */}
+    <aside className={`${ouvert ? 'flex fixed left-0 top-0 z-[60] max-w-[85vw]' : 'hidden'} lg:flex lg:sticky lg:z-auto w-72 shrink-0 bg-white dark:bg-gray-900 shadow-lg top-0 h-screen flex-col transition-colors duration-300`}>
       {/* Header */}
       <div className="p-4 mt-16 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-purple-900 to-purple-500 text-white">
         <h2 className="text-lg font-bold flex items-center">
           <BookOpen className="h-5 w-5 mr-2" />
-          {t('summary')}
+          <span className="flex-1">{t('summary')}</span>
+          <button type="button" onClick={onFermer} aria-label={t('closeSummary')} className="lg:hidden p-1 rounded hover:bg-white/20">
+            <X className="h-5 w-5" />
+          </button>
         </h2>
       </div>
 
@@ -378,18 +392,20 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
       </nav>
 
       <div className="p-2 border-t border-gray-200 dark:border-gray-700">
-        <button
-          onClick={handleDownloadClick}
-          className={`fixed bottom-6 right-6 rounded-full p-4 shadow-2xl transition-all hover:scale-110 active:scale-95 z-50 ${
-            isEnrolled ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-400 text-white cursor-not-allowed opacity-70'
-          }`}
-          title={isEnrolled ? t('download') : "Inscrivez-vous pour télécharger"}
-          type="button"
-        >
-          <Download className="h-8 w-8" />
-        </button>
       </div>
     </aside>
+    {/* Hors du sommaire : reste visible quand le tiroir est fermé */}
+    <button
+      onClick={handleDownloadClick}
+      className={`fixed bottom-6 right-6 rounded-full p-4 shadow-2xl transition-all hover:scale-110 active:scale-95 z-50 ${
+        isEnrolled ? 'bg-purple-600 hover:bg-purple-700 text-white' : 'bg-gray-400 text-white cursor-not-allowed opacity-70'
+      }`}
+      title={isEnrolled ? t('download') : "Inscrivez-vous pour télécharger"}
+      type="button"
+    >
+      <Download className="h-8 w-8" />
+    </button>
+    </>
   );
 };
 

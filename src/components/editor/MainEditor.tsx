@@ -1231,9 +1231,10 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
         </div>
 
         {/* Editor Area */}
-        <div className="flex-1 p-8 overflow-auto bg-gray-100 dark:bg-gray-900 flex justify-center items-start">
+        {/* mx-auto plutôt que justify-center : une page plus large que l'écran (téléphone) reste visible en entier par défilement */}
+        <div className="flex-1 p-2 sm:p-8 overflow-auto bg-gray-100 dark:bg-gray-900 flex items-start">
           <div
-            className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 transition-all duration-200 origin-top"
+            className="mx-auto shrink-0 bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 transition-all duration-200 origin-top"
             style={{
               width: `${21 * (zoom / 100)}cm`,
               minHeight: `${29.7 * (zoom / 100)}cm`,

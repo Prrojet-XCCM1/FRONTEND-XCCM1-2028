@@ -14,11 +14,10 @@ export const metadata: Metadata = {
   description: 'Créez, organisez et partagez vos contenus pédagogiques de manière intuitive avec XCCM',
 };
 
-// Force la version desktop sr mobile
-
+// Largeur réelle de l'écran : les pages s'adaptent aux téléphones (avant, une page de 1280 px était réduite)
 export const viewport = {
-  width: 1280,
-  initialScale: 0.7,
+  width: 'device-width',
+  initialScale: 1,
 };
 
 // Force le rendu dynamique pour éviter que Next.js n'essaie de 

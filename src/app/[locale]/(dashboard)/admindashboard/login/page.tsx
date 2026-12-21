@@ -1,11 +1,14 @@
 'use client';
-import Link from "next/link";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import toast, { Toaster } from 'react-hot-toast';
 import { FaUserShield, FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
+import { adresseRetour } from '@/utils/adresseRetour';
+
+/** Retour à la page demandée avant la connexion (le proxy la passe en callbackUrl). */
+const destination = () => adresseRetour(new URLSearchParams(window.location.search).get('callbackUrl')) ?? '/admindashboard';
 
 const AdminLoginPage = () => {
     const [formData, setFormData] = useState({
@@ -20,7 +23,7 @@ const AdminLoginPage = () => {
 
     useEffect(() => {
         if (user && user.role === 'admin') {
-            router.push('/admindashboard');
+            router.push(destination());
         }
     }, [user, router]);
 
@@ -40,7 +43,7 @@ const AdminLoginPage = () => {
         try {
             await login(formData.email, formData.password);
             toast.success("Connexion Admin réussie !");
-            router.push('/admindashboard');
+            router.push(destination());
         } catch (error: any) {
             console.error("Erreur lors de la connexion admin:", error);
 
@@ -123,11 +126,9 @@ const AdminLoginPage = () => {
                 {isSubmitting ? 'Connexion en cours...' : 'Se connecter'}
             </button>
 
-            <div className="text-center mt-6 space-y-4">
-                <Link href="/admindashboard/register" className="block text-sm text-purple-600 hover:text-purple-700 font-semibold transition-colors">
-                    Créer un compte administrateur
-                </Link>
-            </div>
+            <p className="text-center mt-6 text-sm text-gray-500">
+                Un compte administrateur est créé par un autre administrateur, depuis la page Administrateurs.
+            </p>
 
             {errors.submit && <p className="text-red-500 text-xs text-center mt-2">{errors.submit}</p>}
             <Toaster position="top-right" />

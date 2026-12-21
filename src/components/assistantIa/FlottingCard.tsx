@@ -77,6 +77,9 @@ export default function AIChatWidget() {
       if (!mobile) {
         setPosition({ x: 20, y: window.innerHeight - 520 });
         setButtonPosition({ x: 20, y: window.innerHeight - 70 });
+      } else {
+        // Sur un téléphone aussi, en bas à gauche : en haut à gauche, il cachait le logo et le menu
+        setButtonPosition({ x: 16, y: window.innerHeight - 76 });
       }
     };
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, User, BookOpen, Calendar, Users as LucideUsers, FileText, FolderOpen, FolderGit2, Bell, School } from 'lucide-react';
+import { Home, User, BookOpen, Calendar, Users as LucideUsers, FileText, FolderOpen, FolderGit2, Bell, School, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { usePendingCount } from '@/hooks/usePendingCount';
@@ -15,9 +15,12 @@ interface SidebarProps {
   userName: string;
   userLevel: string;
   activeTab?: string;
+  /** Sur un petit écran, la barre est un tiroir ouvert par le bouton Menu du tableau de bord. */
+  ouvert?: boolean;
+  onFermer?: () => void;
 }
 
-export default function Sidebar({ userRole, userName, userLevel, activeTab }: SidebarProps) {
+export default function Sidebar({ userRole, userName, userLevel, activeTab, ouvert = false, onFermer }: SidebarProps) {
   const t = useTranslations('sidebar');
   const [photoUrl, setPhotoUrl] = useState<string>('/images/pp.jpeg');
   const { pendingCount } = usePendingCount();
@@ -59,8 +62,9 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
     { id: 'notifications', label: t('teacher.notifications') || 'Notifications', icon: Bell, href: '/profdashboard?tab=notifications' },
   ];
 
-  return (
-    <aside className="w-72 bg-gradient-to-b from-purple-100 to-purple-200 dark:from-gray-800 dark:to-gray-900 text-gray-900 dark:text-white min-h-screen p-6 border-r border-purple-200 dark:border-gray-700">
+  // Les identifiants servent au guide de prise en main : seulement sur la barre des grands écrans
+  const contenu = (ids: boolean) => (
+    <>
       {/* Logo */}
       <div className="flex items-center gap-3 mb-8">
         <div className="w-12 h-12 flex items-center justify-center relative bg-white dark:bg-gray-700 rounded-lg shadow-sm border border-purple-100 dark:border-gray-600 overflow-hidden">
@@ -79,7 +83,7 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
       </div>
 
       {/* User Profile */}
-      <div id="user-profile" className="bg-white dark:bg-gray-800 rounded-lg p-4 mb-6 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
+      <div id={ids ? 'user-profile' : undefined} className="bg-white dark:bg-gray-800 rounded-lg p-4 mb-6 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
 
         <div className="flex items-center gap-3">
           <Image
@@ -98,7 +102,7 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
 
       {/* Menu Principal */}
 
-      <nav id="sidebar-nav">
+      <nav id={ids ? 'sidebar-nav' : undefined}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold">{t('mainMenu')}</p>
         </div>
@@ -111,6 +115,7 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
               <li key={item.id}>
                 <Link
                   href={item.href}
+                  onClick={onFermer}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${isActive
                     ? 'bg-purple-600 dark:bg-purple-500 text-white shadow-lg'
                     : 'text-gray-700 dark:text-gray-300 hover:bg-purple-100 dark:hover:bg-gray-700'
@@ -134,6 +139,28 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab }: Si
           })}
         </ul>
       </nav>
-    </aside>
+    </>
+  );
+
+  const fond = 'bg-gradient-to-b from-purple-100 to-purple-200 dark:from-gray-800 dark:to-gray-900 text-gray-900 dark:text-white p-6';
+
+  return (
+    <>
+      <aside className={`hidden lg:block w-72 shrink-0 min-h-screen border-r border-purple-200 dark:border-gray-700 ${fond}`}>
+        {contenu(true)}
+      </aside>
+      {ouvert && (
+        <div className="lg:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true">
+          <button type="button" aria-label={t('closeMenu')} onClick={onFermer} className="absolute inset-0 bg-black/40" />
+          <aside className={`absolute left-0 top-0 h-full w-72 max-w-[85vw] overflow-y-auto shadow-2xl ${fond}`}>
+            <button type="button" onClick={onFermer} aria-label={t('closeMenu')}
+                    className="absolute top-4 right-4 p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-purple-200 dark:hover:bg-gray-700">
+              <X size={20} />
+            </button>
+            {contenu(false)}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

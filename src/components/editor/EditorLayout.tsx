@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Editor } from '@tiptap/react';
 import { useSearchParams } from 'next/navigation';
 import { BadgeCheck, History, Sparkles, Wand2 } from 'lucide-react';
+import { estPetitEcran, usePetitEcran } from '@/hooks/usePetitEcran';
 import toast from 'react-hot-toast';
 import {
   FaCloudUploadAlt,
@@ -124,6 +125,16 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   // State for active right panel
   const [activePanel, setActivePanel] = useState<RightPanelType>('structure');
   const [showSidebar, setShowSidebar] = useState(true);
+  // Petit écran : la table des matières et les panneaux passent par-dessus le texte, fermés au départ
+  const petitEcran = usePetitEcran();
+  const [petitEcranVu, setPetitEcranVu] = useState(false);
+  if (petitEcran !== petitEcranVu) {
+    setPetitEcranVu(petitEcran);
+    if (petitEcran) {
+      setShowSidebar(false);
+      setActivePanel(null);
+    }
+  }
 
   // State for course title and current course ID
   const [courseTitle, setCourseTitle] = useState<string>("Nouveau cours");
@@ -681,7 +692,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
         toast.success(`Cours "${resolvedCourse.title || 'Sans titre'}" chargé`);
         setIsEntranceModalOpen(false);
-        setActivePanel('structure');
+        setActivePanel(estPetitEcran() ? null : 'structure');
       } else {
         toast.error('Cours introuvable ou accès non autorisé.');
       }
@@ -860,6 +871,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   // Handle TOC item click - scroll to node
   const handleTOCItemClick = (itemId: string) => {
     if (!editorInstance) return;
+    // Sur un téléphone, la table des matières cache le texte : elle se referme sur l'élément choisi
+    if (petitEcran) setShowSidebar(false);
 
     // Find the node by data-id attribute
     const editorDom = editorInstance.view.dom;
@@ -1141,7 +1154,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       }
 
       setIsEntranceModalOpen(false);
-      setActivePanel('structure');
+      setActivePanel(estPetitEcran() ? null : 'structure');
       toast.success(`Cours "${finalTitle}" généré et enregistré`);
     } catch (error: unknown) {
       console.error('Erreur création du cours généré par IA :', error);
@@ -1353,8 +1366,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           {/* Sidebar for TOC */}
           <aside
             id="sidebar-toc"
-            className={`${showSidebar ? 'w-80' : 'w-0'
-              } flex-none bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ease-in-out relative z-0 print:hidden`}
+            className={`${showSidebar ? 'w-80 max-w-[calc(100vw-7rem)]' : 'w-0 overflow-hidden'
+              } flex-none bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ease-in-out absolute inset-y-0 left-0 z-30 lg:relative lg:z-0 print:hidden`}
           >
             <TableOfContents
               items={tocItems}
@@ -1401,7 +1414,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           <button
             id="btn-toggle-toc"
             onClick={() => setShowSidebar(!showSidebar)}
-            className={`absolute top-24 z-20 p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-r-lg shadow-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 ${showSidebar ? 'left-80' : 'left-0'
+            className={`absolute top-24 z-30 p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-r-lg shadow-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 ${showSidebar ? 'left-[min(20rem,calc(100vw-7rem))]' : 'left-0'
               }`}
             title={showSidebar ? t('toolbar.hideToc') : t('toolbar.showToc')}
           >
@@ -1477,7 +1490,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           {/* Resizer Handle */}
           {activePanel && (
             <div
-              className={`w-1.5 cursor-col-resize hover:bg-purple-400 active:bg-purple-600 transition-colors h-full flex-none z-30 ${isResizing ? 'bg-purple-600' : 'bg-gray-100 dark:bg-gray-800'}`}
+              className={`hidden lg:block w-1.5 cursor-col-resize hover:bg-purple-400 active:bg-purple-600 transition-colors h-full flex-none z-30 ${isResizing ? 'bg-purple-600' : 'bg-gray-100 dark:bg-gray-800'}`}
               onMouseDown={startResizing}
             />
           )}
@@ -1651,9 +1664,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             {/* Panel Area - Slides based on activePanel */}
             <div
               id="sidebar-structure-panel"
-              className={`overflow-y-auto border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all ease-in-out ${activePanel ? '' : 'w-0 overflow-hidden'
+              className={`overflow-y-auto border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all ease-in-out absolute right-full inset-y-0 z-30 shadow-2xl lg:static lg:shadow-none ${activePanel ? '' : 'w-0 overflow-hidden'
                 }`}
-              style={{ width: activePanel ? `${panelWidth}px` : '0px', transition: isResizing ? 'none' : 'width 300ms' }}
+              style={{ width: activePanel ? `min(${panelWidth}px, calc(100vw - 4rem))` : '0px', transition: isResizing ? 'none' : 'width 300ms' }}
             >
               {/* PANEL 1: Structure de cours */}
               {activePanel === 'structure' && (modeArbre ? (

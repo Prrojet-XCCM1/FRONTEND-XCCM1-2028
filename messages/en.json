@@ -207,7 +207,9 @@
       "compositions": "My courses",
       "notifications": "Notifications",
       "projects": "My projects"
-    }
+    },
+    "menu": "Menu",
+    "closeMenu": "Close the menu"
   },
   "adminSidebar": {
     "administrator": "Administrator",
@@ -217,7 +219,9 @@
     "courses": "Courses",
     "enrollments": "Enrollments",
     "administrators": "Administrators",
-    "logout": "Log out"
+    "logout": "Log out",
+    "menu": "Menu",
+    "closeMenu": "Close the menu"
   },
   "navbar": {
     "home": "Home",
@@ -1401,7 +1405,8 @@
         "download": "Download the course",
         "untitledPart": "Untitled part",
         "untitledChapter": "Untitled chapter",
-        "untitledParagraph": "Untitled paragraph"
+        "untitledParagraph": "Untitled paragraph",
+        "closeSummary": "Close the table of contents"
       },
       "by": "By",
       "views": "views",
@@ -1461,7 +1466,8 @@
       "enrollToCertify": "You must be enrolled to obtain a certificate.",
       "enrollToDownload": "You must be enrolled to download this course.",
       "pendingEnrollment": "Your enrollment is pending validation.",
-      "requiredPercent": "70% required."
+      "requiredPercent": "70% required.",
+      "openSummary": "Contents"
     },
     "pricing": {
       "title": "Adapted Pricing",
@@ -1581,7 +1587,8 @@
         "ticketsDesc": "Request tracking",
         "livechat": "Live chat",
         "livechatDesc": "Available 9am-6pm",
-        "startChat": "Start chat"
+        "startChat": "Start chat",
+        "allCategories": "All questions"
       },
       "searchPlaceholder": "Search help...",
       "faqTitle": "Frequently Asked Questions",
@@ -2889,7 +2896,10 @@
     "freeCoursesCount": "{count} course(s)",
     "freeCoursesDescription": "These courses are published outside of any class and can be accessed directly.",
     "loadError": "Unable to load profile",
-    "loadErrorToast": "Error while loading profile"
+    "loadErrorToast": "Error while loading profile",
+    "loginRequiredTitle": "Sign-in required",
+    "loginRequiredDescription": "Sign in to see this teacher's profile and courses.",
+    "login": "Sign in"
   },
   "downloadOptions": {
     "title": "Download course",
@@ -2986,5 +2996,24 @@
     "join": "Ask to join",
     "requested": "Request sent to the teacher",
     "loadError": "Operation failed. Please try again."
+  },
+  "invitation": {
+    "title": "Invitation to edit a course",
+    "text": "{inviter} invites you to edit the course \"{course}\".",
+    "address": "Invitation sent to {email}. Sign in with this address.",
+    "accept": "Accept the invitation",
+    "accepting": "Accepting...",
+    "connectedAs": "Signed in as {email}",
+    "login": "Sign in",
+    "register": "Create an account",
+    "expired": "This invitation has expired. Ask the course author to invite you again.",
+    "alreadyUsed": "This invitation has already been used.",
+    "acceptedTitle": "Invitation accepted",
+    "acceptedText": "You can now edit \"{course}\".",
+    "openEditor": "Open the editor",
+    "invalid": "This invitation link is not valid.",
+    "loadError": "This invitation could not be read. Try again later.",
+    "acceptError": "The invitation could not be accepted.",
+    "home": "Back to home"
   }
 }

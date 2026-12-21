@@ -1,7 +1,7 @@
 // src/components/Course.tsx
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Eye, ThumbsUp, Download, Award, ArrowRight, CheckCircle, ArrowLeft, BookOpen, Layout, FileText, Check, Heart } from "lucide-react";
+import { Eye, ThumbsUp, Download, Award, ArrowRight, CheckCircle, ArrowLeft, BookOpen, Layout, FileText, Check, Heart, List } from "lucide-react";
 import { downloadCourseAsPDF } from "@/utils/DownloadPdf";
 import { downloadCourseAsDocx } from "@/utils/DownloadDocx";
 import { downloadCertificationPDF } from "@/utils/DownloadCertification";
@@ -125,6 +125,7 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
   const [pdfGenerating, setPdfGenerating] = useState<boolean>(false);
   const [docxGenerating, setDocxGenerating] = useState<boolean>(false);
   const [showDownloadModal, setShowDownloadModal] = useState<boolean>(false);
+  const [sommaireOuvert, setSommaireOuvert] = useState(false);
   const [isLiking, setIsLiking] = useState<boolean>(false);
   const [isCertifying, setIsCertifying] = useState<boolean>(false);
   const [evaluation, setEvaluation] = useState({ rating: 0, feedback: "", submitted: false });
@@ -371,9 +372,9 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
           currentSectionIndex={currentSectionIndex}
           currentChapterIndex={currentChapterIndex}
           currentParagraphIndex={currentParagraphIndex}
-          setCurrentSectionIndex={(idx) => navigateToParagraph(idx, 0, 0)}
-          setCurrentChapterIndex={(idx) => navigateToParagraph(currentSectionIndex, idx, 0)}
-          setCurrentParagraphIndex={(idx) => navigateToParagraph(currentSectionIndex, currentChapterIndex, idx)}
+          setCurrentSectionIndex={(idx) => { navigateToParagraph(idx, 0, 0); setSommaireOuvert(false); }}
+          setCurrentChapterIndex={(idx) => { navigateToParagraph(currentSectionIndex, idx, 0); setSommaireOuvert(false); }}
+          setCurrentParagraphIndex={(idx) => { navigateToParagraph(currentSectionIndex, currentChapterIndex, idx); setSommaireOuvert(false); }}
           setShowExercise={() => { }}
           setCourseCompleted={() => { }}
           onDownloadRequest={() => {
@@ -387,9 +388,11 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
             setShowDownloadModal(true);
           }}
           isEnrolled={canDownload}
+          ouvert={sommaireOuvert}
+          onFermer={() => setSommaireOuvert(false)}
         />
-        <div className="flex-1 p-8 overflow-y-auto flex flex-col items-center justify-center">
-          <div className="max-w-2xl w-full bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-12 text-center border-t-8 border-purple-600">
+        <div className="flex-1 min-w-0 p-4 sm:p-8 overflow-y-auto flex flex-col items-center justify-center">
+          <div className="max-w-2xl w-full bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-6 sm:p-12 text-center border-t-8 border-purple-600">
             <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-6" />
             <h2 className="text-4xl font-black text-gray-900 dark:text-white mb-4">
               {t('courseCompletionTitle') || 'Congratulations!'}
@@ -446,9 +449,9 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
         currentSectionIndex={currentSectionIndex}
         currentChapterIndex={currentChapterIndex}
         currentParagraphIndex={currentParagraphIndex}
-        setCurrentSectionIndex={(idx) => navigateToParagraph(idx, 0, 0)}
-        setCurrentChapterIndex={(idx) => navigateToParagraph(currentSectionIndex, idx, 0)}
-        setCurrentParagraphIndex={(idx) => navigateToParagraph(currentSectionIndex, currentChapterIndex, idx)}
+        setCurrentSectionIndex={(idx) => { navigateToParagraph(idx, 0, 0); setSommaireOuvert(false); }}
+        setCurrentChapterIndex={(idx) => { navigateToParagraph(currentSectionIndex, idx, 0); setSommaireOuvert(false); }}
+        setCurrentParagraphIndex={(idx) => { navigateToParagraph(currentSectionIndex, currentChapterIndex, idx); setSommaireOuvert(false); }}
         setShowExercise={() => { }}
         setCourseCompleted={() => { }}
         onDownloadRequest={() => {
@@ -462,10 +465,17 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
           setShowDownloadModal(true);
         }}
         isEnrolled={canDownload}
+        ouvert={sommaireOuvert}
+        onFermer={() => setSommaireOuvert(false)}
       />
 
-      <div ref={scrollContainerRef} className="flex-1 p-4 md:p-8 overflow-y-auto">
+      <div ref={scrollContainerRef} className="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
         <div className="max-w-4xl mx-auto pt-16">
+          {/* Petit écran : le sommaire est caché, ce bouton l'ouvre */}
+          <button type="button" onClick={() => setSommaireOuvert(true)}
+                  className="lg:hidden mb-4 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-gray-900 border border-purple-200 dark:border-gray-700 text-sm font-semibold text-purple-700 dark:text-purple-300 shadow-sm">
+            <List className="h-4 w-4" /> {t('openSummary')}
+          </button>
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-6 mb-8 border border-gray-100 dark:border-gray-800">
             <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-2">{courseData.title}</h1>
             <div className="flex items-center gap-4 text-sm text-gray-500">

@@ -64,6 +64,8 @@ interface TeacherStats {
   totalStudents: number;
 }
 
+const CONNEXION_REQUISE = 'connexion-requise';
+
 export default function TeacherProfilePage() {
   const t = useTranslations('teacherProfile');
   const params = useParams();
@@ -147,6 +149,11 @@ export default function TeacherProfilePage() {
       });
 
     } catch (err: any) {
+      // Un visiteur n'a pas accès aux profils : on lui propose de se connecter plutôt qu'un « non trouvé »
+      if (err?.status === 401) {
+        setError(CONNEXION_REQUISE);
+        return;
+      }
       console.error('❌ Erreur chargement profil enseignant:', err);
       setError(err.message || t('loadError'));
       toast.error(t('loadErrorToast'));
@@ -168,9 +175,26 @@ export default function TeacherProfilePage() {
     return null; // Le LoadingProvider gère l'affichage
   }
 
+  if (error === CONNEXION_REQUISE) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center pt-16 px-4">
+        <div className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md border border-purple-100 dark:border-gray-700">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('loginRequiredTitle')}</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">{t('loginRequiredDescription')}</p>
+          <button
+            onClick={() => router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`)}
+            className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors font-semibold"
+          >
+            {t('login')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (error || !teacher) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center pt-16">
+      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center pt-16 px-4">
         <div className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md border border-red-100 dark:border-red-900/30">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             {t('notFoundTitle')}

@@ -240,8 +240,8 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
   };
 
   return (
-    <div id="profile-card" className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
-      <div className="flex items-center justify-between mb-8">
+    <div id="profile-card" className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-8 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <h2 className="text-2xl font-bold text-purple-700 dark:text-purple-400">{t('title')}</h2>
         {!isEditing ? (
           <button
@@ -298,7 +298,7 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
       </div>
 
       {activeTab === 'overview' ? (
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left: Profile Image & Basic Info */}
           <div id="profile-info" className="space-y-6">
             <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-purple-200 dark:border-gray-700">
@@ -443,9 +443,9 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
           </div>
 
           {/* Right: Stats & Performance */}
-          <div className="col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             {/* Stats Cards */}
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
               <div className="bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-6 border border-purple-200 dark:border-purple-900/30">
                 <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mb-4">
                   <Users className="text-purple-600 dark:text-purple-400" size={32} />
@@ -491,7 +491,7 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
             </div>
 
             {/* Additional Stats */}
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div className="bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-6 border border-purple-200 dark:border-purple-900/30">
                 <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mb-4">
                   <BarChart className="text-purple-600 dark:text-purple-400" size={24} />
@@ -523,7 +523,7 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
 
             {/* Additional Completion Stats */}
             <div className="bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-6 border border-purple-200 dark:border-purple-900/30">
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div>
                   <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mb-4">
                     <Clock className="text-purple-600 dark:text-purple-400" size={24} />
@@ -600,7 +600,7 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
                 </div>
 
                 {/* Legend */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {editedProfessor.performanceDistribution.map((item, index) => (
                     <div key={index} className="flex items-center gap-3">
                       <div className={`w-4 h-4 ${item.color} rounded`}></div>

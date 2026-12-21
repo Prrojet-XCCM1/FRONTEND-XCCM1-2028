@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { adresseRetour } from "@/utils/adresseRetour";
 import toast from 'react-hot-toast';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import { motion, AnimatePresence } from 'framer-motion';
@@ -54,7 +55,7 @@ const SigninPage = () => {
   useEffect(() => {
     if (isAuthenticated) {
       const params = new URLSearchParams(window.location.search);
-      const callback = params.get('callbackUrl');
+      const callback = adresseRetour(params.get('callbackUrl'));
       if (callback) {
         router.push(callback);
       } else {

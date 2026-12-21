@@ -152,8 +152,8 @@ export default function StudentProfile() {
 
   return (
     <>
-      <div className="flex-1 p-8">
-        <div className="flex items-center justify-between mb-8">
+      <div className="flex-1 p-0 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <h1 className="text-3xl font-bold text-purple-700 dark:text-purple-400">{t('title')}</h1>
           {!isEditing ? (
             <button
@@ -181,7 +181,7 @@ export default function StudentProfile() {
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Profile Info */}
           <div className="col-span-1 space-y-6">
             {/* Profile Picture */}
@@ -340,9 +340,9 @@ export default function StudentProfile() {
           </div>
 
           {/* Right Column - Stats */}
-          <div className="col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             {/* Stats Cards */}
-            <div id="profile-stats" className="grid grid-cols-3 gap-6">
+            <div id="profile-stats" className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
 
               <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
                 <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mb-4">

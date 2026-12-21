@@ -110,7 +110,7 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                     </button>
 
                     {/* Main Panel - Glassmorphism */}
-                    <div className="w-[380px] bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-l border-white/20 p-6 h-[550px] flex flex-col rounded-r-none">
+                    <div className="w-[min(380px,calc(100vw-48px))] bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-l border-white/20 p-6 h-[550px] flex flex-col rounded-r-none">
                         <div className="flex items-center justify-between mb-6">
                             <div>
                                 <h3 className="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">

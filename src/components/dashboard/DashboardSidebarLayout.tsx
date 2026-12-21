@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
+import { Menu } from 'lucide-react';
 
 interface Props {
     children: React.ReactNode;
@@ -17,6 +18,7 @@ function SidebarLayoutInner({ children, role }: Props) {
     const { user } = useAuth();
     const t = useTranslations('sidebar');
     const [isMounted, setIsMounted] = useState(false);
+    const [menuOuvert, setMenuOuvert] = useState(false);
 
     useEffect(() => {
         setIsMounted(true);
@@ -85,8 +87,15 @@ function SidebarLayoutInner({ children, role }: Props) {
                 userName={displayName}
                 userLevel={userLevel}
                 activeTab={getActiveTab()}
+                ouvert={menuOuvert}
+                onFermer={() => setMenuOuvert(false)}
             />
-            <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+            <main className="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
+                {/* Petit écran : la barre latérale est cachée, ce bouton l'ouvre */}
+                <button type="button" onClick={() => setMenuOuvert(true)}
+                        className="lg:hidden mb-4 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-purple-200 dark:border-gray-700 text-sm font-semibold text-purple-700 dark:text-purple-300 shadow-sm">
+                    <Menu size={18} /> {t('menu')}
+                </button>
                 {children}
             </main>
         </div>

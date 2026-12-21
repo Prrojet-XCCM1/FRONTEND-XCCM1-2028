@@ -21,6 +21,7 @@ const API_BASE_REG = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { adresseRetour } from "@/utils/adresseRetour";
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import ImageUploader from '@/components/upload/ImageUploader';
@@ -105,7 +106,10 @@ const SignupPage = () => {
   // Rediriger si déjà connecté
   useEffect(() => {
     if (isAuthenticated) {
-      if (user?.role === 'student') {
+      const retour = adresseRetour(new URLSearchParams(window.location.search).get('callbackUrl'));
+      if (retour) {
+        router.push(retour);
+      } else if (user?.role === 'student') {
         router.push('/etudashboard');
       } else if (user?.role === 'teacher') {
         router.push('/profdashboard');
