@@ -1,29 +1,35 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Upload, CheckCircle, XCircle, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Upload, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useLoading } from '@/contexts/LoadingContext';
-import { CloudinaryService } from '@/lib2/services/CloudinaryService';
-import type { UploadState, UploadConfig } from '@/types/upload';
+import { FichiersService, type UsageImage } from '@/lib/services/FichiersService';
+import type { UploadState } from '@/types/upload';
 
 interface ImageUploaderProps {
     onUploadComplete: (url: string) => void;
     onUploadError?: (error: string) => void;
     currentImageUrl?: string;
-    config?: UploadConfig;
+    /** Dossier où le serveur range l'image. */
+    usage: UsageImage;
+    /**
+     * Sans compte (inscription) : l'image n'est pas envoyée tout de suite, onUploadComplete reçoit l'image elle-même
+     * (« data:... »), que le serveur range quand le formulaire est enregistré.
+     */
+    local?: boolean;
     className?: string;
     placeholder?: string;
 }
 
 /**
- * Reusable image uploader component with Cloudinary integration
- * Features: drag-and-drop, preview, progress indication, error handling
+ * Choix d'une image (clic ou glisser-déposer), avec aperçu. Elle est rangée par le backend, qui rend son adresse.
  */
 export default function ImageUploader({
     onUploadComplete,
     onUploadError,
     currentImageUrl,
-    config,
+    usage,
+    local = false,
     className = '',
     placeholder = 'Cliquez ou glissez une image ici'
 }: ImageUploaderProps) {
@@ -34,48 +40,37 @@ export default function ImageUploader({
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    /**
-     * Handle file upload
-     */
-    const handleFileUpload = async (file: File) => {
-        // Reset states
-        setError(null);
-        setUploadState('uploading');
-        startLoading();
+    // L'image actuelle arrive souvent après l'affichage (cours ou profil encore en chargement)
+    const [imageConnue, setImageConnue] = useState(currentImageUrl);
+    if (currentImageUrl !== imageConnue) {
+        setImageConnue(currentImageUrl);
+        setPreviewUrl(currentImageUrl || null);
+    }
 
-        // Validate file first
-        const validation = CloudinaryService.validateFile(file, config);
+    const echec = (message: string) => {
+        setError(message);
+        setUploadState('error');
+        setPreviewUrl(currentImageUrl || null);
+        onUploadError?.(message);
+    };
+
+    const handleFileUpload = async (file: File) => {
+        setError(null);
+        const validation = FichiersService.validerImage(file);
         if (!validation.valid) {
-            setError(validation.error || 'Fichier invalide');
-            setUploadState('error');
-            if (onUploadError) {
-                onUploadError(validation.error || 'Fichier invalide');
-            }
+            echec(validation.error || 'Fichier invalide');
             return;
         }
-
-        // Create preview
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setPreviewUrl(reader.result as string);
-        };
-        reader.readAsDataURL(file);
-
+        setUploadState('uploading');
+        startLoading();
         try {
-            // Upload to Cloudinary
-            const url = await CloudinaryService.uploadImage(file, config);
-
+            const donnees = await FichiersService.lireEnDonnees(file);
+            setPreviewUrl(donnees);
+            const url = local ? donnees : await FichiersService.deposer(file, usage);
             setUploadState('success');
             onUploadComplete(url);
         } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'Erreur lors de l\'upload';
-            setError(errorMessage);
-            setUploadState('error');
-            setPreviewUrl(currentImageUrl || null);
-
-            if (onUploadError) {
-                onUploadError(errorMessage);
-            }
+            echec(err instanceof Error ? err.message : "L'image n'a pas été enregistrée");
         } finally {
             stopLoading();
         }
@@ -173,7 +168,7 @@ export default function ImageUploader({
                 <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     onChange={handleFileChange}
                     className="hidden"
                 />
@@ -196,7 +191,7 @@ export default function ImageUploader({
                     <div className="text-center p-4">
                         <Loader2 size={32} className="mx-auto mb-3 text-purple-500 animate-spin" />
                         <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">
-                            Upload en cours...
+                            Envoi en cours...
                         </span>
                     </div>
                 ) : (
@@ -206,7 +201,7 @@ export default function ImageUploader({
                             {placeholder}
                         </p>
                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                            JPG, PNG, WEBP (Max 5Mo)
+                            JPG, PNG, WEBP, GIF, AVIF (5 Mo au plus)
                         </span>
                     </div>
                 )}
@@ -227,7 +222,7 @@ export default function ImageUploader({
                 <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/30 rounded-lg">
                     <CheckCircle size={18} className="text-green-500 dark:text-green-400" />
                     <p className="text-sm text-green-600 dark:text-green-400 font-medium">
-                        Image uploadée avec succès
+                        {local ? 'Image prête' : 'Image enregistrée'}
                     </p>
                 </div>
             )}

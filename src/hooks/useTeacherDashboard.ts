@@ -279,14 +279,15 @@ export function useTeacherDashboard() {
     try {
       startLoading();
       if (mode === 'classes') {
+        // data.image : adresse de la couverture, déjà rangée par le backend quand elle a été choisie
         const resp = await ClassesDeCoursService.createClass({
           name: data.title,
           theme: data.category,
-          description: data.description
+          description: data.description,
+          coverImage: data.image
         });
         if (resp?.data?.id) {
           toast.success('Classe créée');
-          if (data.file) await ClassesDeCoursService.uploadCoverImage(resp.data.id, data.file);
           await loadDashboardData();
         }
       } else {
@@ -294,7 +295,8 @@ export function useTeacherDashboard() {
         const resp = await CourseControllerService.createCourse(user.id, {
           title: data.title,
           category: data.category,
-          description: data.description
+          description: data.description,
+          photoUrl: data.image
         });
         if (resp?.data?.id) {
           toast.success('Cours créé');

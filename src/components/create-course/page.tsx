@@ -90,11 +90,9 @@ export default function CreateCourseModal({ isOpen, onClose, onSubmit, mode = 'c
     if (!file) return;
 
     try {
-      // Import dynamically
-      const { CloudinaryService } = await import('@/lib2/services/CloudinaryService');
+      const { FichiersService } = await import('@/lib/services/FichiersService');
 
-      // Validate file
-      const validation = CloudinaryService.validateFile(file);
+      const validation = FichiersService.validerImage(file);
       if (!validation.valid) {
         alert(validation.error || t('uploadErrorInvalidFile'));
         return;
@@ -105,8 +103,8 @@ export default function CreateCourseModal({ isOpen, onClose, onSubmit, mode = 'c
       reader.onloadend = () => setImagePreview(reader.result as string);
       reader.readAsDataURL(file);
 
-      // Upload to Cloudinary
-      const url = await CloudinaryService.uploadImage(file, { folder: 'courses' });
+      // Rangée par le backend, qui rend son adresse
+      const url = await FichiersService.deposer(file, 'cours');
       setImagePreview(url);
     } catch (error) {
       console.error('Erreur lors de l\'upload:', error);

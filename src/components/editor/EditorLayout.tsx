@@ -1792,6 +1792,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                         {t('info.coverImage')}
                       </label>
                       <ImageUploader
+                        usage="cours"
                         currentImageUrl={courseImage}
                         onUploadComplete={(url) => setCourseImage(url)}
                         onUploadError={(err) => toast.error(err)}

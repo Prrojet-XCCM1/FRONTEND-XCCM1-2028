@@ -240,16 +240,16 @@ export default function CreateCoursePage() {
 
         setIsUploadingImage(true);
         try {
-            const { CloudinaryService } = await import('@/lib2/services/CloudinaryService');
-            const validation = CloudinaryService.validateFile(file);
+            const { FichiersService } = await import('@/lib/services/FichiersService');
+            const validation = FichiersService.validerImage(file);
             if (!validation.valid) {
                 toast.error(validation.error || 'Fichier invalide');
                 return;
             }
 
-            const url = await CloudinaryService.uploadImage(file, { folder: 'courses' });
+            const url = await FichiersService.deposer(file, 'cours');
             setFormData(prev => ({ ...prev, image: url }));
-            toast.success('Image uploadée avec succès');
+            toast.success('Image enregistrée');
         } catch (error) {
             console.error('Erreur lors de l\'upload:', error);
             toast.error(error instanceof Error ? error.message : 'Erreur lors de l\'upload');

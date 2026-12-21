@@ -494,6 +494,8 @@ const SignupPage = () => {
 
         <div className="space-y-3">
           <ImageUploader
+            usage="profil"
+            local
             currentImageUrl={photoPreview}
             onUploadComplete={handlePhotoUploadComplete}
             onUploadError={handlePhotoUploadError}

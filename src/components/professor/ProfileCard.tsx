@@ -193,17 +193,16 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
 
       console.log('[ProfileCard] Photo sélectionnée, preview locale activée');
 
-      const { CloudinaryService } = await import('@/lib2/services/CloudinaryService');
+      const { FichiersService } = await import('@/lib/services/FichiersService');
 
-      const validation = CloudinaryService.validateFile(file);
+      const validation = FichiersService.validerImage(file);
       if (!validation.valid) {
         console.warn('[ProfileCard] Validation de fichier échouée:', validation.error);
         toast.error(validation.error || t('invalidFile'));
         return;
       }
 
-      console.log('[ProfileCard] Lancement de l\'upload Cloudinary...');
-      const url = await CloudinaryService.uploadImage(file, { folder: 'profiles' });
+      const url = await FichiersService.deposer(file, 'profil');
 
       console.log('[ProfileCard] Upload terminé, mise à jour de l\'URL d\'édition:', url);
       setEditedProfessor(prev => ({
