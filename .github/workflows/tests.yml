@@ -1,0 +1,45 @@
+# Vérification à chaque push, sur toutes les branches : la construction (qui vérifie aussi les types TypeScript)
+# bloque ; le lint est affiché sans bloquer, tant que les erreurs anciennes ne sont pas corrigées.
+# Aucun déploiement, aucun secret.
+name: Tests
+
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+      - "**.pdf"
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint et construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint (ne bloque pas encore)
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Construction (next build)
+        run: npm run build
+        env:
+          # Adresses factices : la construction ne les appelle pas
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
+          NEXT_PUBLIC_CHATBOT_API_URL: http://localhost:5000
+          NEXT_TELEMETRY_DISABLED: "1"
