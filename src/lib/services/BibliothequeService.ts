@@ -30,6 +30,20 @@ export interface ElementBibliotheque {
     children?: ElementBibliotheque[];
 }
 
+/** Un document décomposé par XCSM, dans son dernier envoi (XcsmDocumentResponse). */
+export interface DocumentXcsm {
+    /** L'import dont viennent ses éléments. */
+    id: string;
+    title?: string;
+    fileName?: string;
+    /** XCSM, ou XCSM_SIMULE pour le service de remplacement. */
+    source?: string;
+    elementCount: number;
+    importedAt?: string;
+    /** Ses éléments sans parent, dans l'ordre, sans leurs enfants : on l'ajoute à un cours par eux. */
+    roots: ElementBibliotheque[];
+}
+
 export interface ElementDetache {
     /** Clé de la copie dans ce cours. */
     id: string;
@@ -55,6 +69,15 @@ export class BibliothequeService {
                 page,
                 size: taille,
             },
+        });
+    }
+
+    /** Documents décomposés par XCSM, du plus récemment importé au plus ancien. Recherche dans le titre et le fichier. */
+    public static documentsXcsm(recherche?: string, page = 0, taille = 30): CancelablePromise<ApiData<DocumentXcsm[]>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/library/xcsm-documents',
+            query: { ...(recherche?.trim() ? { q: recherche.trim() } : {}), page, size: taille },
         });
     }
 

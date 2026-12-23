@@ -15,7 +15,8 @@ import ActionMenu from './ActionMenu';
 import { useLocale } from 'next-intl';
 import { useCollaboration } from '@/contexts/CollaborationContext';
 import throttle from 'lodash.throttle';
-import { XCCM_KNOWLEDGE_MIME } from '@/types/editor.types';
+import { XCCM_BIBLIOTHEQUE_MIME, XCCM_KNOWLEDGE_MIME } from '@/types/editor.types';
+import type { DepotBibliotheque } from '@/types/editor.types';
 import type { Visibilite } from '@/lib/services/BibliothequeService';
 import type { EtatBranche } from '@/lib/services/CourseTreeService';
 
@@ -61,6 +62,11 @@ interface TableOfContentsProps {
   onItemHistory?: (itemId: string) => void;
   /** Marque relu un élément produit par l'IA. */
   onItemValidate?: (itemId: string, avecEnfants: boolean) => void;
+  /**
+   * Un élément de la bibliothèque déposé sur une ligne (avant, après ou dedans), ou sous la liste (cibleId null : à la
+   * fin du cours). Cours enregistré élément par élément seulement.
+   */
+  onDepotBibliotheque?: (depot: DepotBibliotheque, cibleId: string | null, position: 'before' | 'after' | 'inside') => void;
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({
@@ -82,6 +88,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   onItemVisibility,
   onItemHistory,
   onItemValidate,
+  onDepotBibliotheque,
 }) => {
   const locale = useLocale();
   const { stompClient, isConnected, courseId } = useCollaboration();
@@ -233,6 +240,17 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDraggingOver(false);
+
+    // Un élément de la bibliothèque déposé sous la liste va à la fin du cours
+    const bibliotheque = onDepotBibliotheque ? e.dataTransfer.getData(XCCM_BIBLIOTHEQUE_MIME) : '';
+    if (bibliotheque) {
+      try {
+        onDepotBibliotheque?.(JSON.parse(bibliotheque) as DepotBibliotheque, null, 'after');
+      } catch (error) {
+        console.error('Dépôt depuis la bibliothèque', error);
+      }
+      return;
+    }
 
     try {
       const data = e.dataTransfer.getData(XCCM_KNOWLEDGE_MIME);
@@ -475,6 +493,19 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
+    // Un élément de la bibliothèque : ses données ne se lisent qu'au dépôt, seul leur type se voit ici. Le haut de
+    // la ligne le place avant, le bas après, le milieu dedans (ou juste après, si son niveau ne peut pas y aller).
+    if (!draggedItem && onDepotBibliotheque && e.dataTransfer.types.includes(XCCM_BIBLIOTHEQUE_MIME)) {
+      const exercice = item.type === 'exercise';
+      const rect = e.currentTarget.getBoundingClientRect();
+      const y = e.clientY - rect.top;
+      setDragOverItemId(item.id);
+      setDropAllowed(!exercice);
+      setDropPosition(exercice ? null : y < rect.height * 0.3 ? 'before' : y > rect.height * 0.7 ? 'after' : 'inside');
+      e.dataTransfer.dropEffect = exercice ? 'none' : 'copy';
+      return;
+    }
+
     if (!draggedItem || draggedItem.id === item.id) return;
 
     const isTargetExercise = item.type === 'exercise';
@@ -513,7 +544,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
       setDropPosition(null);
       e.dataTransfer.dropEffect = 'none';
     }
-  }, [draggedItem, dropPosition]);
+  }, [draggedItem, dropPosition, onDepotBibliotheque]);
 
   const handleItemDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -526,6 +557,21 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   const handleItemDrop = useCallback((e: React.DragEvent, targetItem: TableOfContentsItem) => {
     e.preventDefault();
     e.stopPropagation();
+
+    const bibliotheque = !draggedItem && onDepotBibliotheque ? e.dataTransfer.getData(XCCM_BIBLIOTHEQUE_MIME) : '';
+    if (bibliotheque) {
+      if (targetItem.type !== 'exercise') {
+        try {
+          onDepotBibliotheque?.(JSON.parse(bibliotheque) as DepotBibliotheque, targetItem.id, dropPosition ?? 'inside');
+        } catch (error) {
+          console.error('Dépôt depuis la bibliothèque', error);
+        }
+      }
+      setDragOverItemId(null);
+      setDropPosition(null);
+      setDropAllowed(true);
+      return;
+    }
 
     if (!draggedItem || draggedItem.id === targetItem.id) return;
 
@@ -548,7 +594,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
     document.querySelectorAll('.dragging').forEach(el => {
       el.classList.remove('dragging');
     });
-  }, [draggedItem, onItemMove, dropPosition]);
+  }, [draggedItem, onItemMove, dropPosition, onDepotBibliotheque]);
 
   const handleDragEnd = useCallback((e: React.DragEvent) => {
     e.preventDefault();

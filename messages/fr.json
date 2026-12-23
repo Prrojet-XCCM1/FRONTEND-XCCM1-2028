@@ -780,7 +780,11 @@
       "add": "Ajouter au cours, après l'élément où se trouve le curseur",
       "expand": "Ouvrir",
       "collapse": "Fermer",
-      "hint": "Glissez un élément dans le cours, ou cliquez sur + pour l'ajouter là où se trouve le curseur. Vos propres éléments restent les mêmes dans tous vos cours ; ceux des collègues et de XCSM sont copiés."
+      "hint": "Glissez un élément dans le cours ou sur la table des matières, ou cliquez sur + pour l'ajouter là où se trouve le curseur. Vos propres éléments restent les mêmes dans tous vos cours ; ceux des collègues et de XCSM sont copiés.",
+      "documents": "Documents",
+      "document": "Document",
+      "elements": "{count, plural, one {# élément} other {# éléments}}",
+      "emptyDocuments": "Aucun document importé de XCSM pour l'instant."
     },
     "history": {
       "title": "Historique",

@@ -468,6 +468,34 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     ajouterDepuisBibliotheque(depot, parentId, beforeId);
   };
 
+  /**
+   * Un élément de la bibliothèque déposé sur la table des matières : avant la ligne visée, après, ou à la fin de
+   * celle-ci. Si son niveau ne peut pas aller là, il va au plus près, comme dans le texte (placeDepot).
+   */
+  const deposerDansSommaire = (depot: DepotBibliotheque, cibleId: string | null, position: 'before' | 'after' | 'inside') => {
+    if (!editorInstance) return;
+    if (cibleId === null) {
+      ajouterDepuisBibliotheque(depot, null, null);
+      return;
+    }
+    const doc = editorInstance.state.doc;
+    let debut = -1;
+    let taille = 0;
+    doc.descendants((noeud, pos) => {
+      if (debut >= 0) return false;
+      if (noeud.attrs?.id === cibleId) {
+        debut = pos;
+        taille = noeud.nodeSize;
+        return false;
+      }
+      return true;
+    });
+    if (debut < 0) return;
+    const vise = position === 'before' ? debut : position === 'after' ? debut + taille : debut + taille - 1;
+    const { parentId, beforeId } = placeDepot(doc, vise, depot.niveau);
+    ajouterDepuisBibliotheque(depot, parentId, beforeId);
+  };
+
   /** Donne à ce cours sa propre copie d'un élément partagé avec d'autres cours. */
   const detacherElement = async (id: string) => {
     try {
@@ -1407,6 +1435,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               onItemVisibility={modeArbre && !horsOfficiel ? changerVisibilite : undefined}
               onItemHistory={modeArbre && !horsOfficiel ? ouvrirHistorique : undefined}
               onItemValidate={modeArbre && !horsOfficiel ? (id, enfants) => void validerElements(id, enfants) : undefined}
+              onDepotBibliotheque={modeArbre && !horsOfficiel && !lectureSeule ? deposerDansSommaire : undefined}
             />
           </aside>
 

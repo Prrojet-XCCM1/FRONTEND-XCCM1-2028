@@ -779,7 +779,11 @@
       "add": "Add to the course, after the element where the cursor is",
       "expand": "Open",
       "collapse": "Close",
-      "hint": "Drag an element into the course, or click + to add it where the cursor is. Your own elements stay the same in all your courses; those of colleagues and XCSM are copied."
+      "hint": "Drag an element into the course or onto the table of contents, or click + to add it where the cursor is. Your own elements stay the same in all your courses; those of colleagues and XCSM are copied.",
+      "documents": "Documents",
+      "document": "Document",
+      "elements": "{count, plural, one {# element} other {# elements}}",
+      "emptyDocuments": "No document imported from XCSM yet."
     },
     "history": {
       "title": "History",

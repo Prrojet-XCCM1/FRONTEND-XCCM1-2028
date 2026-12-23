@@ -11,16 +11,19 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Building2, ChevronDown, ChevronRight, Globe, Loader2, Lock, Plus, Search, X } from 'lucide-react';
+import { BookOpen, Building2, ChevronDown, ChevronRight, FileText, Globe, Loader2, Lock, Plus, Search, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { CourseControllerService } from '@/lib/services/CourseControllerService';
 import { CourseTreeService, TreeElement } from '@/lib/services/CourseTreeService';
-import { BibliothequeService, ElementBibliotheque, Provenance, Visibilite } from '@/lib/services/BibliothequeService';
+import { BibliothequeService, DocumentXcsm, ElementBibliotheque, Provenance, Visibilite } from '@/lib/services/BibliothequeService';
 import { COULEURS, LIBELLES, NIVEAUX, Niveau, TYPE_API, TypeElement } from '@/extensions/niveaux';
 import { typeEditeur } from '@/utils/arbreEditeur';
 import { DepotBibliotheque, XCCM_BIBLIOTHEQUE_MIME } from '@/types/editor.types';
 
 const TAILLE = 30;
+
+/** Filtre du panneau : un niveau, tous (null), ses autres cours, ou les documents de XCSM. */
+type Filtre = Niveau | 'cours' | 'documents' | null;
 
 /** Une ligne du panneau : un élément, ou un de ses autres cours. */
 interface Item {
@@ -38,6 +41,8 @@ interface Item {
   enfants?: Item[];
   /** Un cours entier : ses racines s'ajoutent ensemble. */
   cours?: { id: number; racines: string[] };
+  /** Un document décomposé par XCSM : ses racines, déjà connues (ce sont ses enfants), s'ajoutent ensemble. */
+  document?: { racines: string[]; fichier?: string; nombre: number };
 }
 
 /** Le texte brut d'un contenu au format de l'éditeur. */
@@ -77,6 +82,11 @@ const depuisArbre = (e: TreeElement): Item => ({
 
 /** Ce qu'on dépose : l'élément, ou les racines du cours, avec le plus haut niveau parmi eux. */
 const depot = (item: Item): DepotBibliotheque | null => {
+  if (item.document) {
+    const niveaux = (item.enfants ?? []).map(e => e.type).filter((t): t is Niveau => t !== 'exercice');
+    if (item.document.racines.length === 0) return null;
+    return { ids: item.document.racines, niveau: NIVEAUX.find(n => niveaux.includes(n)) ?? 'partie' };
+  }
   if (item.cours) {
     const niveaux = (item.enfants ?? []).map(e => e.type).filter((t): t is Niveau => t !== 'exercice');
     if (item.cours.racines.length === 0) return null;
@@ -84,6 +94,14 @@ const depot = (item: Item): DepotBibliotheque | null => {
   }
   return item.type === 'exercice' ? null : { ids: [item.id], niveau: item.type };
 };
+
+const depuisDocument = (d: DocumentXcsm, sansTitre: string): Item => ({
+  id: d.id,
+  type: 'partie',
+  titre: d.title || d.fileName || sansTitre,
+  document: { racines: d.roots.map(r => r.id), fichier: d.fileName, nombre: d.elementCount },
+  enfants: d.roots.map(depuisBibliotheque),
+});
 
 const ICONES_VISIBILITE: Record<Visibilite, React.ElementType> = { PRIVE: Lock, ETABLISSEMENT: Building2, PUBLIC: Globe };
 
@@ -100,8 +118,8 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
   const { user } = useAuth();
   const moi = user?.id;
   const [source, setSource] = useState<Provenance>('MINE');
-  /** null : tous les niveaux ; « cours » : ses autres cours. */
-  const [niveau, setNiveau] = useState<Niveau | 'cours' | null>(null);
+  /** null : tous les niveaux ; « cours » : ses autres cours ; « documents » : les documents de XCSM. */
+  const [niveau, setNiveau] = useState<Filtre>(null);
   const [recherche, setRecherche] = useState('');
   const [items, setItems] = useState<Item[]>([]);
   const [page, setPage] = useState(0);
@@ -113,7 +131,11 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
     setChargement(true);
     setErreur(null);
     try {
-      if (niveau === 'cours') {
+      if (niveau === 'documents') {
+        const liste = (await BibliothequeService.documentsXcsm(recherche, numero, TAILLE)).data ?? [];
+        setItems(avant => (numero === 0 ? [] : avant).concat(liste.map(d => depuisDocument(d, t('untitled')))));
+        setEncore(liste.length === TAILLE);
+      } else if (niveau === 'cours') {
         const reponse = moi ? await CourseControllerService.getAuthorCourses(moi) : null;
         const mot = recherche.trim().toLowerCase();
         const cours = (reponse?.data ?? [])
@@ -142,13 +164,20 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
     return () => clearTimeout(minuteur);
   }, [charger]);
 
+  /** XCSM s'ouvre sur ses documents : un document de plusieurs centaines d'éléments, vu à plat, serait illisible. */
   const changerSource = (nouvelle: Provenance) => {
     setSource(nouvelle);
-    if (nouvelle !== 'MINE' && niveau === 'cours') setNiveau(null);
+    if (nouvelle === 'XCSM') setNiveau('documents');
+    else if ((nouvelle !== 'MINE' && niveau === 'cours') || niveau === 'documents') setNiveau(null);
   };
 
   const sources: Provenance[] = ['MINE', 'TEACHERS', 'XCSM'];
-  const filtres: (Niveau | 'cours' | null)[] = [null, ...(source === 'MINE' ? ['cours' as const] : []), ...NIVEAUX];
+  const filtres: Filtre[] = [
+    ...(source === 'XCSM' ? ['documents' as const] : []),
+    null,
+    ...(source === 'MINE' ? ['cours' as const] : []),
+    ...NIVEAUX,
+  ];
 
   return (
     <div id="panneau-bibliotheque" className="flex h-full flex-col bg-white dark:bg-gray-800">
@@ -188,7 +217,7 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
         <div className="flex flex-wrap gap-1.5">
           {filtres.map(f => {
             const actif = niveau === f;
-            const couleur = f && f !== 'cours' ? COULEURS[f] : '#4B5563';
+            const couleur = f && f !== 'cours' && f !== 'documents' ? COULEURS[f] : '#4B5563';
             return (
               <button
                 key={f ?? 'tous'}
@@ -197,7 +226,7 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
                 className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${actif ? 'text-white' : 'bg-white dark:bg-gray-800'}`}
                 style={actif ? { backgroundColor: couleur, borderColor: couleur } : { color: couleur, borderColor: couleur }}
               >
-                {f === null ? t('all') : f === 'cours' ? t('courses') : LIBELLES[f]}
+                {f === null ? t('all') : f === 'cours' ? t('courses') : f === 'documents' ? t('documents') : LIBELLES[f]}
               </button>
             );
           })}
@@ -207,7 +236,9 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
       <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
         {erreur && <p className="text-sm text-red-600">{erreur}</p>}
         {!erreur && !chargement && items.length === 0 && (
-          <p className="py-6 text-center text-sm text-gray-500">{t(source === 'MINE' ? 'emptyMine' : 'empty')}</p>
+          <p className="py-6 text-center text-sm text-gray-500">
+            {t(niveau === 'documents' ? 'emptyDocuments' : source === 'MINE' ? 'emptyMine' : 'empty')}
+          </p>
         )}
         {items.map(item => (
           <Ligne key={item.id} item={item} source={source} onAjouter={onAjouter} />
@@ -240,8 +271,9 @@ function Ligne({ item, source, onAjouter, profondeur = 0 }: {
   const [enfants, setEnfants] = useState<Item[] | undefined>(item.enfants);
   const [racines, setRacines] = useState<string[] | undefined>(item.cours ? undefined : []);
   const [lecture, setLecture] = useState(false);
-  const couleur = item.cours ? '#2563EB' : COULEURS[item.type];
-  const feuille = !item.cours && (item.type === 'exercice' || (item.type === 'notion' && enfants?.length === 0));
+  const groupe = !!(item.cours || item.document);
+  const couleur = item.cours ? '#2563EB' : item.document ? '#0F766E' : COULEURS[item.type];
+  const feuille = !groupe && (item.type === 'exercice' || (item.type === 'notion' && enfants?.length === 0));
 
   /** Les enfants d'un élément de la liste, ou les racines d'un cours, ne sont lus qu'à la première ouverture. */
   const lire = async (): Promise<Item[]> => {
@@ -280,7 +312,7 @@ function Ligne({ item, source, onAjouter, profondeur = 0 }: {
   const depotImmediat = item.cours
     ? (enfants && racines ? depot({ ...item, enfants, cours: { id: item.cours.id, racines } }) : null)
     : depot(item);
-  const ajoutable = item.cours || item.type !== 'exercice';
+  const ajoutable = groupe || item.type !== 'exercice';
   const Visibilite = item.visibilite ? ICONES_VISIBILITE[item.visibilite] : null;
 
   return (
@@ -308,11 +340,17 @@ function Ligne({ item, source, onAjouter, profondeur = 0 }: {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide" style={{ color: couleur }}>
             {item.cours && <BookOpen size={11} />}
-            {item.cours ? t('course') : LIBELLES[item.type]}
+            {item.document && <FileText size={11} />}
+            {item.cours ? t('course') : item.document ? t('document') : LIBELLES[item.type]}
           </div>
           <div className={`font-medium text-gray-900 dark:text-gray-100 ${profondeur ? 'text-xs' : 'text-sm'} line-clamp-2`}>{item.titre}</div>
           {item.apercu && <p className="mt-0.5 text-xs text-gray-500 line-clamp-2 dark:text-gray-400">{item.apercu}</p>}
-          {profondeur === 0 && !item.cours && (
+          {item.document && (
+            <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+              {[item.document.fichier, t('elements', { count: item.document.nombre })].filter(Boolean).join(' · ')}
+            </p>
+          )}
+          {profondeur === 0 && !groupe && (
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-gray-500 dark:text-gray-400">
               {source === 'MINE' && item.nombreCours !== undefined && (
                 <span>{item.nombreCours === 0 ? t('inNoCourse') : t('inCourses', { count: item.nombreCours })}</span>
