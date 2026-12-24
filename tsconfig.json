@@ -38,6 +38,8 @@
   ],
   "exclude": [
     "node_modules",
-    "ancien_projet"
+    "ancien_projet",
+    "e2e",
+    "playwright.config.ts"
   ]
 }
