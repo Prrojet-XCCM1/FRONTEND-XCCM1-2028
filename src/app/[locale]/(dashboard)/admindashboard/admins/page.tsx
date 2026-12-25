@@ -8,6 +8,7 @@ import type { User } from '@/lib/models/User';
 import toast, { Toaster } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 // Composant principal avec la logique
 function AdminsListContent() {
@@ -199,7 +200,7 @@ function AdminsListContent() {
                                 setTimeout(() => fetchAdmins(), 1000);
                             } catch (error: any) {
                                 console.error("❌ Error deleting admin:", error);
-                                toast.error(error?.message || "Erreur lors de la suppression");
+                                toast.error(getApiErrorMessage(error, "Erreur lors de la suppression"));
                             } finally {
                                 stopLoading();
                             }

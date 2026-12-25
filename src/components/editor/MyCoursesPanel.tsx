@@ -9,6 +9,7 @@ import { EnrollmentControllerService } from '@/lib/services/EnrollmentController
 import ConfirmModal from '../ui/ConfirmModal';
 import { toast } from 'react-hot-toast';
 import { useLocale, useTranslations } from 'next-intl';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 interface MyCoursesPanelProps {
   onClose: () => void;
@@ -97,7 +98,7 @@ const MyCoursesPanel: React.FC<MyCoursesPanelProps> = ({ onClose, onLoadCourse }
       toast.success(t('deleteSuccess'));
     } catch (error) {
       console.error("Erreur lors de la suppression du cours:", error);
-      toast.error(t('deleteError'));
+      toast.error(getApiErrorMessage(error, t('deleteError')));
     }
   };
 

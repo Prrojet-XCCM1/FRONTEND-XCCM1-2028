@@ -16,6 +16,7 @@ import {
   Composition,
   CourseStat
 } from '@/types/professor';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 // Helper function to parse ID
 export function parseId(id: number | string | undefined): number {
@@ -225,8 +226,8 @@ export function useTeacherDashboard() {
       await ClassesDeCoursService.deleteClass(classIdNum);
       toast.success('Classe supprimée');
       await loadDashboardData();
-    } catch (error: any) {
-      toast.error('Erreur suppression');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Erreur suppression'));
     } finally {
       stopLoading();
     }
@@ -241,8 +242,8 @@ export function useTeacherDashboard() {
       await CourseControllerService.deleteCourse(courseIdNum);
       toast.success('Cours supprimé');
       await loadDashboardData();
-    } catch (error: any) {
-      toast.error('Erreur suppression');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Erreur suppression'));
     } finally {
       stopLoading();
     }

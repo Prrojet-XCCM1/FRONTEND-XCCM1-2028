@@ -6,6 +6,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 interface StatsCardProps {
     title: string;
@@ -125,7 +126,7 @@ export default function AdminCoursesPage() {
                                 fetchCourses();
                             } catch (error) {
                                 console.error("Error deleting course:", error);
-                                toast.error(t('toast.deleteError'));
+                                toast.error(getApiErrorMessage(error, t('toast.deleteError')));
                             }
                         }}
                         className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold"

@@ -9,6 +9,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 function StudentsList() {
     const t = useTranslations('adminDashboard.students');
@@ -80,7 +81,7 @@ function StudentsList() {
                                 toast.success(t('toast.deleteSuccess'));
                                 fetchStudents();
                             } catch (error) {
-                                toast.error(t('toast.deleteError'));
+                                toast.error(getApiErrorMessage(error, t('toast.deleteError')));
                             }
                         }}
                         className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold"
