@@ -989,6 +989,17 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   };
 
   /**
+   * Met le numéro d'un cours qui vient d'être créé dans l'adresse : recharger la page le rouvre au lieu d'un éditeur
+   * vide. Les paramètres d'un cours neuf (new, title…) sont retirés, sinon le rechargement repartirait d'un cours neuf.
+   */
+  const garderCoursDansAdresse = (id: number) => {
+    const url = new URL(window.location.href);
+    for (const nom of ['new', 'title', 'category', 'description', 'branch']) url.searchParams.delete(nom);
+    url.searchParams.set('courseId', String(id));
+    window.history.replaceState(window.history.state, '', url);
+  };
+
+  /**
    * Enregistre le cours, et le publie si demandé. Avec un serveur Couchbase, le texte s'enregistre déjà élément par
    * élément pendant la frappe : ce bouton termine ce qui attend, et enregistre titre, catégorie et description.
    * Avec un serveur PostgreSQL, le cours entier part, comme avant.
@@ -1021,6 +1032,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         id = ((response as any).data || response)?.id as number;
         if (!id) throw new Error("Impossible de récupérer l'ID du cours créé.");
         setCurrentCourseId(id);
+        garderCoursDansAdresse(id);
         setCurrentCourseAuthorId(user.id);
         metaEnregistreesRef.current = JSON.stringify([courseTitle, courseCategory, courseDescription, courseImage]);
         const arbre = await ouvrirArbre(id);
@@ -1162,10 +1174,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       setCourseDescription(finalDescription);
       setCurrentCourseId(createdCourseId);
       // L'adresse garde le cours : il se relit souvent en plusieurs fois avant d'être publié
-      const url = new URL(window.location.href);
-      url.searchParams.set('courseId', String(createdCourseId));
-      url.searchParams.delete('branch');
-      window.history.replaceState(window.history.state, '', url);
+      garderCoursDansAdresse(createdCourseId);
       setCurrentCourseAuthorId(user.id);
       metaEnregistreesRef.current = JSON.stringify([finalTitle, courseCategory, finalDescription, courseImage]);
 
@@ -1268,6 +1277,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             metaEnregistreesRef.current = null;
             setCurrentCourseId(null);
             setCurrentCourseAuthorId(null);
+            // Le cours ouvert avant ne doit pas revenir au rechargement : le neuf prendra sa place une fois créé
+            const url = new URL(window.location.href);
+            url.searchParams.delete('courseId');
+            url.searchParams.delete('branch');
+            window.history.replaceState(window.history.state, '', url);
             if (editorInstance) {
               // Une partie, avec un chapitre, un paragraphe et une notion, pour commencer à écrire tout de suite
               editorInstance.commands.setContent({ type: 'doc', content: [elementNeuf('partie')] });
