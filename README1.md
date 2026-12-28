@@ -1,5 +1,5 @@
-> Documentation de l'équipe 2026-2027, gardée comme historique. Elle ne décrit plus l'état actuel (par exemple,
-> la base n'est plus PostgreSQL mais Couchbase, côté backend). Voir [README.md](README.md).
+> Documentation of the 2026-2027 team, kept as history. It no longer describes the current state (for example,
+> the backend's database is now Couchbase, not PostgreSQL). See [README.md](README.md).
 
 # 🎓 XCCM
 
