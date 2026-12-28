@@ -34,17 +34,18 @@ interface Message {
   };
 }
 
+/** Accueil d'un visiteur ; une personne connectée est saluée par son prénom. */
+const ACCUEIL_VISITEUR: Message = {
+  role: 'assistant',
+  local: true,
+  content: 'Bonjour ! Je suis votre assistant éducatif XCCM. Posez-moi une question sur les mathématiques, physique, informatique, ou d\'autres disciplines.',
+};
+
 export default function AIChatWidget() {
   const t = useTranslations('chatbot');
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      local: true,
-      content: 'Bonjour ! Je suis votre assistant éducatif XCCM. Posez-moi une question sur les mathématiques, physique, informatique, ou d\'autres disciplines.',
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([ACCUEIL_VISITEUR]);
   const [welcome, setWelcome] = useState<Message[]>(messages);
   /** Jeton lu à l'ouverture : sans lui, rien n'est enregistré. */
   const [token, setToken] = useState<string | null>(null);
@@ -88,8 +89,29 @@ export default function AIChatWidget() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  /** Jeton pour lequel le compte a été lu ; undefined tant que rien n'a été lu. */
+  const jetonLuRef = useRef<string | null | undefined>(undefined);
+
+  // Lu au chargement, puis à chaque ouverture de la fenêtre : une connexion ou une déconnexion faite sans recharger
+  // la page (le site change de page sans se recharger) compte aussi
   useEffect(() => {
-    const userData = localStorage.getItem('currentUser');
+    const jeton = getAuthToken();
+    if (jeton === jetonLuRef.current) return; // même compte : la conversation affichée reste
+    const changement = jetonLuRef.current !== undefined;
+    jetonLuRef.current = jeton;
+    if (changement) {
+      // Ce qui était affiché appartenait au compte d'avant (ou au visiteur)
+      setConversationId(null);
+      setHistory(null);
+      setShowHistory(false);
+      setUserName('');
+      setPhotoUrl('/images/pp.jpeg');
+      setUserRole('student');
+      setWelcome([ACCUEIL_VISITEUR]);
+      setMessages([ACCUEIL_VISITEUR]);
+    }
+
+    const userData = jeton ? localStorage.getItem('currentUser') : null;
     if (userData) {
       try {
         const parsedUser = JSON.parse(userData);
@@ -115,14 +137,13 @@ export default function AIChatWidget() {
     }
 
     // Reprendre la conversation en cours : elle est enregistrée par le backend
-    const jeton = getAuthToken();
     setToken(jeton);
     const enCours = localStorage.getItem(CONVERSATION_KEY);
     if (jeton && enCours) {
       ouvrirConversation(enCours);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isOpen]);
 
   const changerConversation = (id: string | null) => {
     setConversationId(id);
