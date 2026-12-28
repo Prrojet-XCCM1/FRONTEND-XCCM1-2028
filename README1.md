@@ -1,3 +1,6 @@
+> Documentation de l'équipe 2026-2027, gardée comme historique. Elle ne décrit plus l'état actuel (par exemple,
+> la base n'est plus PostgreSQL mais Couchbase, côté backend). Voir [README.md](README.md).
+
 # 🎓 XCCM
 
 > Plateforme innovante de création de contenu pédagogique modulaire et collaboratif
