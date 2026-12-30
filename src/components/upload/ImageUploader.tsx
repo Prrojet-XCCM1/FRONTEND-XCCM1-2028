@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef } from 'react';
@@ -13,8 +14,7 @@ interface ImageUploaderProps {
     /** Dossier où le serveur range l'image. */
     usage: UsageImage;
     /**
-     * Sans compte (inscription) : l'image n'est pas envoyée tout de suite, onUploadComplete reçoit l'image elle-même
-     * (« data:... »), que le serveur range quand le formulaire est enregistré.
+     * Sans compte (inscription) : l'image n'est pas envoyée tout de suite, onUploadComplete reçoit l'image elle-même.
      */
     local?: boolean;
     className?: string;
@@ -22,7 +22,78 @@ interface ImageUploaderProps {
 }
 
 /**
- * Choix d'une image (clic ou glisser-déposer), avec aperçu. Elle est rangée par le backend, qui rend son adresse.
+ * Redimensionne une image en conservant ses proportions.
+ * La dimension maximale est de 512 x 512 pixels.
+ */
+const redimensionnerImage = (file: File): Promise<File> => {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        const url = URL.createObjectURL(file);
+
+        image.onload = () => {
+            const largeurMax = 512;
+            const hauteurMax = 512;
+
+            const ratio = Math.min(
+                largeurMax / image.width,
+                hauteurMax / image.height,
+                1
+            );
+
+            const largeur = Math.round(image.width * ratio);
+            const hauteur = Math.round(image.height * ratio);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = largeur;
+            canvas.height = hauteur;
+
+            const contexte = canvas.getContext('2d');
+
+            if (!contexte) {
+                URL.revokeObjectURL(url);
+                reject(new Error('Impossible de redimensionner cette image.'));
+                return;
+            }
+
+            contexte.drawImage(image, 0, 0, largeur, hauteur);
+
+            canvas.toBlob(
+                (blob) => {
+                    URL.revokeObjectURL(url);
+
+                    if (!blob) {
+                        reject(new Error('La conversion de la photo a échoué.'));
+                        return;
+                    }
+
+                    const fichierRedimensionne = new File(
+                        [blob],
+                        'photo-profil.jpg',
+                        {
+                            type: 'image/jpeg',
+                            lastModified: Date.now()
+                        }
+                    );
+
+                    resolve(fichierRedimensionne);
+                },
+                'image/jpeg',
+                0.85
+            );
+        };
+
+        image.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Impossible de lire cette image.'));
+        };
+
+        image.src = url;
+    });
+};
+
+/**
+ * Choix d'une image (clic ou glisser-déposer), avec aperçu.
+ * Elle est rangée par le backend, qui rend son adresse.
  */
 export default function ImageUploader({
     onUploadComplete,
@@ -40,8 +111,9 @@ export default function ImageUploader({
     const [isDragging, setIsDragging] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // L'image actuelle arrive souvent après l'affichage (cours ou profil encore en chargement)
+    // L'image actuelle arrive souvent après l'affichage.
     const [imageConnue, setImageConnue] = useState(currentImageUrl);
+
     if (currentImageUrl !== imageConnue) {
         setImageConnue(currentImageUrl);
         setPreviewUrl(currentImageUrl || null);
@@ -56,21 +128,39 @@ export default function ImageUploader({
 
     const handleFileUpload = async (file: File) => {
         setError(null);
+
         const validation = FichiersService.validerImage(file);
+
         if (!validation.valid) {
             echec(validation.error || 'Fichier invalide');
             return;
         }
+
         setUploadState('uploading');
         startLoading();
+
         try {
-            const donnees = await FichiersService.lireEnDonnees(file);
+            // Seules les photos de profil sont redimensionnées.
+            const fichierFinal = usage === 'profil'
+                ? await redimensionnerImage(file)
+                : file;
+
+            const donnees = await FichiersService.lireEnDonnees(fichierFinal);
+
             setPreviewUrl(donnees);
-            const url = local ? donnees : await FichiersService.deposer(file, usage);
+
+            const url = local
+                ? donnees
+                : await FichiersService.deposer(fichierFinal, usage);
+
             setUploadState('success');
             onUploadComplete(url);
         } catch (err) {
-            echec(err instanceof Error ? err.message : "L'image n'a pas été enregistrée");
+            echec(
+                err instanceof Error
+                    ? err.message
+                    : "L'image n'a pas été enregistrée"
+            );
         } finally {
             stopLoading();
         }
@@ -81,9 +171,12 @@ export default function ImageUploader({
      */
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+
         if (file) {
             handleFileUpload(file);
         }
+
+        e.target.value = '';
     };
 
     /**
@@ -112,6 +205,7 @@ export default function ImageUploader({
         setIsDragging(false);
 
         const file = e.dataTransfer.files?.[0];
+
         if (file) {
             handleFileUpload(file);
         }

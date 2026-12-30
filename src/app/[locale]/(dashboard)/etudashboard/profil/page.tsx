@@ -1,5 +1,5 @@
-// app/(dashboard)/etudashboard/profil/page.tsx
 'use client';
+
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
@@ -107,30 +107,90 @@ export default function StudentProfile() {
     });
   };
 
+  // Redimensionnement et compression de la photo de profil.
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        toast.error(t('photoInvalidType'));
-        return;
-      }
 
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error(t('photoTooLarge'));
-        return;
-      }
+    if (!file) return;
 
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        if (!editedUser) return;
-        setEditedUser({
-          ...editedUser,
-          photoUrl: base64String
-        });
-      };
-      reader.readAsDataURL(file);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error(t('photoInvalidType'));
+      e.target.value = '';
+      return;
     }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(t('photoTooLarge'));
+      e.target.value = '';
+      return;
+    }
+
+    const image = new Image();
+    const imageUrl = URL.createObjectURL(file);
+
+    image.onload = () => {
+      const dimensionMax = 512;
+
+      const ratio = Math.min(
+        dimensionMax / image.width,
+        dimensionMax / image.height,
+        1
+      );
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.width * ratio);
+      canvas.height = Math.round(image.height * ratio);
+
+      const context = canvas.getContext('2d');
+
+      if (!context) {
+        URL.revokeObjectURL(imageUrl);
+        toast.error('Impossible de redimensionner la photo.');
+        return;
+      }
+
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(
+        (blob) => {
+          URL.revokeObjectURL(imageUrl);
+
+          if (!blob) {
+            toast.error('Impossible de compresser la photo.');
+            return;
+          }
+
+          const reader = new FileReader();
+
+          reader.onloadend = () => {
+            if (!editedUser) return;
+
+            setEditedUser({
+              ...editedUser,
+              photoUrl: reader.result as string
+            });
+
+            toast.success('Photo redimensionnée avec succès.');
+          };
+
+          reader.onerror = () => {
+            toast.error('Impossible de lire la photo.');
+          };
+
+          reader.readAsDataURL(blob);
+        },
+        'image/jpeg',
+        0.85
+      );
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(imageUrl);
+      toast.error('Impossible de charger cette image.');
+    };
+
+    image.src = imageUrl;
+    e.target.value = '';
   };
 
   if (globalLoading && !user) {
@@ -142,13 +202,6 @@ export default function StudentProfile() {
   const displayName = `${editedUser.firstName} ${editedUser.lastName}`;
   const userLevel = editedUser.specialization || editedUser.grade || t('studentDefault');
   const defaultAvatar = '/images/pp.jpeg';
-
-  const grades = [
-    { subject: t('grades.excellent'), value: 35, color: 'bg-purple-600 dark:bg-purple-500' },
-    { subject: t('grades.good'), value: 25, color: 'bg-purple-400' },
-    { subject: t('grades.passable'), value: 20, color: 'bg-purple-300 dark:bg-purple-400' },
-    { subject: t('grades.poor'), value: 20, color: 'bg-purple-200 dark:bg-purple-300' },
-  ];
 
   return (
     <>
@@ -210,7 +263,7 @@ export default function StudentProfile() {
                     <input
                       id="photo-upload"
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handlePhotoChange}
                       className="hidden"
                     />
@@ -218,10 +271,8 @@ export default function StudentProfile() {
                 )}
               </div>
 
+              {/* Informations personnelles : numéro étudiant supprimé */}
               <div className="text-center">
-                <p className="text-sm text-gray-500 dark:text-gray-400">{t('studentId')}</p>
-                <p className="font-semibold text-gray-800 dark:text-white">{editedUser.id}</p>
-
                 {isEditing ? (
                   <div className="mt-2 space-y-2">
                     <input
@@ -292,7 +343,7 @@ export default function StudentProfile() {
                 )}
               </div>
 
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-900/30">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-gray-700">
                 <p className="text-sm text-purple-600 dark:text-purple-400 font-semibold mb-2">{t('city')}:</p>
                 {isEditing ? (
                   <input
@@ -307,7 +358,7 @@ export default function StudentProfile() {
                 )}
               </div>
 
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-900/30">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-gray-700">
                 <p className="text-sm text-purple-600 dark:text-purple-400 font-semibold mb-2">{t('major')}:</p>
                 {isEditing ? (
                   <input
@@ -322,7 +373,7 @@ export default function StudentProfile() {
                 )}
               </div>
 
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-900/30">
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 border border-purple-200 dark:border-gray-700">
                 <p className="text-sm text-purple-600 dark:text-purple-400 font-semibold mb-2">{t('minor')}:</p>
                 {isEditing ? (
                   <input
@@ -368,91 +419,6 @@ export default function StudentProfile() {
                 <p className="text-4xl font-bold text-purple-600 dark:text-purple-400">
                   {editedUser.averageGrade || '0'}%
                 </p>
-              </div>
-            </div>
-
-            {/* Grade Distribution */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-6">{t('gradeDistribution.title')}</h3>
-
-              <div className="space-y-6">
-                {grades.map((grade, index) => (
-                  <div key={index}>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="font-semibold text-gray-700 dark:text-gray-300">{grade.subject}</span>
-                      <span className="font-bold text-purple-600 dark:text-purple-400">{grade.value}%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
-                      <div
-                        className={`${grade.color} h-3 rounded-full transition-all duration-500`}
-                        style={{ width: `${grade.value}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Donut Chart */}
-              <div className="mt-8 flex justify-center">
-                <div className="relative w-48 h-48">
-                  <svg className="w-48 h-48" viewBox="0 0 100 100">
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="none"
-                      stroke="#e5e7eb"
-                      className="dark:stroke-gray-700"
-                      strokeWidth="20"
-                    />
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="none"
-                      stroke="#7c3aed"
-                      className="dark:stroke-purple-500"
-                      strokeWidth="20"
-                      strokeDasharray="88 163"
-                      transform="rotate(-90 50 50)"
-                    />
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="none"
-                      stroke="#a78bfa"
-                      strokeWidth="20"
-                      strokeDasharray="63 188"
-                      strokeDashoffset="-88"
-                      transform="rotate(-90 50 50)"
-                    />
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="none"
-                      stroke="#c4b5fd"
-                      className="dark:stroke-purple-400"
-                      strokeWidth="20"
-                      strokeDasharray="50 201"
-                      strokeDashoffset="-151"
-                      transform="rotate(-90 50 50)"
-                    />
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="none"
-                      stroke="#ddd6fe"
-                      className="dark:stroke-purple-300"
-                      strokeWidth="20"
-                      strokeDasharray="50 201"
-                      strokeDashoffset="-201"
-                      transform="rotate(-90 50 50)"
-                    />
-                  </svg>
-                </div>
               </div>
             </div>
 
