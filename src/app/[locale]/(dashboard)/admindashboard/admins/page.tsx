@@ -8,10 +8,13 @@ import type { User } from '@/lib/models/User';
 import toast, { Toaster } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
+import { useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
+import { erreurMotDePasse } from '@/utils/motDePasse';
 
 // Composant principal avec la logique
 function AdminsListContent() {
+    const tMotDePasse = useTranslations('auth.motDePasse');
     const [admins, setAdmins] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -222,16 +225,15 @@ function AdminsListContent() {
             return;
         }
 
-        if (formData.password.length < 6) {
-            toast.error("Le mot de passe doit contenir au moins 6 caractères");
+        const erreurPassword = erreurMotDePasse(formData.password);
+        if (erreurPassword) {
+            toast.error(tMotDePasse(erreurPassword));
             return;
         }
 
         setIsSubmitting(true);
         startLoading();
         try {
-            console.log("📝 Creating admin with data:", formData);
-            
             const adminData = {
                 email: formData.email,
                 password: formData.password,
@@ -240,8 +242,6 @@ function AdminsListContent() {
                 lastName: formData.lastName,
                 role: RegisterRequest.role.ADMIN
             };
-            
-            console.log("📤 Sending to AdminService.createAdmin:", adminData);
             
             const result = await AdminService.createAdmin(adminData);
             console.log("✅ Admin created successfully:", result);
@@ -259,14 +259,7 @@ function AdminsListContent() {
             console.error("❌ Error creating admin:", error);
             console.error("❌ Full error object:", JSON.stringify(error, null, 2));
             
-            let errorMessage = "Erreur lors de la création";
-            if (error.response?.data?.message) {
-                errorMessage = error.response.data.message;
-            } else if (error.message) {
-                errorMessage = error.message;
-            }
-            
-            toast.error(errorMessage);
+            toast.error(getApiErrorMessage(error, "Erreur lors de la création"));
         } finally {
             setIsSubmitting(false);
             stopLoading();

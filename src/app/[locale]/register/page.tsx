@@ -22,6 +22,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { adresseRetour } from "@/utils/adresseRetour";
+import { getApiErrorMessage } from '@/utils/apiError';
+import { erreurMotDePasse } from '@/utils/motDePasse';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import ImageUploader from '@/components/upload/ImageUploader';
@@ -56,6 +58,7 @@ type FormData = {
 
 const SignupPage = () => {
   const t = useTranslations('auth.register');
+  const tMotDePasse = useTranslations('auth.motDePasse');
   const locale = useLocale();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>({
@@ -146,10 +149,11 @@ const SignupPage = () => {
       newErrors.email = t('validation.emailInvalid');
     }
 
+    const erreurPassword = erreurMotDePasse(formData.password);
     if (!formData.password) {
       newErrors.password = t('validation.passwordRequired');
-    } else if (formData.password.length < 8) {
-      newErrors.password = t('validation.passwordTooShort');
+    } else if (erreurPassword) {
+      newErrors.password = tMotDePasse(erreurPassword);
     }
 
     if (!formData.confirmPassword) {
@@ -164,7 +168,7 @@ const SignupPage = () => {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [formData, resolvedGrade, t]);
+  }, [formData, resolvedGrade, t, tMotDePasse]);
 
   const handleNext = useCallback(() => {
     if (currentStep === 1 && validateStep1()) {
@@ -258,27 +262,9 @@ const SignupPage = () => {
 
       toast.success(t('messages.success'));
     } catch (error: unknown) {
-      const apiError = error as {
-        body?: { message?: string };
-        message?: string;
-        status?: number;
-      };
       console.error("Erreur lors de l'enregistrement :", error);
 
-      let errorMessage = t('messages.unexpected');
-
-      if (apiError.body?.message) {
-        errorMessage = apiError.body.message;
-      } else if (apiError.message) {
-        errorMessage = apiError.message;
-      } else if (apiError.status === 400) {
-        errorMessage = t('messages.invalidData');
-      } else if (apiError.status === 409) {
-        errorMessage = t('messages.emailInUse');
-      } else if (apiError.status === 500) {
-        errorMessage = t('messages.serverError');
-      }
-
+      const errorMessage = getApiErrorMessage(error, t('messages.unexpected'));
       setErrors({ submit: errorMessage });
       toast.error(errorMessage);
     } finally {
@@ -314,23 +300,25 @@ const SignupPage = () => {
           {errors.email && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.email}</p>}
         </div>
 
-        <div className="relative">
-          <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder={t('placeholders.password')}
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 pr-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none transition-colors rounded-md hover:bg-gray-100 dark:hover:bg-gray-800"
-            aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-          >
-            {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
-          </button>
+        <div>
+          <div className="relative">
+            <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder={t('placeholders.password')}
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 pr-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none transition-colors rounded-md hover:bg-gray-100 dark:hover:bg-gray-800"
+              aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+            >
+              {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+            </button>
+          </div>
           {errors.password && (
             <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.password}</p>
           )}
