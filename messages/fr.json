@@ -566,6 +566,7 @@
         "passwordTooShort": "Le mot de passe doit contenir au moins 8 caracteres",
         "confirmPasswordRequired": "Veuillez confirmer votre mot de passe",
         "passwordMismatch": "Les mots de passe ne correspondent pas",
+        "required": "Champ obligatoire",
         "gradeRequired": "Veuillez selectionner votre grade"
       },
       "messages": {

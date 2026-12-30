@@ -159,12 +159,23 @@ const SignupPage = () => {
     }
 
     if (formData.role === 'teacher' && !resolvedGrade) {
-      newErrors.grade = t('validation.gradeRequired');
+      newErrors.grade = formData.grade === t('grades.other')
+        ? t('validation.required')
+        : t('validation.gradeRequired');
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }, [formData, resolvedGrade, t]);
+
+  const validateStep2 = () => {
+    const newErrors: Record<string, string> = {};
+    (['firstName', 'lastName', 'university'] as const).forEach((field) => {
+      if (!formData[field]?.trim()) newErrors[field] = t('validation.required');
+    });
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleNext = useCallback(() => {
     if (currentStep === 1 && validateStep1()) {
@@ -206,6 +217,7 @@ const SignupPage = () => {
   };
 
   const handleSubmit = useCallback(async () => {
+    if (!validateStep2()) return;
     setIsSubmitting(true);
     try {
       if (formData.role === 'student') {
@@ -408,10 +420,10 @@ const SignupPage = () => {
                   value={customGrade}
                   onChange={(e) => setCustomGrade(e.target.value)}
                   placeholder={t('placeholders.customGrade')}
-                  className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+                  className={`w-full rounded-lg border ${errors.grade && !customGrade.trim() ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'} bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all`}
                 />
               )}
-              {errors.grade && <p className="text-red-500 dark:text-red-400 text-sm">{errors.grade}</p>}
+              {errors.grade && !resolvedGrade && <p className="text-red-500 dark:text-red-400 text-sm">{errors.grade}</p>}
             </motion.div>
           )}
         </AnimatePresence>
@@ -474,6 +486,7 @@ const SignupPage = () => {
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
+          <div>
           <div className="relative">
             <FaUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
@@ -481,9 +494,12 @@ const SignupPage = () => {
               placeholder={t('placeholders.firstName')}
               value={formData.firstName}
               onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+              className={`w-full rounded-lg border ${errors.firstName && !formData.firstName.trim() ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'} bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all`}
             />
           </div>
+            {errors.firstName && !formData.firstName.trim() && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.firstName}</p>}
+          </div>
+          <div>
           <div className="relative">
             <FaUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
@@ -491,8 +507,10 @@ const SignupPage = () => {
               placeholder={t('placeholders.lastName')}
               value={formData.lastName}
               onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+              className={`w-full rounded-lg border ${errors.lastName && !formData.lastName.trim() ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'} bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all`}
             />
+          </div>
+            {errors.lastName && !formData.lastName.trim() && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.lastName}</p>}
           </div>
         </div>
 
@@ -518,6 +536,7 @@ const SignupPage = () => {
               className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
             />
           </div>
+          <div>
           <div className="relative">
             <FaUniversity className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
@@ -525,8 +544,10 @@ const SignupPage = () => {
               placeholder={t('placeholders.university')}
               value={formData.university}
               onChange={(e) => setFormData({ ...formData, university: e.target.value })}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+              className={`w-full rounded-lg border ${errors.university && !formData.university.trim() ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'} bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all`}
             />
+          </div>
+            {errors.university && !formData.university.trim() && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.university}</p>}
           </div>
         </div>
 

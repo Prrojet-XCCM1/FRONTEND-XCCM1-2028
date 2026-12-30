@@ -566,6 +566,7 @@
         "passwordTooShort": "Password must contain at least 8 characters",
         "confirmPasswordRequired": "Please confirm your password",
         "passwordMismatch": "Passwords do not match",
+        "required": "Required field",
         "gradeRequired": "Please select your grade"
       },
       "messages": {
