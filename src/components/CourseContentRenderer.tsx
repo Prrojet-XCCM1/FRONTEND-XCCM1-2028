@@ -16,6 +16,7 @@ import { depuisAncienFormat } from '../utils/arbreEditeur';
 import Notion from '../extensions/Notion';
 import Exercice from '../extensions/Exercice';
 import Math from '../extensions/Math';
+import CodeBlockLecture from '../extensions/CodeBlockLecture';
 import { useTracking } from '../hooks/useTracking';
 
 interface CourseContentRendererProps {
@@ -105,7 +106,9 @@ const CourseContentRenderer: React.FC<CourseContentRendererProps> = ({ content, 
         editable: false,
         content: validContent,
         extensions: [
-            StarterKit,
+            // Le bloc de code de lecture montre aussi les tableaux
+            StarterKit.configure({ codeBlock: false }),
+            CodeBlockLecture,
             FontFamily.configure({
                 types: ['textStyle'],
             }),

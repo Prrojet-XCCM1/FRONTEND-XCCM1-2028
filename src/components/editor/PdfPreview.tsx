@@ -8,6 +8,7 @@ import { transformTiptapToCourseData } from '@/utils/courseTransformer';
 import { downloadCourseAsPDF } from '@/utils/DownloadPdf';
 import { downloadCourseAsDocx } from '@/utils/DownloadDocx';
 import type { NotionContentData } from '@/types/course';
+import { sansTitreRepete } from '@/utils/export/contenu';
 import { toast } from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 
@@ -454,7 +455,7 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
                                                                                                                 {notionData.title || notionLabel}
                                                                                                             </div>
                                                                                                             {notionData.content ? (
-                                                                                                                <CourseContentRenderer content={notionData.content} forceLight={true} />
+                                                                                                                <CourseContentRenderer content={sansTitreRepete(notionData.content, notionData.title)} forceLight={true} />
                                                                                                             ) : (
                                                                                                                 <ul className="list-disc pl-5">
                                                                                                                     <li className="text-sm italic">{notionData.plainText}</li>

@@ -52,6 +52,27 @@ Each run creates a course with a new title, so the scenario can be replayed on t
 every step are in `test-results/`; after a failure, `npx playwright show-report` also shows the trace. If Groq
 refuses (key, quota, retired model), the failure message shows what the page displays instead of the answer.
 
+## Course exports
+
+The course reader and its "Download" button share the same course content (TipTap JSON). Tables are stored as a code
+block with the language `tableau` (one row per line, cells separated by ` | `, a `---` line after the headers), as
+in the backend and the LLM service; `src/utils/export/tableau.ts` reads them.
+
+- Reader: `src/extensions/CodeBlockLecture.ts` shows a `tableau` block as a real table, other code blocks as `pre`.
+- PDF: `src/utils/export/CoursPdf.tsx`, with `@react-pdf/renderer`, loaded only when someone downloads. Cover,
+  table of contents with page numbers (the document is laid out twice), footer, code wrapped at the column width,
+  tables, formulas, images. A title, or a sentence ending with `:`, stays on the same page as the short block after
+  it. Fonts: DejaVu Sans Condensed and DejaVu Sans Mono in `public/fonts/dejavu/` (free license in that folder),
+  for accents, arrows and symbols.
+- Word: `src/utils/DownloadDocx.tsx` writes an HTML document that Word opens (`.doc`), built by
+  `src/utils/export/html.ts`.
+- A heading at the top of a notion that repeats its title is not shown (`sansTitreRepete` in
+  `src/utils/export/contenu.ts`).
+
+`e2e/exports.spec.ts` checks the reader, the PDF (portrait and landscape) and the Word file on the course
+"Introduction à Python", whose first notion is replaced in the backend's answer by generated-like content (nothing is
+written to the database). About 20 seconds: `npm run e2e -- e2e/exports.spec.ts`.
+
 ## Deployment
 
 The site is deployed on Vercel. Project variables: `NEXT_PUBLIC_API_BASE_URL` (the backend's public address) and

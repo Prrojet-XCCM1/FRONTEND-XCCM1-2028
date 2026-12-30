@@ -585,7 +585,36 @@ body {
 }
 
 .prose pre {
-  @apply bg-gray-900 text-gray-100 p-4 rounded-xl overflow-x-auto my-4 font-mono text-sm;
+  @apply bg-gray-900 text-gray-100 p-4 rounded-xl overflow-x-auto my-4 font-mono text-sm leading-relaxed;
+}
+
+/* Le code d'un bloc de code garde les couleurs du bloc */
+.prose pre code {
+  @apply bg-transparent p-0 rounded-none text-inherit;
+  font-size: inherit;
+}
+
+/* Les tableaux du cours (blocs « tableau », voir extensions/CodeBlockLecture.ts) */
+.tableau-cours {
+  @apply my-4 overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700;
+}
+.tableau-cours table {
+  @apply w-full border-collapse text-sm;
+}
+.tableau-cours th,
+.tableau-cours td {
+  @apply border-b border-gray-200 dark:border-gray-700 px-3 py-2 text-left align-top;
+  white-space: pre-line;
+}
+.tableau-cours th + th,
+.tableau-cours td + td {
+  @apply border-l;
+}
+.tableau-cours thead th {
+  @apply bg-gray-50 dark:bg-gray-800 font-semibold text-gray-900 dark:text-gray-100;
+}
+.tableau-cours tbody tr:last-child td {
+  @apply border-b-0;
 }
 
 .prose a {

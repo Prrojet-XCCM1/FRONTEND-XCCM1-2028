@@ -21,6 +21,7 @@ import { useEnrollment } from '@/hooks/useEnrollment';
 import { useTranslations } from 'next-intl';
 import { afficherCours } from '@/lib/coursAffiche';
 import { extractTextFromContent } from '@/utils/lectureCours';
+import { sansTitreRepete } from '@/utils/export/contenu';
 
 interface CourseProps {
   courseData: CourseData;
@@ -82,7 +83,7 @@ const renderParagraphNotions = (subItems?: SubItem[]) => {
               {notionData.title || notionLabel}
             </div>
             {notionData.content ? (
-              <CourseContentRenderer content={notionData.content} notionTitle={notionData.title || notionLabel} />
+              <CourseContentRenderer content={sansTitreRepete(notionData.content, notionData.title)} notionTitle={notionData.title || notionLabel} />
             ) : notionData.plainText ? (
               <p className="text-[16px] leading-relaxed text-gray-700 dark:text-gray-300">{notionData.plainText}</p>
             ) : null}
