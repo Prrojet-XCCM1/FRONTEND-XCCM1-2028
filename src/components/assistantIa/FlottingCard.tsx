@@ -16,6 +16,9 @@ import ReactMarkdown from 'react-markdown';
 
 /** Conversation en cours, reprise après un rechargement de la page. */
 const CONVERSATION_KEY = 'xccm-chatbot-conversation';
+/** Taille de la fenêtre sur un ordinateur (w-[400px] h-[550px]) : elle doit tenir entière dans l'écran. */
+const LARGEUR = 400;
+const HAUTEUR = 550;
 /** Messages précédents envoyés au chatbot par un visiteur : sans compte, rien n'est enregistré. */
 const VISITOR_HISTORY = 6;
 
@@ -75,7 +78,8 @@ export default function AIChatWidget() {
       const mobile = window.innerWidth < 768;
       setIsMobile(mobile);
       if (!mobile) {
-        setPosition({ x: 20, y: window.innerHeight - 520 });
+        // Au-dessus du bouton rond, sans dépasser du bas de l'écran
+        setPosition({ x: 20, y: Math.max(10, window.innerHeight - HAUTEUR - 80) });
         setButtonPosition({ x: 20, y: window.innerHeight - 70 });
       } else {
         // Sur un téléphone aussi, en bas à gauche : en haut à gauche, il cachait le logo et le menu
@@ -214,8 +218,8 @@ export default function AIChatWidget() {
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (isDragging && !isMobile) {
-      const newX = Math.max(10, Math.min(e.clientX - dragOffset.current.x, window.innerWidth - 370));
-      const newY = Math.max(10, Math.min(e.clientY - dragOffset.current.y, window.innerHeight - 490));
+      const newX = Math.max(10, Math.min(e.clientX - dragOffset.current.x, window.innerWidth - LARGEUR - 10));
+      const newY = Math.max(10, Math.min(e.clientY - dragOffset.current.y, window.innerHeight - HAUTEUR - 10));
       setPosition({ x: newX, y: newY });
     }
     if (isButtonDragging && !isMobile) {
@@ -298,7 +302,9 @@ export default function AIChatWidget() {
         question: trimmedInput,
         user_role: userRole,
         page,
-        course: cours && !sansCours ? { title: cours.titre, location: cours.endroit, text: cours.texte } : undefined,
+        course: cours && !sansCours
+          ? { title: cours.titre, location: cours.endroit, text: cours.texte, editing: Boolean(cours.edition) }
+          : undefined,
         conversation_id: (token && conversationId) || undefined,
         conversation_history: precedents,
       }, token ?? undefined);
@@ -356,9 +362,9 @@ export default function AIChatWidget() {
     }
   };
 
-  /** Questions proposées sous la saisie : sur le passage lu, sinon selon le rôle. */
+  /** Questions proposées sous la saisie : sur le passage lu ou écrit, sinon selon le rôle. */
   const suggestions: string[] = cours && !sansCours
-    ? t.raw('suggestions.course')
+    ? t.raw(cours.edition ? 'suggestions.editing' : 'suggestions.course')
     : t.raw(`suggestions.${token ? userRole : 'visitor'}`);
 
   return (
@@ -534,8 +540,9 @@ export default function AIChatWidget() {
             {cours && (
               <div className="mb-2 flex items-center gap-2 text-[11px] text-gray-600 dark:text-gray-300">
                 <BookOpen size={14} className="shrink-0 text-purple-500" />
-                <span className="min-w-0 flex-1 truncate" title={sansCours ? undefined : (cours.endroit || cours.titre)}>
-                  {sansCours ? t('course.hidden') : t('course.seen', { place: cours.endroit || cours.titre })}
+                {/* L'élément le plus précis ; le chemin entier au survol */}
+                <span className="min-w-0 flex-1 truncate" title={sansCours ? undefined : [cours.titre, cours.endroit].filter(Boolean).join(' › ')}>
+                  {sansCours ? t('course.hidden') : t('course.seen', { place: cours.endroit.split(' › ').at(-1) || cours.titre })}
                 </span>
                 <button
                   type="button"

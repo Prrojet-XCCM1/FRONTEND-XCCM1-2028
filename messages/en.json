@@ -34,11 +34,16 @@
         "Explain this passage",
         "Give me an example",
         "Summarize this passage"
+      ],
+      "editing": [
+        "Suggest an introduction for this part",
+        "Proofread this passage",
+        "Suggest an exercise on this passage"
       ]
     },
     "course": {
-      "seen": "The assistant sees this passage: {place}",
-      "hide": "Stop showing it the course",
+      "seen": "The assistant sees: {place}",
+      "hide": "Hide it",
       "hidden": "The assistant does not see the course.",
       "show": "Show it"
     }

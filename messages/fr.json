@@ -34,11 +34,16 @@
         "Explique-moi ce passage",
         "Donne-moi un exemple",
         "Résume ce passage"
+      ],
+      "editing": [
+        "Propose une introduction pour cette partie",
+        "Relis ce passage et corrige-le",
+        "Propose un exercice sur ce passage"
       ]
     },
     "course": {
-      "seen": "L'assistant voit ce passage : {place}",
-      "hide": "Ne plus lui montrer le cours",
+      "seen": "L'assistant voit : {place}",
+      "hide": "Le cacher",
       "hidden": "L'assistant ne voit pas le cours.",
       "show": "Le lui montrer"
     }

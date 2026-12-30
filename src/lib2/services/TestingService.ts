@@ -7,22 +7,6 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class TestingService {
     /**
-     * Test du coordinateur d'agents
-     * Teste le coordinateur d'agents
-     * @returns any Statut du coordinateur
-     * @throws ApiError
-     */
-    public static getTestCoordinator(): CancelablePromise<{
-        agents?: Array<string>;
-        agents_count?: number;
-        status?: string;
-    }> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/test-coordinator',
-        });
-    }
-    /**
      * Endpoint de test simple sans async
      * Endpoint de test simple sans async
      * @param body

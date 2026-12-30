@@ -13,7 +13,6 @@ export class HealthService {
      * @throws ApiError
      */
     public static getHealth(): CancelablePromise<{
-        agents_count?: number;
         service?: string;
         status?: string;
         timestamp?: string;
@@ -30,9 +29,7 @@ export class HealthService {
      * @throws ApiError
      */
     public static getStatus(): CancelablePromise<{
-        agents_ready?: number;
         llm_provider?: string;
-        redis_connected?: boolean;
         status?: string;
         timestamp?: string;
         version?: string;

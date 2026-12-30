@@ -95,6 +95,7 @@ import CollaboratorsPanel from './CollaboratorsPanel';
 import { getAuthToken } from '@/utils/authHelpers';
 import { ApiError } from '@/lib/core/ApiError';
 import AIGenerateCourseModal from './AIGenerateCourseModal';
+import { useCoursPourChatbot } from './useCoursPourChatbot';
 import {
   AI_GENERATION_OPEN_MODAL_EVENT,
   consumeAIGenerationModalOpenRequest,
@@ -164,6 +165,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
   // State to store editor instance
   const [editorInstance, setEditorInstance] = useState<Editor | null>(null);
+  // Le chatbot voit la partie du cours où se trouve le curseur : il peut aider à l'écrire
+  useCoursPourChatbot(editorInstance, courseTitle);
 
   // Enregistrement élément par élément. modeArbre : vrai si le serveur garde les cours dans Couchbase, faux s'il
   // ne sait enregistrer que le cours entier (PostgreSQL), null tant qu'aucun cours n'est ouvert.

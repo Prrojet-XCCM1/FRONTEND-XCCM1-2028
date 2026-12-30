@@ -43,6 +43,11 @@ E2E_API=http://localhost:8080 E2E_MOT_DE_PASSE=<the backend's COUCHBASE_SEED_PAS
 | `E2E_ENSEIGNANT`, `E2E_ETUDIANT` | accounts used (teacher, student) | `enseignant@xccm1.test`, `etudiant@xccm1.test` |
 | `E2E_CHROME` | an installed Chrome, instead of Playwright's Chromium | |
 
+`e2e/chatbot.spec.ts` checks what the chatbot widget sends: the passage on the screen in the course reader, the part
+of the plan where the cursor is in the editor, nothing elsewhere. The chatbot is never called: the scenario answers in
+its place, so it needs neither the chatbot nor the LLM service, only the backend on the seed data (it opens the course
+"Introduction à Python"). About 30 seconds: `npm run e2e -- e2e/chatbot.spec.ts`.
+
 Each run creates a course with a new title, so the scenario can be replayed on the same database. Screenshots of
 every step are in `test-results/`; after a failure, `npx playwright show-report` also shows the trace. If Groq
 refuses (key, quota, retired model), the failure message shows what the page displays instead of the answer.

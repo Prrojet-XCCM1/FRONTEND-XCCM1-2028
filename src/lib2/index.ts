@@ -7,8 +7,6 @@ export { CancelablePromise, CancelError } from './core/CancelablePromise';
 export { OpenAPI } from './core/OpenAPI';
 export type { OpenAPIConfig } from './core/OpenAPI';
 
-export { AgentRequest } from './models/AgentRequest';
-
 export { ChatService } from './services/ChatService';
 export { HealthService } from './services/HealthService';
 export { InformationService } from './services/InformationService';

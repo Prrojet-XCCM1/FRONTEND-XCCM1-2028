@@ -21,8 +21,8 @@ export class ChatService {
             user_role: 'student' | 'teacher' | 'admin';
             /** Page ouverte, sans la langue ni les paramètres, sauf l'onglet de l'espace enseignant (?tab=...). */
             page?: string;
-            /** Le passage de cours lu à l'écran : le chatbot s'en sert quand la question en parle. */
-            course?: { title: string; location: string; text: string };
+            /** Le passage de cours lu à l'écran, ou écrit dans l'éditeur (editing) : le chatbot s'en sert quand la question en parle. */
+            course?: { title: string; location: string; text: string; editing?: boolean };
             /** Conversation à continuer, avec un jeton seulement. */
             conversation_id?: string;
             /** Sans jeton : les messages précédents. */
