@@ -17,12 +17,12 @@ export class ChatService {
      */
     public static postChat(
         body: {
-            course_context?: string;
-            difficulty_level?: 'beginner' | 'intermediate' | 'advanced';
-            discipline: 'mathematics' | 'physics' | 'computer_science' | 'life_sciences' | 'databases' | 'artificial_intelligence' | 'general';
             question: string;
-            user_id?: string;
             user_role: 'student' | 'teacher' | 'admin';
+            /** Page ouverte, sans la langue ni les paramètres, sauf l'onglet de l'espace enseignant (?tab=...). */
+            page?: string;
+            /** Le passage de cours lu à l'écran : le chatbot s'en sert quand la question en parle. */
+            course?: { title: string; location: string; text: string };
             /** Conversation à continuer, avec un jeton seulement. */
             conversation_id?: string;
             /** Sans jeton : les messages précédents. */
@@ -32,10 +32,6 @@ export class ChatService {
     ): CancelablePromise<{
         agent_type?: string;
         answer?: string;
-        confidence_score?: number;
-        follow_up_questions?: Array<string>;
-        sources?: Array<string>;
-        suggested_resources?: Array<string>;
         /** Conversation où l'échange est enregistré. Absente sans jeton, ou si le backend n'a pas répondu. */
         conversation_id?: string | null;
     }> {

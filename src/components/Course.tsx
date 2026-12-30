@@ -19,6 +19,8 @@ import confetti from 'canvas-confetti';
 import TeacherLink from '@/components/TeacherLink';
 import { useEnrollment } from '@/hooks/useEnrollment';
 import { useTranslations } from 'next-intl';
+import { afficherCours } from '@/lib/coursAffiche';
+import { extractTextFromContent } from '@/utils/lectureCours';
 
 interface CourseProps {
   courseData: CourseData;
@@ -99,6 +101,43 @@ const renderParagraph = (paragraph: Paragraph) => (
     {renderParagraphNotions(paragraph.subItems)}
   </div>
 );
+
+type ExerciceLu = NonNullable<Section['exercises']>[number];
+
+/** Un titre et le texte qui le suit, sans les lignes vides. */
+const bloc = (...lignes: (string | undefined)[]) => lignes.map(l => l?.trim()).filter(Boolean).join('\n');
+
+/** Le texte d'une étape du lecteur, tel qu'il est à l'écran, pour le chatbot. Jamais les bonnes réponses. */
+const texteDeLEtape = (
+  type: Step['type'], courseData: CourseData, section?: Section, chapter?: Chapter, paragraph?: Paragraph,
+  exercices: ExerciceLu[] = [],
+): string => {
+  switch (type) {
+    case 'section_intro':
+      return bloc(section?.title, section?.introduction);
+    case 'chapter_intro':
+      return bloc(chapter?.title, chapter?.introduction);
+    case 'paragraph':
+      if (!paragraph) return '';
+      return bloc(
+        paragraph.section?.title, paragraph.section?.introduction,
+        paragraph.title, paragraph.introduction, extractTextFromContent(paragraph.content),
+        ...(paragraph.subItems ?? []).map(item => {
+          if (item.type !== 'notion') return '';
+          const notion = item.data;
+          return typeof notion === 'string' ? notion : bloc(notion.title, notion.plainText);
+        }),
+      );
+    case 'exercise_level':
+      return bloc(...exercices.map(e => bloc(
+        `Exercice : ${e.title}`, extractTextFromContent(e.content),
+        ...(e.questions ?? []).map((q, i) => bloc(`Question ${i + 1} : ${q.text}`,
+          q.options?.length ? `Choix : ${q.options.join(' ; ')}` : '')),
+      )));
+    case 'conclusion':
+      return bloc('Fin du cours', courseData.conclusion);
+  }
+};
 
 /** Le paragraphe, dans la section qui le contient s'il y en a une. */
 const renderSousSection = (paragraph: Paragraph) => {
@@ -233,6 +272,26 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
     if (currentExerciseLevel === 'section' && section) return (section.exercises || (section.exercise ? [section.exercise] : []));
     return [];
   };
+
+  // Le chatbot lit ce qui est à l'écran : il peut l'expliquer quand la question en parle
+  useEffect(() => {
+    if (!currentStep) return;
+    const endroit = currentStep.type === 'conclusion'
+      ? 'Fin du cours'
+      : [section?.title, chapter?.title, currentStep.type === 'paragraph' ? paragraph?.section?.title : undefined,
+        currentStep.type === 'paragraph' ? paragraph?.title : undefined,
+        currentStep.type === 'exercise_level' ? 'Exercices' : undefined]
+        .map(titre => titre?.trim()).filter(Boolean).join(' › ');
+    afficherCours({
+      titre: courseData.title,
+      endroit,
+      texte: texteDeLEtape(currentStep.type, courseData, section, chapter, paragraph, getExercisesAtCurrentLevel()),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseData, currentStepIndex, steps]);
+
+  // Hors du lecteur, le chatbot ne voit plus de cours
+  useEffect(() => () => afficherCours(null), []);
 
   const isCurrentStepCompleted = (): boolean => {
     if (!showExercise) return true;

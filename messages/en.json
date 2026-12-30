@@ -7,7 +7,41 @@
     "deleteConversation": "Delete “{title}”",
     "confirmDelete": "Delete the conversation “{title}”?",
     "deleteError": "The conversation could not be deleted. Try again.",
-    "notSaved": "This exchange was not saved in your history."
+    "notSaved": "This exchange was not saved in your history.",
+    "tryThese": "Try:",
+    "suggestions": {
+      "visitor": [
+        "What is XCCM for?",
+        "How do I create an account?",
+        "How do I find a course?"
+      ],
+      "student": [
+        "How do I enroll in a course?",
+        "How do I join a class?",
+        "Where can I see my grades?"
+      ],
+      "teacher": [
+        "How do I create a course?",
+        "How do I publish my course?",
+        "How can several people write a course?"
+      ],
+      "admin": [
+        "How do I add a teacher?",
+        "How do I delete a course?",
+        "What is a class for?"
+      ],
+      "course": [
+        "Explain this passage",
+        "Give me an example",
+        "Summarize this passage"
+      ]
+    },
+    "course": {
+      "seen": "The assistant sees this passage: {place}",
+      "hide": "Stop showing it the course",
+      "hidden": "The assistant does not see the course.",
+      "show": "Show it"
+    }
   },
   "languageSwitcher": {
     "label": "Choose language",

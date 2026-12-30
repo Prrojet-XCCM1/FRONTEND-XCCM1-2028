@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { X, Send, Bot, Loader2, Maximize2, Minimize2, Square, History, SquarePen, Trash2, ArrowLeft } from 'lucide-react';
+import { X, Send, Bot, Loader2, Maximize2, Minimize2, Square, History, SquarePen, Trash2, ArrowLeft, BookOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { usePathname } from '@/i18n/navigation';
+import { useCoursAffiche } from '@/lib/coursAffiche';
 import { ChatService } from '@/lib2/services/ChatService';
 import { CancelError } from '@/lib2/core/CancelablePromise';
 import { ApiError } from '@/lib2/core/ApiError';
@@ -25,20 +27,13 @@ interface Message {
   local?: boolean;
   /** Personne connectée, mais le chatbot n'a pas pu enregistrer l'échange. */
   notSaved?: boolean;
-  metadata?: {
-    agent_type?: string;
-    confidence_score?: number;
-    follow_up_questions?: string[];
-    sources?: string[];
-    suggested_resources?: string[];
-  };
 }
 
 /** Accueil d'un visiteur ; une personne connectée est saluée par son prénom. */
 const ACCUEIL_VISITEUR: Message = {
   role: 'assistant',
   local: true,
-  content: 'Bonjour ! Je suis votre assistant éducatif XCCM. Posez-moi une question sur les mathématiques, physique, informatique, ou d\'autres disciplines.',
+  content: 'Bonjour ! Je suis l\'assistant de XCCM. Je peux vous expliquer une notion de cours, ou vous guider sur la plateforme : créer un compte, trouver un cours, rejoindre une classe…',
 };
 
 export default function AIChatWidget() {
@@ -58,7 +53,11 @@ export default function AIChatWidget() {
   const [photoUrl, setPhotoUrl] = useState<string>('/images/pp.jpeg');
   const [userName, setUserName] = useState<string>('');
   const [userRole, setUserRole] = useState<'student' | 'teacher' | 'admin'>('student');
-  const [selectedDiscipline, setSelectedDiscipline] = useState<string>('general');
+  /** Page ouverte, sans la langue : le chatbot sait où est la personne. */
+  const pathname = usePathname();
+  /** Passage du cours lu à l'écran, envoyé avec la question ; la personne peut le cacher. */
+  const cours = useCoursAffiche();
+  const [sansCours, setSansCours] = useState(false);
   const [position, setPosition] = useState({ x: 20, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [buttonPosition, setButtonPosition] = useState({ x: 20, y: 0 });
@@ -290,12 +289,16 @@ export default function AIChatWidget() {
 
     setIsLoading(true);
 
+    // L'onglet de l'espace enseignant est dans l'adresse ; les autres paramètres (jetons d'invitation...) restent ici
+    const onglet = pathname === '/profdashboard' ? new URLSearchParams(window.location.search).get('tab') : null;
+    const page = onglet ? `${pathname}?tab=${encodeURIComponent(onglet)}` : pathname;
+
     try {
-      // Appeler l'API via le service généré
       const request = ChatService.postChat({
         question: trimmedInput,
         user_role: userRole,
-        discipline: selectedDiscipline as any,
+        page,
+        course: cours && !sansCours ? { title: cours.titre, location: cours.endroit, text: cours.texte } : undefined,
         conversation_id: (token && conversationId) || undefined,
         conversation_history: precedents,
       }, token ?? undefined);
@@ -314,30 +317,9 @@ export default function AIChatWidget() {
           role: 'assistant',
           content: answer || 'Désolé, je n\'ai pas pu générer de réponse.',
           notSaved: Boolean(token) && !response.conversation_id,
-          metadata: {
-            agent_type: response.agent_type,
-            confidence_score: response.confidence_score,
-            follow_up_questions: response.follow_up_questions,
-            sources: response.sources,
-            suggested_resources: response.suggested_resources,
-          }
         };
         return newMessages;
       });
-
-      // Suggérer des questions de suivi si disponibles
-      if (response.follow_up_questions && response.follow_up_questions.length > 0) {
-        setTimeout(() => {
-          setMessages(prev => [...prev, {
-            role: 'assistant',
-            local: true,
-            content: 'Vous pourriez aussi me demander :',
-            metadata: {
-              follow_up_questions: response.follow_up_questions
-            }
-          }]);
-        }, 500);
-      }
 
     } catch (error) {
       // Only log non-cancellation errors to console
@@ -374,26 +356,10 @@ export default function AIChatWidget() {
     }
   };
 
-  const handleQuickQuestion = (question: string) => {
-    setInput(question);
-    // Déclencher l'envoi après un court délai
-    setTimeout(() => {
-      const sendButton = document.querySelector('button[onClick*="handleSend"]');
-      if (sendButton) {
-        (sendButton as HTMLElement).click();
-      }
-    }, 100);
-  };
-
-  const disciplines = [
-    { value: 'mathematics', label: 'Mathématiques' },
-    { value: 'physics', label: 'Physique' },
-    { value: 'computer_science', label: 'Informatique' },
-    { value: 'life_sciences', label: 'Sciences de la vie' },
-    { value: 'databases', label: 'Bases de données' },
-    { value: 'artificial_intelligence', label: 'Intelligence Artificielle' },
-    { value: 'general', label: 'Général' },
-  ];
+  /** Questions proposées sous la saisie : sur le passage lu, sinon selon le rôle. */
+  const suggestions: string[] = cours && !sansCours
+    ? t.raw('suggestions.course')
+    : t.raw(`suggestions.${token ? userRole : 'visitor'}`);
 
   return (
     <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 9999 }}>
@@ -500,24 +466,6 @@ export default function AIChatWidget() {
             </div>
           </div>
 
-          {/* Sélecteur de discipline (optionnel) */}
-          <div className="px-4 pt-3 pb-2 border-b border-purple-100 dark:border-gray-700 bg-white dark:bg-gray-900">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-gray-600 dark:text-gray-300">Discipline :</span>
-              <select
-                value={selectedDiscipline}
-                onChange={(e) => setSelectedDiscipline(e.target.value)}
-                className="text-xs bg-gray-50 dark:bg-gray-800 border border-purple-200 dark:border-gray-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-purple-500"
-              >
-                {disciplines.map((disc) => (
-                  <option key={disc.value} value={disc.value}>
-                    {disc.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
           {showHistory && (
             <div className="flex-1 overflow-y-auto p-3 bg-purple-50/20 dark:bg-gray-800/40">
               <h4 className="px-1 pb-2 text-xs font-bold uppercase text-gray-500 dark:text-gray-400">{t('history')}</h4>
@@ -572,42 +520,6 @@ export default function AIChatWidget() {
                         <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{t('notSaved')}</p>
                       )}
 
-                      {/* Métadonnées de la réponse */}
-                      {msg.metadata && (
-                        <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
-                          {msg.metadata.agent_type && (
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
-                              <span className="font-medium">Agent :</span> {msg.metadata.agent_type}
-                            </div>
-                          )}
-                          {msg.metadata.confidence_score && (
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
-                              <span className="font-medium">Confiance :</span>
-                              {(msg.metadata.confidence_score * 100).toFixed(1)}%
-                            </div>
-                          )}
-
-                          {/* Questions de suivi */}
-                          {msg.metadata.follow_up_questions && msg.metadata.follow_up_questions.length > 0 && (
-                            <div className="mt-2">
-                              <div className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">
-                                Questions suggérées :
-                              </div>
-                              <div className="flex flex-wrap gap-1">
-                                {msg.metadata.follow_up_questions.slice(0, 3).map((q, i) => (
-                                  <button
-                                    key={i}
-                                    onClick={() => handleQuickQuestion(q)}
-                                    className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors"
-                                  >
-                                    {q.length > 30 ? `${q.substring(0, 30)}...` : q}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </>
                   )}
                 </div>
@@ -618,6 +530,22 @@ export default function AIChatWidget() {
 
           {/* Saisie */}
           <div className={`p-4 border-t border-purple-100 dark:border-gray-700 bg-white dark:bg-gray-900 ${isMobile ? 'pb-6 rounded-b-3xl' : 'rounded-b-2xl'}`}>
+            {/* Le passage de cours envoyé avec la question : la personne le voit, et peut le cacher */}
+            {cours && (
+              <div className="mb-2 flex items-center gap-2 text-[11px] text-gray-600 dark:text-gray-300">
+                <BookOpen size={14} className="shrink-0 text-purple-500" />
+                <span className="min-w-0 flex-1 truncate" title={sansCours ? undefined : (cours.endroit || cours.titre)}>
+                  {sansCours ? t('course.hidden') : t('course.seen', { place: cours.endroit || cours.titre })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSansCours(!sansCours)}
+                  className="shrink-0 text-purple-600 dark:text-purple-400 hover:underline"
+                >
+                  {sansCours ? t('course.show') : t('course.hide')}
+                </button>
+              </div>
+            )}
             <div className="flex gap-2">
               <input
                 type="text"
@@ -651,12 +579,8 @@ export default function AIChatWidget() {
 
             {/* Suggestions rapides */}
             <div className="mt-3 flex flex-wrap gap-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400">Essayez :</span>
-              {[
-                "Explique-moi le théorème de Pythagore",
-                "Qu'est-ce qu'une base de données ?",
-                "Donne-moi un exemple de code Python"
-              ].map((suggestion, idx) => (
+              <span className="text-xs text-gray-500 dark:text-gray-400">{t('tryThese')}</span>
+              {suggestions.map((suggestion, idx) => (
                 <button
                   key={idx}
                   onClick={() => setInput(suggestion)}

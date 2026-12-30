@@ -7,7 +7,41 @@
     "deleteConversation": "Supprimer « {title} »",
     "confirmDelete": "Supprimer la conversation « {title} » ?",
     "deleteError": "La conversation n'a pas pu être supprimée. Réessayez.",
-    "notSaved": "Cet échange n'a pas été enregistré dans votre historique."
+    "notSaved": "Cet échange n'a pas été enregistré dans votre historique.",
+    "tryThese": "Essayez :",
+    "suggestions": {
+      "visitor": [
+        "À quoi sert XCCM ?",
+        "Comment créer un compte ?",
+        "Comment trouver un cours ?"
+      ],
+      "student": [
+        "Comment m'inscrire à un cours ?",
+        "Comment rejoindre une classe ?",
+        "Où voir mes notes ?"
+      ],
+      "teacher": [
+        "Comment créer un cours ?",
+        "Comment publier mon cours ?",
+        "Comment écrire un cours à plusieurs ?"
+      ],
+      "admin": [
+        "Comment ajouter un enseignant ?",
+        "Comment supprimer un cours ?",
+        "À quoi sert une classe ?"
+      ],
+      "course": [
+        "Explique-moi ce passage",
+        "Donne-moi un exemple",
+        "Résume ce passage"
+      ]
+    },
+    "course": {
+      "seen": "L'assistant voit ce passage : {place}",
+      "hide": "Ne plus lui montrer le cours",
+      "hidden": "L'assistant ne voit pas le cours.",
+      "show": "Le lui montrer"
+    }
   },
   "languageSwitcher": {
     "label": "Choisir la langue",
