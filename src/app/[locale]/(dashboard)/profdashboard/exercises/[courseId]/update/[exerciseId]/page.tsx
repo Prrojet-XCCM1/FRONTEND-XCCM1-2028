@@ -33,11 +33,14 @@ import {
 } from 'lucide-react';
 
 import { useExercise } from '@/hooks/useExercise';
+import { useLocale, useTranslations } from 'next-intl';
 import { Exercise, Question, QuestionType, ApiResponse, UpdateExerciseDto, UpdateQuestionDto } from '@/types/exercise';
 
 export default function UpdateExercisePage() {
   const params = useParams();
   const router = useRouter();
+  const t = useTranslations('teacherDashboard.exerciseUpdate');
+  const locale = useLocale();
 
   const paramId = parseInt(params.courseId as string);
   const exerciseId = parseInt(params.exerciseId as string);
@@ -99,33 +102,33 @@ export default function UpdateExercisePage() {
     const errors: string[] = [];
 
     if (!localExercise?.title?.trim()) {
-      errors.push('Le titre est requis');
+      errors.push(t('validation.titleRequired'));
     }
 
     if (questions.length === 0) {
-      errors.push('Ajoutez au moins une question');
+      errors.push(t('validation.addQuestion'));
     } else {
       questions.forEach((q, index) => {
         const questionNumber = index + 1;
 
         // Validation du texte de la question
         if (!q.text?.trim()) {
-          errors.push(`Question ${questionNumber}: L'énoncé est requis`);
+          errors.push(t('validation.textRequired', { number: questionNumber }));
         }
 
         // Validation des points
         if (!q.points || q.points <= 0) {
-          errors.push(`Question ${questionNumber}: Les points doivent être positifs`);
+          errors.push(t('validation.pointsPositive', { number: questionNumber }));
         }
 
         // Validation spécifique aux questions à choix multiple
         if (q.type === 'MULTIPLE_CHOICE') {
           if (!q.options || q.options.length < 2) {
-            errors.push(`Question ${questionNumber}: Au moins 2 options sont requises`);
+            errors.push(t('validation.twoOptions', { number: questionNumber }));
           } else {
             q.options.forEach((opt, optIndex) => {
               if (!opt?.trim()) {
-                errors.push(`Question ${questionNumber}: L'option ${optIndex + 1} ne peut pas être vide`);
+                errors.push(t('validation.optionEmpty', { number: questionNumber, option: optIndex + 1 }));
               }
             });
           }
@@ -136,19 +139,19 @@ export default function UpdateExercisePage() {
     // Validation du score total
     const totalPoints = questions.reduce((sum, q) => sum + (q.points || 0), 0);
     if (localExercise && totalPoints > localExercise.maxScore) {
-      errors.push(`Total des points (${totalPoints}) dépasse le score maximum (${localExercise.maxScore})`);
+      errors.push(t('validation.totalTooHigh', { total: totalPoints, max: localExercise.maxScore }));
     }
 
     // Vérifier la cohérence des scores si exercice déjà noté
     if (localExercise?.submissionCount && localExercise.submissionCount > 0) {
       if (totalPoints !== localExercise.maxScore) {
-        errors.push('Attention: Changer le score maximum affectera les notations existantes');
+        errors.push(t('validation.maxScoreWarning'));
       }
     }
 
     setValidationErrors(errors);
     return { valid: errors.length === 0, errors };
-  }, [localExercise, questions]);
+  }, [localExercise, questions, t]);
 
   // Validation automatique à chaque changement
   useEffect(() => {
@@ -191,7 +194,7 @@ export default function UpdateExercisePage() {
 
   const removeQuestion = (index: number) => {
     if (questions.length <= 1) {
-      toast.error('Un exercice doit avoir au moins une question');
+      toast.error(t('toast.atLeastOneQuestion'));
       return;
     }
 
@@ -246,7 +249,7 @@ export default function UpdateExercisePage() {
       setQuestions(newQuestions);
       setHasUnsavedChanges(true);
     } else {
-      toast.error('Une question à choix multiple doit avoir au moins 2 options');
+      toast.error(t('toast.atLeastTwoOptions'));
     }
   };
 
@@ -261,13 +264,13 @@ export default function UpdateExercisePage() {
 
   const handleSave = async () => {
     if (!localExercise || !exerciseId) {
-      toast.error('Données d\'exercice manquantes');
+      toast.error(t('toast.missingData'));
       return;
     }
 
     const validation = validateInRealTime();
     if (!validation.valid) {
-      toast.error('Veuillez corriger les erreurs avant de sauvegarder');
+      toast.error(t('toast.fixErrors'));
       return;
     }
 
@@ -296,7 +299,7 @@ export default function UpdateExercisePage() {
       const result = await update(updateData);
 
       if (result.success) {
-        toast.success(result.message || '✅ Exercice mis à jour avec succès');
+        toast.success(result.message || t('toast.updated'));
         setHasUnsavedChanges(false);
         setValidationErrors([]);
 
@@ -305,18 +308,18 @@ export default function UpdateExercisePage() {
           router.push(`/profdashboard/exercises/${paramId}/view/${exerciseId}`);
         }, 1500);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la mise à jour');
+        toast.error(result.message || t('toast.updateError'));
       }
 
     } catch (error: any) {
       console.error('❌ Erreur de sauvegarde:', error);
-      toast.error(`Erreur: ${error.message || 'Erreur inconnue lors de la sauvegarde'}`);
+      toast.error(t('toast.saveError', { message: error.message || t('toast.unknownSaveError') }));
     }
   };
 
   const handleCancel = () => {
     if (hasUnsavedChanges) {
-      if (!confirm('Vous avez des modifications non enregistrées. Voulez-vous vraiment annuler ?')) {
+      if (!confirm(t('confirmCancel'))) {
         return;
       }
     }
@@ -333,7 +336,7 @@ export default function UpdateExercisePage() {
       setQuestions(exercise.questions || []);
       setHasUnsavedChanges(false);
       setValidationErrors([]);
-      toast.success('Modifications réinitialisées');
+      toast.success(t('toast.reset'));
     }
   };
 
@@ -344,11 +347,11 @@ export default function UpdateExercisePage() {
   };
 
   const formatDate = (dateString: string | undefined): string => {
-    if (!dateString) return 'Non définie';
+    if (!dateString) return t('notSet');
 
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
+      return date.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -356,15 +359,15 @@ export default function UpdateExercisePage() {
         minute: '2-digit'
       });
     } catch {
-      return 'Date invalide';
+      return t('invalidDate');
     }
   };
 
   const getQuestionTypeLabel = (type: QuestionType): string => {
     switch (type) {
-      case 'TEXT': return 'Texte libre';
-      case 'MULTIPLE_CHOICE': return 'Choix multiple';
-      case 'CODE': return 'Code';
+      case 'TEXT': return t('types.text');
+      case 'MULTIPLE_CHOICE': return t('types.multipleChoice');
+      case 'CODE': return t('types.code');
       default: return type;
     }
   };
@@ -393,14 +396,14 @@ export default function UpdateExercisePage() {
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 pt-20 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-purple-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-300">Chargement de l'exercice...</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('loading')}</p>
         </div>
       </div>
     );
   }
 
   if (error || !exercise) {
-    const errorMessage = error?.message || 'Exercice non trouvé';
+    const errorMessage = error?.message || t('notFoundTitle');
 
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 pt-20 flex items-center justify-center">
@@ -410,7 +413,7 @@ export default function UpdateExercisePage() {
             {errorMessage}
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            L'exercice demandé n'existe pas ou vous n'y avez pas accès.
+            {t('notFoundDescription')}
           </p>
           <div className="flex gap-3 justify-center">
             <button
@@ -418,14 +421,14 @@ export default function UpdateExercisePage() {
               className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
-              Réessayer
+              {t('retry')}
             </button>
             <button
               onClick={() => router.push(`/profdashboard/exercises/${paramId}`)}
               className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
             >
               <ArrowLeft size={18} />
-              Retour à la classe
+              {t('backToClass')}
             </button>
           </div>
         </div>
@@ -449,21 +452,21 @@ export default function UpdateExercisePage() {
               href="/profdashboard"
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              Dashboard
+              {t('breadcrumbs.dashboard')}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <Link
               href="/profdashboard/exercises"
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              Exercices
+              {t('breadcrumbs.exercises')}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <Link
               href={`/profdashboard/exercises/${paramId}`}
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              {classInfo?.name || `Classe #${paramId}`}
+              {classInfo?.name || t('classFallback', { id: paramId })}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <Link
@@ -474,7 +477,7 @@ export default function UpdateExercisePage() {
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <span className="text-gray-800 dark:text-gray-200 font-medium">
-              Édition
+              {t('breadcrumbs.edit')}
             </span>
           </div>
 
@@ -484,7 +487,7 @@ export default function UpdateExercisePage() {
               className="flex items-center gap-2 text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
             >
               <ArrowLeft size={20} />
-              Retour à l'exercice
+              {t('backToExercise')}
             </button>
 
             <div className="flex items-center gap-3">
@@ -494,7 +497,7 @@ export default function UpdateExercisePage() {
                   className="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center gap-2"
                 >
                   <RefreshCw size={16} />
-                  Réinitialiser
+                  {t('reset')}
                 </button>
               )}
 
@@ -503,13 +506,13 @@ export default function UpdateExercisePage() {
                 className="px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors flex items-center gap-2"
               >
                 <Eye size={18} />
-                Aperçu
+                {t('preview')}
               </button>
 
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 dark:from-purple-900/30 dark:to-indigo-900/30">
                 <FileText size={16} className="text-purple-600 dark:text-purple-400" />
                 <span className="text-sm font-medium text-purple-700 dark:text-purple-300">
-                  Édition d'exercice
+                  {t('editingBadge')}
                 </span>
               </div>
             </div>
@@ -526,7 +529,7 @@ export default function UpdateExercisePage() {
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                    Modifier l'exercice
+                    {t('title')}
                   </h1>
                   <p className="text-purple-700 dark:text-purple-300 font-medium">
                     {displayExercise.title}
@@ -536,7 +539,7 @@ export default function UpdateExercisePage() {
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400'
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-400'
                       }`}>
-                      {displayExercise.status === 'PUBLISHED' ? 'Publié' : 'Fermé'}
+                      {displayExercise.status === 'PUBLISHED' ? t('statusPublished') : t('statusClosed')}
                     </span>
                     {classInfo?.theme && (
                       <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded-full text-xs text-gray-600 dark:text-gray-400">
@@ -553,9 +556,9 @@ export default function UpdateExercisePage() {
                     <Shield size={18} className="text-purple-600 dark:text-purple-400" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Statut</div>
+                    <div className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('status')}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
-                      {displayExercise.status === 'PUBLISHED' ? 'Publié' : 'Fermé'}
+                      {displayExercise.status === 'PUBLISHED' ? t('statusPublished') : t('statusClosed')}
                     </div>
                   </div>
                 </div>
@@ -565,9 +568,9 @@ export default function UpdateExercisePage() {
                     <Clock size={18} className="text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Échéance</div>
+                    <div className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('dueDate')}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
-                      {displayExercise.dueDate ? formatDate(displayExercise.dueDate) : 'Non définie'}
+                      {displayExercise.dueDate ? formatDate(displayExercise.dueDate) : t('notSet')}
                     </div>
                   </div>
                 </div>
@@ -577,9 +580,9 @@ export default function UpdateExercisePage() {
                     <Users size={18} className="text-green-600 dark:text-green-400" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Soumissions</div>
+                    <div className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('submissions')}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">
-                      {displayExercise.submissionCount || 0} soumission{(displayExercise.submissionCount || 0) !== 1 ? 's' : ''}
+                      {t('submissionCount', { count: displayExercise.submissionCount || 0 })}
                     </div>
                   </div>
                 </div>
@@ -596,11 +599,10 @@ export default function UpdateExercisePage() {
                 <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-semibold text-yellow-800 dark:text-yellow-300 mb-1">
-                    ⚠️ Attention : Exercice déjà noté
+                    {t('gradedWarningTitle')}
                   </h3>
                   <p className="text-yellow-700 dark:text-yellow-400 text-sm">
-                    Cet exercice a déjà été soumis par {displayExercise.submissionCount} étudiant{(displayExercise.submissionCount || 0) !== 1 ? 's' : ''}.
-                    Les modifications peuvent affecter les notes existantes. Soyez prudent lors des changements.
+                    {t('gradedWarningText', { count: displayExercise.submissionCount || 0 })}
                   </p>
                 </div>
               </div>
@@ -615,7 +617,7 @@ export default function UpdateExercisePage() {
               <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
                 <h3 className="font-medium text-red-800 dark:text-red-300 mb-2">
-                  Erreurs de validation ({validationErrors.length})
+                  {t('validationErrors', { count: validationErrors.length })}
                 </h3>
                 <ul className="space-y-1">
                   {validationErrors.map((error, index) => (
@@ -634,10 +636,10 @@ export default function UpdateExercisePage() {
               <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
               <div>
                 <h3 className="font-medium text-green-800 dark:text-green-300 mb-1">
-                  ✅ Validation réussie
+                  {t('validationOk')}
                 </h3>
                 <p className="text-sm text-green-700 dark:text-green-400">
-                  Toutes les validations sont passées. Vous pouvez sauvegarder vos modifications.
+                  {t('validationOkText')}
                 </p>
               </div>
             </div>
@@ -655,10 +657,10 @@ export default function UpdateExercisePage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-                    Éditeur d'exercice
+                    {t('editorTitle')}
                   </h2>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Modifiez le contenu de votre exercice
+                    {t('editorSubtitle')}
                   </p>
                 </div>
               </div>
@@ -671,7 +673,7 @@ export default function UpdateExercisePage() {
                   }`}>
                   <Award className="w-4 h-4" />
                   <span className="text-sm font-medium">
-                    {totalPoints}/{displayExercise.maxScore} points
+                    {t('pointsRatio', { total: totalPoints, max: displayExercise.maxScore })}
                   </span>
                   {!isPointsValid && (
                     <AlertTriangle className="w-3 h-3" />
@@ -681,7 +683,7 @@ export default function UpdateExercisePage() {
                 {/* Indicateur de modifications */}
                 {hasUnsavedChanges && (
                   <div className="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full text-sm font-medium">
-                    Modifications non sauvegardées
+                    {t('unsaved')}
                   </div>
                 )}
               </div>
@@ -693,26 +695,26 @@ export default function UpdateExercisePage() {
             {/* Section 1: Informations générales */}
             <div className="mb-8">
               <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">
-                Informations générales
+                {t('generalInfo')}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Titre de l'exercice *
+                    {t('fields.title')}
                   </label>
                   <input
                     type="text"
                     value={localExercise?.title || ''}
                     onChange={(e) => handleExerciseChange({ title: e.target.value })}
                     className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 transition-colors"
-                    placeholder="Ex: Introduction à la programmation"
+                    placeholder={t('fields.titlePlaceholder')}
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Score maximum *
+                    {t('fields.maxScore')}
                   </label>
                   <input
                     type="number"
@@ -724,14 +726,14 @@ export default function UpdateExercisePage() {
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Description
+                    {t('fields.description')}
                   </label>
                   <textarea
                     value={localExercise?.description || ''}
                     onChange={(e) => handleExerciseChange({ description: e.target.value })}
                     className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 transition-colors"
                     rows={3}
-                    placeholder="Décrivez l'objectif de l'exercice..."
+                    placeholder={t('fields.descriptionPlaceholder')}
                   />
                 </div>
 
@@ -739,7 +741,7 @@ export default function UpdateExercisePage() {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
-                      Date d'échéance (optionnelle)
+                      {t('fields.dueDate')}
                     </div>
                   </label>
                   <input
@@ -757,10 +759,10 @@ export default function UpdateExercisePage() {
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-                    Questions ({questions.length})
+                    {t('questionsTitle', { count: questions.length })}
                   </h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Organisez et configurez les questions de l'exercice
+                    {t('questionsSubtitle')}
                   </p>
                 </div>
 
@@ -770,7 +772,7 @@ export default function UpdateExercisePage() {
                     className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
                   >
                     <Plus size={18} />
-                    Ajouter une question
+                    {t('addQuestion')}
                   </button>
                 )}
               </div>
@@ -781,16 +783,16 @@ export default function UpdateExercisePage() {
                   <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl">
                     <FileText className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
                     <h4 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Aucune question
+                      {t('noQuestions')}
                     </h4>
                     <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
-                      Commencez par ajouter votre première question
+                      {t('noQuestionsHint')}
                     </p>
                     <button
                       onClick={() => addQuestion('TEXT')}
                       className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all"
                     >
-                      Ajouter une question
+                      {t('addQuestion')}
                     </button>
                   </div>
                 ) : (
@@ -820,7 +822,7 @@ export default function UpdateExercisePage() {
 
                           <div className="flex items-center gap-3">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm text-gray-600 dark:text-gray-400">Points:</span>
+                              <span className="text-sm text-gray-600 dark:text-gray-400">{t('pointsLabel')}</span>
                               <input
                                 type="number"
                                 min="1"
@@ -834,7 +836,7 @@ export default function UpdateExercisePage() {
                             <button
                               onClick={() => removeQuestion(index)}
                               className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                              title="Supprimer la question"
+                              title={t('deleteQuestion')}
                             >
                               <Trash2 size={18} />
                             </button>
@@ -847,30 +849,30 @@ export default function UpdateExercisePage() {
                         {/* Énoncé */}
                         <div className="mb-6">
                           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Énoncé de la question *
+                            {t('fields.questionText')}
                           </label>
                           <textarea
                             value={question.text || ''}
                             onChange={(e) => updateQuestion(index, { text: e.target.value })}
                             className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 transition-colors"
                             rows={2}
-                            placeholder="Posez votre question ici..."
+                            placeholder={t('fields.questionPlaceholder')}
                           />
                         </div>
 
                         {/* Type de question */}
                         <div className="mb-6">
                           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Type de question
+                            {t('fields.questionType')}
                           </label>
                           <select
                             value={question.type}
                             onChange={(e) => updateQuestion(index, { type: e.target.value as QuestionType })}
                             className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 transition-colors"
                           >
-                            <option value="TEXT">Texte libre</option>
-                            <option value="MULTIPLE_CHOICE">Choix multiple</option>
-                            <option value="CODE">Code</option>
+                            <option value="TEXT">{t('types.text')}</option>
+                            <option value="MULTIPLE_CHOICE">{t('types.multipleChoice')}</option>
+                            <option value="CODE">{t('types.code')}</option>
                           </select>
                         </div>
 
@@ -879,14 +881,14 @@ export default function UpdateExercisePage() {
                           <div className="mb-6">
                             <div className="flex items-center justify-between mb-3">
                               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Options de réponse *
+                                {t('fields.options')}
                               </label>
                               <button
                                 type="button"
                                 onClick={() => addOption(index)}
                                 className="text-sm text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
                               >
-                                + Ajouter une option
+                                {t('addOption')}
                               </button>
                             </div>
 
@@ -907,7 +909,7 @@ export default function UpdateExercisePage() {
                                     onClick={() => removeOption(index, optIndex)}
                                     className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-30"
                                     disabled={!question.options || question.options.length <= 2}
-                                    title="Supprimer l'option"
+                                    title={t('deleteOption')}
                                   >
                                     <Trash2 size={18} />
                                   </button>
@@ -919,14 +921,14 @@ export default function UpdateExercisePage() {
                             {question.options && question.options.length > 0 && (
                               <div className="mt-4">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                  Réponse correcte (optionnelle)
+                                  {t('fields.correctAnswer')}
                                 </label>
                                 <select
                                   value={question.correctAnswer || ''}
                                   onChange={(e) => updateQuestion(index, { correctAnswer: e.target.value })}
                                   className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 transition-colors"
                                 >
-                                  <option value="">Sélectionnez la réponse correcte</option>
+                                  <option value="">{t('fields.correctAnswerPlaceholder')}</option>
                                   {question.options.map((option, optIndex) => (
                                     <option key={optIndex} value={option}>
                                       {String.fromCharCode(65 + optIndex)}. {option}
@@ -941,14 +943,14 @@ export default function UpdateExercisePage() {
                         {/* Explication */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Explication (optionnelle)
+                            {t('fields.explanation')}
                           </label>
                           <textarea
                             value={question.explanation || ''}
                             onChange={(e) => updateQuestion(index, { explanation: e.target.value })}
                             className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 transition-colors"
                             rows={2}
-                            placeholder="Expliquez la réponse ou donnez des indices..."
+                            placeholder={t('fields.explanationPlaceholder')}
                           />
                         </div>
                       </div>
@@ -965,7 +967,7 @@ export default function UpdateExercisePage() {
                     className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all flex items-center gap-2 shadow-md hover:shadow-lg"
                   >
                     <Plus size={18} />
-                    Ajouter une nouvelle question
+                    {t('addNewQuestion')}
                   </button>
                 </div>
               )}
@@ -979,7 +981,7 @@ export default function UpdateExercisePage() {
                   className="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2"
                 >
                   <X size={20} />
-                  Annuler
+                  {t('cancel')}
                 </button>
               </div>
 
@@ -994,12 +996,12 @@ export default function UpdateExercisePage() {
                 {isUpdating ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Enregistrement...
+                    {t('saving')}
                   </>
                 ) : (
                   <>
                     <Save size={20} />
-                    Enregistrer les modifications
+                    {t('save')}
                   </>
                 )}
               </button>
@@ -1014,7 +1016,7 @@ export default function UpdateExercisePage() {
               <NotepadText className="w-6 h-6 text-purple-600 dark:text-purple-400" />
             </div>
             <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200">
-              Notes importantes
+              {t('notes.title')}
             </h3>
           </div>
 
@@ -1026,13 +1028,13 @@ export default function UpdateExercisePage() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">Validation en temps réel</h4>
+                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">{t('notes.realtimeTitle')}</h4>
                   <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 rounded-full">
-                    Auto-check
+                    {t('notes.realtimeBadge')}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                  Les erreurs sont détectées automatiquement. Le bouton d'enregistrement s'active uniquement lorsque toutes les validations sont passées.
+                  {t('notes.realtimeText')}
                 </p>
               </div>
             </div>
@@ -1044,13 +1046,13 @@ export default function UpdateExercisePage() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">Exercices déjà notés</h4>
+                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">{t('notes.gradedTitle')}</h4>
                   <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 rounded-full">
-                    Attention
+                    {t('notes.gradedBadge')}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                  Si cet exercice a déjà été noté, modifiez les questions avec précaution pour ne pas invalider les scores existants.
+                  {t('notes.gradedText')}
                 </p>
               </div>
             </div>
@@ -1062,13 +1064,13 @@ export default function UpdateExercisePage() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">Publication automatique</h4>
+                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">{t('notes.publishTitle')}</h4>
                   <span className="px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 rounded-full">
-                    Immédiat
+                    {t('notes.publishBadge')}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                  Tous les exercices sont automatiquement publiés. Les modifications prennent effet immédiatement après enregistrement.
+                  {t('notes.publishText')}
                 </p>
               </div>
             </div>
@@ -1081,8 +1083,8 @@ export default function UpdateExercisePage() {
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
                   <CalendarDays className="w-4 h-4 text-purple-500 dark:text-purple-400" />
                   <span>
-                    <span className="font-medium text-gray-700 dark:text-gray-300">Créé le:</span>{' '}
-                    {new Date(displayExercise.createdAt).toLocaleDateString('fr-FR')}
+                    <span className="font-medium text-gray-700 dark:text-gray-300">{t('createdOn')}</span>{' '}
+                    {new Date(displayExercise.createdAt).toLocaleDateString(locale)}
                   </span>
                 </div>
 
@@ -1090,8 +1092,8 @@ export default function UpdateExercisePage() {
                   <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
                     <RefreshCw className="w-4 h-4 text-purple-500 dark:text-purple-400" />
                     <span>
-                      <span className="font-medium text-gray-700 dark:text-gray-300">Modifié:</span>{' '}
-                      {new Date(displayExercise.updatedAt).toLocaleDateString('fr-FR')}
+                      <span className="font-medium text-gray-700 dark:text-gray-300">{t('updatedOn')}</span>{' '}
+                      {new Date(displayExercise.updatedAt).toLocaleDateString(locale)}
                     </span>
                   </div>
                 )}
@@ -1100,7 +1102,7 @@ export default function UpdateExercisePage() {
               <div className="flex items-center gap-3">
                 <div className="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/40 rounded-lg">
                   <span className="text-sm font-medium text-purple-700 dark:text-purple-300">
-                    ID: {displayExercise.id}
+                    {t('id', { id: displayExercise.id })}
                   </span>
                 </div>
                 <div className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 rounded-lg">

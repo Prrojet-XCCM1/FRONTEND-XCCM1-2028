@@ -4,6 +4,7 @@ import { FaUsers, FaChalkboardTeacher, FaBook, FaChartBar, FaUserShield, FaCheck
 import { useState, useEffect } from 'react';
 import { AdminService } from '@/lib/AdminService';
 import { useLoading } from '@/contexts/LoadingContext';
+import { useTranslations } from 'next-intl';
 
 const StatsCard = ({ title, value, icon, color, subtitle }: any) => (
     <motion.div
@@ -24,6 +25,7 @@ const StatsCard = ({ title, value, icon, color, subtitle }: any) => (
 );
 
 export default function AdminOverview() {
+    const t = useTranslations('adminDashboard.overview');
     const [stats, setStats] = useState({
         totalUsers: 0,
         students: 0,
@@ -98,23 +100,23 @@ export default function AdminOverview() {
             <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                     <FaUsers className="text-purple-600" />
-                    Utilisateurs
+                    {t('users')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <StatsCard
-                        title="Total Utilisateurs"
+                        title={t('totalUsers')}
                         value={stats.totalUsers}
                         icon={<FaUserShield size={24} />}
                         color="bg-purple-600 shadow-purple-200"
                     />
                     <StatsCard
-                        title="Total Étudiants"
+                        title={t('totalStudents')}
                         value={stats.students}
                         icon={<FaUsers size={24} />}
                         color="bg-indigo-600 shadow-indigo-200"
                     />
                     <StatsCard
-                        title="Total Enseignants"
+                        title={t('totalTeachers')}
                         value={stats.teachers}
                         icon={<FaChalkboardTeacher size={24} />}
                         color="bg-blue-600 shadow-blue-200"
@@ -126,35 +128,35 @@ export default function AdminOverview() {
             <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                     <FaBook className="text-purple-600" />
-                    Cours
+                    {t('courses')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <StatsCard
-                        title="Total Cours"
+                        title={t('totalCourses')}
                         value={stats.totalCourses}
                         icon={<FaBook size={24} />}
                         color="bg-pink-600 shadow-pink-200"
                     />
                     <StatsCard
-                        title="Cours Actifs"
+                        title={t('activeCourses')}
                         value={stats.activeCourses}
                         icon={<FaCheckCircle size={24} />}
                         color="bg-green-600 shadow-green-200"
-                        subtitle="Publiés et disponibles"
+                        subtitle={t('activeSub')}
                     />
                     <StatsCard
-                        title="Brouillons"
+                        title={t('drafts')}
                         value={stats.draftCourses}
                         icon={<FaFileAlt size={24} />}
                         color="bg-yellow-600 shadow-yellow-200"
-                        subtitle="En cours de création"
+                        subtitle={t('draftsSub')}
                     />
                     <StatsCard
-                        title="Archivés"
+                        title={t('archived')}
                         value={stats.archivedCourses}
                         icon={<FaTimesCircle size={24} />}
                         color="bg-slate-600 shadow-slate-200"
-                        subtitle="Non disponibles"
+                        subtitle={t('archivedSub')}
                     />
                 </div>
             </div>
@@ -163,35 +165,35 @@ export default function AdminOverview() {
             <div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                     <FaChartBar className="text-purple-600" />
-                    Enrollements
+                    {t('enrollments')}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <StatsCard
-                        title="Total Enrollements"
+                        title={t('totalEnrollments')}
                         value={stats.totalEnrollments}
                         icon={<FaChartBar size={24} />}
                         color="bg-violet-600 shadow-violet-200"
                     />
                     <StatsCard
-                        title="En Attente"
+                        title={t('pending')}
                         value={stats.pendingEnrollments}
                         icon={<FaClock size={24} />}
                         color="bg-orange-600 shadow-orange-200"
-                        subtitle="À valider"
+                        subtitle={t('pendingSub')}
                     />
                     <StatsCard
-                        title="Approuvés"
+                        title={t('approved')}
                         value={loading ? "..." : stats.approvedEnrollments}
                         icon={<FaCheckCircle size={24} />}
                         color="bg-emerald-600 shadow-emerald-200"
-                        subtitle="Validés"
+                        subtitle={t('approvedSub')}
                     />
                     <StatsCard
-                        title="Rejetés"
+                        title={t('rejected')}
                         value={stats.rejectedEnrollments}
                         icon={<FaTimesCircle size={24} />}
                         color="bg-red-600 shadow-red-200"
-                        subtitle="Refusés"
+                        subtitle={t('rejectedSub')}
                     />
                 </div>
             </div>
@@ -202,7 +204,7 @@ export default function AdminOverview() {
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                             <FaChartBar className="text-purple-600" />
-                            <span>Actions Rapides</span>
+                            <span>{t('quickActions')}</span>
                         </h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -213,7 +215,7 @@ export default function AdminOverview() {
                             <div className="p-3 bg-indigo-600 rounded-xl text-white mb-3 shadow-lg shadow-indigo-600/30 group-hover:scale-110 transition-transform">
                                 <FaUsers size={20} />
                             </div>
-                            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Ajouter Étudiant</span>
+                            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('addStudent')}</span>
                         </button>
                         <button
                             onClick={() => window.location.href = '/admindashboard/teachers?add=true'}
@@ -222,19 +224,18 @@ export default function AdminOverview() {
                             <div className="p-3 bg-purple-600 rounded-xl text-white mb-3 shadow-lg shadow-purple-600/30 group-hover:scale-110 transition-transform">
                                 <FaChalkboardTeacher size={20} />
                             </div>
-                            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Ajouter Enseignant</span>
+                            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t('addTeacher')}</span>
                         </button>
                     </div>
                 </div>
 
                 <div className="bg-gradient-to-br from-purple-600 to-indigo-700 p-8 rounded-2xl shadow-xl text-white">
-                    <h2 className="text-2xl font-bold mb-4">Besoin d'aide ?</h2>
+                    <h2 className="text-2xl font-bold mb-4">{t('helpTitle')}</h2>
                     <p className="mb-6 opacity-90 text-sm leading-relaxed">
-                        En tant qu'administrateur, vous avez accès à tous les outils de gestion des utilisateurs et des cours.
-                        Vous pouvez supprimer des comptes, modérer le contenu et consulter les statistiques en temps réel.
+                        {t('helpBody')}
                     </p>
                     <button className="bg-white text-purple-600 px-6 py-3 rounded-xl font-bold hover:bg-slate-100 transition-all shadow-lg">
-                        Consulter le guide
+                        {t('guide')}
                     </button>
                 </div>
             </div>

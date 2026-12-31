@@ -2,6 +2,7 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTranslations } from 'next-intl';
 import { CourseControllerService } from '@/lib';
 import { CatalogueService, type CatalogueQuery } from '@/lib/services/CatalogueService';
 import { CourseTreeService } from '@/lib/services/CourseTreeService';
@@ -58,6 +59,7 @@ interface UseCoursesReturn {
  * sans leur texte.
  */
 export function useCourses(catalogue?: CatalogueQuery): UseCoursesReturn {
+    const t = useTranslations('courseLoading');
     const [courses, setCourses] = useState<Course[]>([]);
     const [total, setTotal] = useState<number>(0);
     // Une clé stable : un nouvel objet à chaque rendu ne doit pas relancer la requête
@@ -131,14 +133,14 @@ export function useCourses(catalogue?: CatalogueQuery): UseCoursesReturn {
             console.error('❌ Erreur lors du chargement des cours:', err);
             const isNetworkError = err instanceof TypeError || (err instanceof Error && /fetch|network|failed/i.test(err.message));
             setError(isNetworkError
-                ? 'Impossible de charger la bibliotheque. Verifiez votre connexion internet ou reessayez plus tard.'
-                : (err instanceof Error ? err.message : 'Impossible de charger les cours depuis le serveur.'));
+                ? t('libraryNetwork')
+                : (err instanceof Error ? err.message : t('coursesError')));
             setCourses([]);
             setTotal(0);
         } finally {
             setLoading(false);
         }
-    }, [cleCatalogue]); // Pas de dépendance sur isLiked → stable
+    }, [cleCatalogue, t]); // Pas de dépendance sur isLiked → stable
 
     const incrementLike = useCallback(async (courseId: number) => {
         if (localLikesRef.current.has(courseId)) return;
@@ -277,7 +279,7 @@ async function lireTexte(courseId: number, meta: Course): Promise<CourseData> {
         if (arbre && arbre.status !== 'PUBLISHED') {
             arbre = (await CourseTreeService.tree(courseId)).data ?? arbre;
         }
-        if (!arbre) throw new Error('Cours introuvable');
+        if (!arbre) throw new CoursIntrouvable();
         return arbreVersCourseData(arbre, meta);
     } catch (err) {
         if (err instanceof ApiError && err.status === 501) {
@@ -288,8 +290,12 @@ async function lireTexte(courseId: number, meta: Course): Promise<CourseData> {
     }
 }
 
+/** Le serveur n'a rendu aucun texte pour ce cours. */
+class CoursIntrouvable extends Error {}
+
 /** Un cours à lire : ses compteurs et son auteur (course), et son texte prêt pour le lecteur (courseData). */
 export function useCourse(courseId: number) {
+    const t = useTranslations('courseLoading');
     const [course, setCourse] = useState<Course | null>(null);
     const [courseData, setCourseData] = useState<CourseData | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -323,7 +329,7 @@ export function useCourse(courseId: number) {
                 setCourseData({ ...texte, viewCount: vues ?? texte.viewCount });
             } catch (err) {
                 console.error(`❌ Erreur chargement cours ${courseId}:`, err);
-                if (!annule) setError(err instanceof Error ? err.message : 'Impossible de charger le cours');
+                if (!annule) setError(err instanceof CoursIntrouvable ? t('notFound') : err instanceof Error ? err.message : t('courseError'));
             } finally {
                 if (!annule) setLoading(false);
             }
@@ -347,7 +353,7 @@ export function useCourse(courseId: number) {
             incrementView();
         }
         return () => { annule = true; };
-    }, [courseId, authLoading, isAuthenticated]);
+    }, [courseId, authLoading, isAuthenticated, t]);
 
     /** Le compteur affiché est celui que rend le serveur ; en cas d'erreur, l'appelant remet son affichage. */
     const toggleLike = async (id: number) => {

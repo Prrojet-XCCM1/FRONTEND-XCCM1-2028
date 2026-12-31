@@ -6,6 +6,7 @@ import { CourseControllerService } from '@/lib/services/CourseControllerService'
 import { useAuth } from '@/contexts/AuthContext';
 import { EnrichedCourseResponse } from '@/lib';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 
 export interface TeacherInvitationItem {
     id: number;
@@ -19,6 +20,7 @@ const REFRESH_INTERVAL_MS = 15000;
 
 export function useTeacherInvitations() {
     const { user, loading, isAuthenticated } = useAuth();
+    const t = useTranslations('teacherDashboard.toasts');
     const [invitations, setInvitations] = useState<TeacherInvitationItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -67,11 +69,11 @@ export function useTeacherInvitations() {
             setInvitations(enriched);
         } catch (error) {
             console.error('Erreur lors du chargement des invitations enseignant:', error);
-            toast.error('Impossible de charger vos invitations de collaboration.');
+            toast.error(t('invitationsError'));
         } finally {
             setIsLoading(false);
         }
-    }, [canLoad]);
+    }, [canLoad, t]);
 
     useEffect(() => {
         loadInvitations();

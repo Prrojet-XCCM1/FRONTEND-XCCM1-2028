@@ -11,6 +11,7 @@ import type { JSONContent } from '@tiptap/core';
 import type { CourseData, Chapter, Paragraph, Section, SubItem } from '@/types/course';
 import { enCaracteresUnicode, sansTitreRepete, texEnMorceaux } from './contenu';
 import { nombreDeColonnes, tableauDuNoeud, texteDuBloc, type Tableau } from './tableau';
+import { libellesExport, type LibellesExport } from './libelles';
 
 // ---------- polices ----------
 
@@ -164,6 +165,7 @@ export interface ImageChargee { data: string; w: number; h: number }
 interface Contexte {
     largeur: number; // largeur disponible, en points
     images: Map<string, ImageChargee>;
+    libelles: LibellesExport;
 }
 
 /** Les lignes d'un bloc de code, coupées à la largeur de la colonne, l'indentation gardée. */
@@ -404,7 +406,7 @@ const BlocExercice = ({ titre, contenu, questions, ctx }: { titre?: string; cont
     return (
         <View style={s.exercice}>
             {contenuOuTexte(sansTitreRepete(contenu, titre), interieur,
-                <Text style={s.exerciceTitre}>{propre(`EXERCICE : ${titre || 'Application'}`)}</Text>)}
+                <Text style={s.exerciceTitre}>{propre(ctx.libelles.etiquette(ctx.libelles.exercice, titre || ctx.libelles.exerciceSansTitre))}</Text>)}
             {(questions ?? []).map((q, i) => (
                 <View key={i} style={{ marginTop: 4 }} wrap={false}>
                     <Text style={{ fontWeight: 'bold', lineHeight: INTERLIGNE }}>{propre(`${i + 1}. ${q.text}`)}</Text>
@@ -468,10 +470,10 @@ const debutDeSection = (chapitre: Chapter, i: number) => {
     return !!section && section !== chapitre.paragraphs[i - 1]?.section;
 };
 
-const titrePartie = (section: Section, i: number) =>
-    section.title ? `PARTIE ${i + 1} : ${section.title.toUpperCase()}` : `PARTIE ${i + 1}`;
-const titreChapitre = (chapitre: Chapter, i: number) =>
-    chapitre.title ? `Chapitre ${i + 1} : ${chapitre.title}` : `Chapitre ${i + 1}`;
+const titrePartie = (section: Section, i: number, l: LibellesExport) =>
+    section.title ? l.etiquette(`${l.partie} ${i + 1}`, section.title.toUpperCase()) : `${l.partie} ${i + 1}`;
+const titreChapitre = (chapitre: Chapter, i: number, l: LibellesExport) =>
+    chapitre.title ? l.etiquette(`${l.chapitre} ${i + 1}`, chapitre.title) : `${l.chapitre} ${i + 1}`;
 
 // ---------- document ----------
 
@@ -480,6 +482,7 @@ interface Options {
     images: Map<string, ImageChargee>;
     pages: Map<string, number>; // la page de chaque repère, connue au second passage
     noter: (cle: string, page: number) => void;
+    libelles: LibellesExport;
 }
 
 const LigneSommaire = ({ cle, texte, niveau, couleur, pages }: { cle: string; texte: string; niveau: number; couleur: string; pages: Map<string, number> }) => (
@@ -493,8 +496,9 @@ const LigneSommaire = ({ cle, texte, niveau, couleur, pages }: { cle: string; te
 
 const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
     const largeurPage = o.orientation === 'landscape' ? 842 : 595;
-    const ctx: Contexte = { largeur: largeurPage - 2 * MARGE, images: o.images };
-    const date = new Date().toLocaleDateString('fr-FR');
+    const l = o.libelles;
+    const ctx: Contexte = { largeur: largeurPage - 2 * MARGE, images: o.images, libelles: l };
+    const date = new Date().toLocaleDateString(l.formatDate);
     const titreCourt = cours.title.length > 40 ? `${cours.title.slice(0, 40)}…` : cours.title;
     const sections = cours.sections ?? [];
     const couverture = o.images.get(cours.image);
@@ -506,12 +510,12 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
         <View style={s.pied} fixed>
             <Text>{propre(titreCourt)}</Text>
             <Text>{date}</Text>
-            <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} sur ${totalPages}`} />
+            <Text render={({ pageNumber, totalPages }) => l.page(pageNumber, totalPages)} />
         </View>
     );
 
     return (
-        <Document title={cours.title} author={cours.author?.name} subject={cours.category} creator="XCCM1" producer="XCCM1" language="fr">
+        <Document title={cours.title} author={cours.author?.name} subject={cours.category} creator="XCCM1" producer="XCCM1" language={l.langue}>
             {/* Page de garde */}
             <Page size="A4" orientation={o.orientation} style={[s.page, { paddingTop: 0, paddingBottom: 0 }]}>
                 <View style={{ position: 'absolute', top: 28, left: 28, right: 28, bottom: 28, borderWidth: 2, borderColor: COULEURS.principal, borderRadius: 6 }} />
@@ -522,11 +526,11 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
                     ) : null}
                     <Text style={{ fontSize: 28, fontWeight: 'bold', color: COULEURS.principal, textAlign: 'center', lineHeight: interligne(28, 1.2) }}>{propre(cours.title.toUpperCase())}</Text>
                     <View style={{ width: 180, borderBottomWidth: 3, borderBottomColor: COULEURS.principal, marginVertical: 24 }} />
-                    <Text style={{ fontSize: 13, fontWeight: 'bold', color: COULEURS.doux, letterSpacing: 1 }}>{propre((cours.category || 'FORMATION').toUpperCase())}</Text>
+                    <Text style={{ fontSize: 13, fontWeight: 'bold', color: COULEURS.doux, letterSpacing: 1 }}>{propre((cours.category || l.categorieParDefaut).toUpperCase())}</Text>
                 </View>
                 <View style={{ alignItems: 'center', marginBottom: 70 }}>
-                    {cours.author?.name ? <Text style={{ fontWeight: 'bold', marginBottom: 6 }}>{propre(`Auteur : ${cours.author.name}`)}</Text> : null}
-                    <Text style={{ fontSize: 9, color: COULEURS.doux }}>{`Document généré le ${date}`}</Text>
+                    {cours.author?.name ? <Text style={{ fontWeight: 'bold', marginBottom: 6 }}>{propre(l.etiquette(l.auteur, cours.author.name))}</Text> : null}
+                    <Text style={{ fontSize: 9, color: COULEURS.doux }}>{l.genereLe(date)}</Text>
                 </View>
             </Page>
 
@@ -534,13 +538,13 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
             {sections.length > 0 ? (
                 <Page size="A4" orientation={o.orientation} style={s.page}>
                     {pied}
-                    <Text style={s.titrePage}>TABLE DES MATIÈRES</Text>
+                    <Text style={s.titrePage}>{l.sommaire}</Text>
                     {sections.map((section, si) => (
                         <View key={si}>
-                            <LigneSommaire cle={`p${si}`} texte={titrePartie(section, si)} niveau={0} couleur={COULEURS.partie} pages={o.pages} />
+                            <LigneSommaire cle={`p${si}`} texte={titrePartie(section, si, l)} niveau={0} couleur={COULEURS.partie} pages={o.pages} />
                             {(section.chapters ?? []).map((ch, ci) => (
                                 <View key={ci}>
-                                    <LigneSommaire cle={`p${si}c${ci}`} texte={titreChapitre(ch, ci)} niveau={1} couleur={COULEURS.chapitre} pages={o.pages} />
+                                    <LigneSommaire cle={`p${si}c${ci}`} texte={titreChapitre(ch, ci, l)} niveau={1} couleur={COULEURS.chapitre} pages={o.pages} />
                                     {(ch.paragraphs ?? []).map((p, pi) => (
                                         <View key={pi}>
                                             {debutDeSection(ch, pi) && p.section?.title ? (
@@ -564,7 +568,7 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
                 {pied}
                 {aIntro ? (
                     <View>
-                        <Text style={s.titrePage}>INTRODUCTION</Text>
+                        <Text style={s.titrePage}>{l.introduction}</Text>
                         {contenuOuTexte(cours.introduction, ctx)}
                     </View>
                 ) : null}
@@ -573,7 +577,7 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
                     <View key={si} break={aIntro || si > 0}>
                         <View id={`p${si}`}>
                             <Repere cle={`p${si}`} noter={o.noter} />
-                            <Text style={s.partie}>{propre(titrePartie(section, si))}</Text>
+                            <Text style={s.partie}>{propre(titrePartie(section, si, l))}</Text>
                         </View>
                         <Intro texte={section.introduction} couleur={COULEURS.partie} />
                         <View style={{ borderBottomWidth: 1, borderBottomColor: COULEURS.partie, marginBottom: 8 }} />
@@ -582,7 +586,7 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
                             <View key={ci}>
                                 <View id={`p${si}c${ci}`} minPresenceAhead={90}>
                                     <Repere cle={`p${si}c${ci}`} noter={o.noter} />
-                                    <Text style={s.chapitre}>{propre(titreChapitre(ch, ci))}</Text>
+                                    <Text style={s.chapitre}>{propre(titreChapitre(ch, ci, l))}</Text>
                                 </View>
                                 <Intro texte={ch.introduction} couleur={COULEURS.chapitre} />
                                 {(ch.paragraphs ?? []).map((p, pi) => (
@@ -609,7 +613,7 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
 
                 {aConclusion ? (
                     <View break>
-                        <Text style={[s.partie, { color: COULEURS.principal }]}>Conclusion</Text>
+                        <Text style={[s.partie, { color: COULEURS.principal }]}>{l.conclusion}</Text>
                         <View style={{ borderBottomWidth: 1, borderBottomColor: COULEURS.principal, marginBottom: 10 }} />
                         {contenuOuTexte(cours.conclusion, ctx)}
                     </View>
@@ -617,7 +621,7 @@ const DocumentCours = ({ cours, o }: { cours: CourseData; o: Options }) => {
 
                 {cours.learningObjectives && cours.learningObjectives.length > 0 ? (
                     <View style={{ marginTop: 14 }} wrap={false}>
-                        <Text style={s.chapitre}>Objectifs d&apos;apprentissage</Text>
+                        <Text style={s.chapitre}>{l.objectifs}</Text>
                         {cours.learningObjectives.map((obj, i) => (
                             <View key={i} style={{ flexDirection: 'row' }}>
                                 <Text style={s.puce}>•</Text>
@@ -674,7 +678,7 @@ const chargerImage = (src: string): Promise<ImageChargee | null> => new Promise(
 // ---------- point d'entrée ----------
 
 /** Le PDF du cours. Deux passages : le premier trouve la page de chaque titre, le second les écrit dans le sommaire. */
-export const coursEnPdf = async (cours: CourseData, orientation: 'p' | 'l' = 'p'): Promise<Blob> => {
+export const coursEnPdf = async (cours: CourseData, orientation: 'p' | 'l' = 'p', locale?: string): Promise<Blob> => {
     preparerPolices();
     const images = new Map<string, ImageChargee>();
     await Promise.all(sourcesDesImages(cours).map(async src => {
@@ -683,7 +687,7 @@ export const coursEnPdf = async (cours: CourseData, orientation: 'p' | 'l' = 'p'
     }));
     const pages = new Map<string, number>();
     const options = (noter: Options['noter'], connues: Map<string, number>): Options => ({
-        orientation: orientation === 'l' ? 'landscape' : 'portrait', images, pages: connues, noter,
+        orientation: orientation === 'l' ? 'landscape' : 'portrait', images, pages: connues, noter, libelles: libellesExport(locale),
     });
     const avecSommaire = (cours.sections ?? []).length > 0;
     if (avecSommaire) {

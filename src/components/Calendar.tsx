@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Plus, X, Calendar as CalendarIcon, Bell, BellOff, Trash2 } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, isSameMonth, isSameDay, addDays, parseISO } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { fr, enUS } from 'date-fns/locale';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface Event {
     id: string;
@@ -17,6 +18,8 @@ interface CalendarProps {
 }
 
 const Calendar = ({ userId }: CalendarProps) => {
+    const t = useTranslations('calendar');
+    const dfLocale = useLocale() === 'en' ? enUS : fr;
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [events, setEvents] = useState<Event[]>([]);
@@ -55,7 +58,7 @@ const Calendar = ({ userId }: CalendarProps) => {
                         <CalendarIcon size={24} />
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-white capitalize">
-                        {format(currentMonth, 'MMMM yyyy', { locale: fr })}
+                        {format(currentMonth, 'MMMM yyyy', { locale: dfLocale })}
                     </h2>
                 </div>
                 <div className="flex items-center gap-2 bg-white dark:bg-gray-800 p-1 rounded-xl shadow-sm border border-purple-100 dark:border-gray-700">
@@ -69,7 +72,7 @@ const Calendar = ({ userId }: CalendarProps) => {
                         onClick={() => setCurrentMonth(new Date())}
                         className="px-4 py-2 hover:bg-purple-50 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm font-medium text-purple-600 dark:text-purple-400"
                     >
-                        Aujourd'hui
+                        {t('today')}
                     </button>
                     <button
                         onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
@@ -83,7 +86,7 @@ const Calendar = ({ userId }: CalendarProps) => {
     };
 
     const renderDays = () => {
-        const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+        const days = Array.from({ length: 7 }, (_, i) => format(addDays(startOfWeek(new Date()), i), 'EEE', { locale: dfLocale }));
         return (
             <div className="grid grid-cols-7 mb-4">
                 {days.map((day, index) => (
@@ -209,9 +212,9 @@ const Calendar = ({ userId }: CalendarProps) => {
                             <div className="flex items-center justify-between mb-6">
                                 <div>
                                     <h3 className="text-xl font-bold text-gray-800 dark:text-white">
-                                        {format(selectedDate, 'd MMMM yyyy', { locale: fr })}
+                                        {format(selectedDate, 'd MMMM yyyy', { locale: dfLocale })}
                                     </h3>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">Gérer vos événements</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{t('manage')}</p>
                                 </div>
                                 <button
                                     onClick={() => setIsModalOpen(false)}
@@ -225,7 +228,7 @@ const Calendar = ({ userId }: CalendarProps) => {
                             <div className="flex gap-2 mb-8">
                                 <input
                                     type="text"
-                                    placeholder="Nouvel événement..."
+                                    placeholder={t('newEvent')}
                                     value={newEventTitle}
                                     onChange={(e) => setNewEventTitle(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && addEvent()}
@@ -243,7 +246,7 @@ const Calendar = ({ userId }: CalendarProps) => {
                             <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                                 {selectedDayEvents.length === 0 ? (
                                     <div className="text-center py-8">
-                                        <p className="text-gray-400 dark:text-gray-500 text-sm italic">Aucun événement pour ce jour.</p>
+                                        <p className="text-gray-400 dark:text-gray-500 text-sm italic">{t('noEvents')}</p>
                                     </div>
                                 ) : (
                                     selectedDayEvents.map(event => (
@@ -259,7 +262,7 @@ const Calendar = ({ userId }: CalendarProps) => {
                                                 <button
                                                     onClick={() => toggleEvent(event.id)}
                                                     className={`transition-colors ${event.active ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400'}`}
-                                                    title={event.active ? "Désactiver" : "Activer"}
+                                                    title={event.active ? t('disable') : t('enable')}
                                                 >
                                                     {event.active ? <Bell size={18} /> : <BellOff size={18} />}
                                                 </button>
@@ -284,7 +287,7 @@ const Calendar = ({ userId }: CalendarProps) => {
                                 onClick={() => setIsModalOpen(false)}
                                 className="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300"
                             >
-                                Fermer
+                                {t('close')}
                             </button>
                         </div>
                     </div>

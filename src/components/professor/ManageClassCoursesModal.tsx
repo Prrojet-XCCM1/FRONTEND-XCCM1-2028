@@ -6,6 +6,7 @@ import { CourseControllerService } from '@/lib/services/CourseControllerService'
 import { ClassesDeCoursService } from '@/lib/services/ClassesDeCoursService';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTranslations } from 'next-intl';
 
 interface Course {
     id: number;
@@ -29,6 +30,7 @@ interface ManageClassCoursesModalProps {
 
 export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCourseUpdated }: ManageClassCoursesModalProps) {
     const { user } = useAuth();
+    const t = useTranslations('teacherDashboard.manageClassCourses');
     const [loading, setLoading] = useState(false);
     const [actionLoading, setActionLoading] = useState<number | null>(null);
     const [allCourses, setAllCourses] = useState<Course[]>([]);
@@ -65,7 +67,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
             }
         } catch (error) {
             console.error('Failed to load courses for class management', error);
-            toast.error('Erreur lors du chargement des cours');
+            toast.error(t('loadError'));
         } finally {
             setLoading(false);
         }
@@ -76,12 +78,12 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
         try {
             setActionLoading(courseId);
             await ClassesDeCoursService.addCourse(classId, courseId);
-            toast.success('Cours ajouté à la classe');
+            toast.success(t('added'));
             await loadData(); // reload data to refresh lists
             if (onCourseUpdated) onCourseUpdated();
         } catch (error) {
             console.error(error);
-            toast.error("Impossible d'ajouter le cours à la classe");
+            toast.error(t('addError'));
         } finally {
             setActionLoading(null);
         }
@@ -92,12 +94,12 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
         try {
             setActionLoading(courseId);
             await ClassesDeCoursService.removeCourse(classId, courseId);
-            toast.success('Cours retiré de la classe');
+            toast.success(t('removed'));
             await loadData(); // reload data to refresh lists
             if (onCourseUpdated) onCourseUpdated();
         } catch (error) {
             console.error(error);
-            toast.error('Impossible de retirer ce cours');
+            toast.error(t('removeError'));
         } finally {
             setActionLoading(null);
         }
@@ -115,10 +117,11 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                 <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                         <BookOpen className="text-purple-600 dark:text-purple-400" />
-                        Gestion des Cours dans la Classe
+                        {t('title')}
                     </h3>
                     <button
                         onClick={onClose}
+                        aria-label={t('close')}
                         className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
                         <X size={24} className="text-gray-500 dark:text-gray-400" />
@@ -127,7 +130,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
 
                 {classData && (
                     <p className="text-purple-600 dark:text-purple-400 font-medium mb-6">
-                        Classe: {classData.name}
+                        {t('className', { name: classData.name })}
                     </p>
                 )}
 
@@ -141,10 +144,10 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                             {/* Added Courses */}
                             <div>
                                 <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
-                                    Cours dans cette classe ({assignedCourses.length})
+                                    {t('assigned', { count: assignedCourses.length })}
                                 </h4>
                                 {assignedCourses.length === 0 ? (
-                                    <p className="text-sm text-gray-500 italic">Aucun cours n'a été ajouté à cette classe pour le moment.</p>
+                                    <p className="text-sm text-gray-500 italic">{t('noneAssigned')}</p>
                                 ) : (
                                     <div className="space-y-3">
                                         {assignedCourses.map(course => (
@@ -155,7 +158,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                                                         <span className="text-purple-600 dark:text-purple-400">{course.category}</span>
                                                         <span className="text-gray-400">•</span>
                                                         <span className="text-gray-500 flex items-center gap-1">
-                                                            {course.status === 'PUBLISHED' ? <><CheckCircle size={10} className="text-green-500" /> Publié</> : <><Clock size={10} className="text-amber-500" /> Brouillon</>}
+                                                            {course.status === 'PUBLISHED' ? <><CheckCircle size={10} className="text-green-500" /> {t('published')}</> : <><Clock size={10} className="text-amber-500" /> {t('draft')}</>}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -164,7 +167,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                                                     disabled={actionLoading === course.id}
                                                     className="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50"
                                                 >
-                                                    <Trash2 size={16} /> Retire
+                                                    <Trash2 size={16} /> {t('remove')}
                                                 </button>
                                             </div>
                                         ))}
@@ -175,12 +178,12 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                             {/* Unassigned Courses */}
                             <div>
                                 <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
-                                    Cours disponibles ({unassignedCourses.length})
+                                    {t('available', { count: unassignedCourses.length })}
                                 </h4>
                                 {allCourses.length === 0 ? (
-                                    <p className="text-sm text-gray-500 italic">Vous n'avez créé aucun cours. Veuillez en créer un d'abord.</p>
+                                    <p className="text-sm text-gray-500 italic">{t('noCourses')}</p>
                                 ) : unassignedCourses.length === 0 ? (
-                                    <p className="text-sm text-gray-500 italic">Tous vos cours sont déjà dans cette classe.</p>
+                                    <p className="text-sm text-gray-500 italic">{t('allAssigned')}</p>
                                 ) : (
                                     <div className="space-y-3">
                                         {unassignedCourses.map(course => (
@@ -191,7 +194,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                                                         <span className="text-purple-600 dark:text-purple-400">{course.category}</span>
                                                         <span className="text-gray-400">•</span>
                                                         <span className="text-gray-500 flex items-center gap-1">
-                                                            {course.status === 'PUBLISHED' ? <><CheckCircle size={10} className="text-green-500" /> Publié</> : <><Clock size={10} className="text-amber-500" /> Brouillon</>}
+                                                            {course.status === 'PUBLISHED' ? <><CheckCircle size={10} className="text-green-500" /> {t('published')}</> : <><Clock size={10} className="text-amber-500" /> {t('draft')}</>}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -200,7 +203,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                                                     disabled={actionLoading === course.id}
                                                     className="p-2 text-purple-600 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50"
                                                 >
-                                                    <Plus size={16} /> Ajouter
+                                                    <Plus size={16} /> {t('add')}
                                                 </button>
                                             </div>
                                         ))}
@@ -216,7 +219,7 @@ export default function ManageClassCoursesModal({ isOpen, onClose, classId, onCo
                         onClick={onClose}
                         className="px-6 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold transition-colors"
                     >
-                        Fermer
+                        {t('close')}
                     </button>
                 </div>
             </div>

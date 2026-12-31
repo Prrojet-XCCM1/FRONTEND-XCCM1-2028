@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, FileText, Award, Clock, TrendingUp, Users, Loader2 } from 'lucide-react';
 import { useLoading } from '@/contexts/LoadingContext';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useCourseExercises, useMySubmissions } from '@/hooks/useExercise';
 import { useCourses } from '@/hooks/useCourses';
 import { CourseControllerService } from '@/lib/services/CourseControllerService';
@@ -46,6 +46,7 @@ interface DashboardStats {
 
 export default function StudentHome() {
   const t = useTranslations('studentDashboard');
+  const locale = useLocale();
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const [dataLoading, setDataLoading] = useState(true);
   const { isLoading: globalLoading, startLoading, stopLoading } = useLoading();
@@ -87,7 +88,7 @@ export default function StudentHome() {
 
     } catch (error) {
       console.error('Erreur lors du chargement des données étudiant:', error);
-      toast.error('Erreur lors du chargement des données');
+      toast.error(t('errors.loadData'));
     } finally {
       setDataLoading(false);
       stopLoading();
@@ -151,7 +152,7 @@ export default function StudentHome() {
 
     } catch (err) {
       console.error("Erreur lors du chargement des inscriptions:", err);
-      toast.error('Impossible de charger vos inscriptions');
+      toast.error(t('errors.loadEnrollments'));
       setEnrolledCourses([]);
     }
   };
@@ -228,7 +229,7 @@ export default function StudentHome() {
 
     } catch (error) {
       console.error('Erreur chargement exercices en attente:', error);
-      toast.error('Impossible de charger les exercices en attente');
+      toast.error(t('errors.loadExercises'));
       setPendingExercises([]);
     }
   };
@@ -298,7 +299,7 @@ export default function StudentHome() {
   if (!user) return null;
 
   const displayName = `${user.firstName} ${user.lastName}`;
-  const userLevel = user.specialization || user.grade || 'Étudiant';
+  const userLevel = user.specialization || user.grade || t('defaultLevel');
 
   return (
     <div className="space-y-8">
@@ -478,7 +479,7 @@ export default function StudentHome() {
                         </p>
                         {exercise.dueDate && (
                           <p className="text-xs text-purple-600 mt-1">
-                            {t('exercises.dueDate')} {new Date(exercise.dueDate).toLocaleDateString('fr-FR')}
+                            {t('exercises.dueDate')} {new Date(exercise.dueDate).toLocaleDateString(locale)}
                           </p>
                         )}
                       </div>
@@ -539,7 +540,7 @@ export default function StudentHome() {
                           {submission.exerciseTitle || 'Exercice'}
                         </h4>
                         <p className="text-xs text-gray-500 mt-1">
-                          {t('submissions.submittedOn')} {new Date(submission.submittedAt).toLocaleDateString('fr-FR')}
+                          {t('submissions.submittedOn')} {new Date(submission.submittedAt).toLocaleDateString(locale)}
                         </p>
                       </div>
                       <div className={`text-sm font-bold ml-2 ${submission.graded ?

@@ -13,6 +13,7 @@ import CriteresMotDePasse from '@/components/common/CriteresMotDePasse';
 
 export default function ResetPasswordPage() {
     const tMotDePasse = useTranslations('auth.motDePasse');
+    const tr = useTranslations('auth.resetPassword');
     const searchParams = useSearchParams();
     const router = useRouter();
     const [token, setToken] = useState('');
@@ -32,9 +33,9 @@ export default function ResetPasswordPage() {
     const validate = () => {
         const errs: Record<string, string> = {};
         const erreurPassword = erreurMotDePasse(password);
-        if (!password) errs.password = 'Le mot de passe est requis.';
+        if (!password) errs.password = tr('passwordRequired');
         else if (erreurPassword) errs.password = tMotDePasse(erreurPassword);
-        if (password !== confirm) errs.confirm = 'Les mots de passe ne correspondent pas.';
+        if (password !== confirm) errs.confirm = tr('mismatch');
         setErrors(errs);
         return Object.keys(errs).length === 0;
     };
@@ -43,7 +44,7 @@ export default function ResetPasswordPage() {
         e.preventDefault();
         if (!validate()) return;
         if (!token) {
-            toast.error('Token de réinitialisation manquant.');
+            toast.error(tr('missingToken'));
             return;
         }
         setIsSubmitting(true);
@@ -54,10 +55,10 @@ export default function ResetPasswordPage() {
                 confirmPassword: confirm,
             });
             setDone(true);
-            toast.success('Mot de passe réinitialisé !');
+            toast.success(tr('successToast'));
             setTimeout(() => router.push('/login'), 2500);
         } catch (err: unknown) {
-            const msg = getApiErrorMessage(err, 'Lien invalide ou expiré.');
+            const msg = getApiErrorMessage(err, tr('invalidLink'));
             toast.error(msg);
             setErrors({ submit: msg });
         } finally {
@@ -78,10 +79,10 @@ export default function ResetPasswordPage() {
                     className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 border border-gray-100 dark:border-gray-800"
                 >
                     <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                        Nouveau mot de passe
+                        {tr('title')}
                     </h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                        Choisissez un nouveau mot de passe sécurisé.
+                        {tr('intro')}
                     </p>
 
                     {done ? (
@@ -93,8 +94,8 @@ export default function ResetPasswordPage() {
                             <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <span className="text-3xl">✓</span>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Mot de passe mis à jour !</h3>
-                            <p className="text-sm text-gray-500">Redirection vers la connexion...</p>
+                            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{tr('doneTitle')}</h3>
+                            <p className="text-sm text-gray-500">{tr('redirecting')}</p>
                         </motion.div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-4">
@@ -105,11 +106,11 @@ export default function ResetPasswordPage() {
                                     type={showPassword ? 'text' : 'password'}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="Nouveau mot de passe"
+                                    placeholder={tr('newPlaceholder')}
                                     className="w-full pl-10 pr-10 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 transition-all"
                                     disabled={isSubmitting}
                                 />
-                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? tr('hidePassword') : tr('showPassword')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                     {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
                                 </button>
                             </div>
@@ -123,11 +124,11 @@ export default function ResetPasswordPage() {
                                     type={showConfirm ? 'text' : 'password'}
                                     value={confirm}
                                     onChange={(e) => setConfirm(e.target.value)}
-                                    placeholder="Confirmer le mot de passe"
+                                    placeholder={tr('confirmPlaceholder')}
                                     className="w-full pl-10 pr-10 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 transition-all"
                                     disabled={isSubmitting}
                                 />
-                                <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                <button type="button" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? tr('hidePassword') : tr('showPassword')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                     {showConfirm ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
                                 </button>
                             </div>
@@ -139,12 +140,12 @@ export default function ResetPasswordPage() {
                                 disabled={isSubmitting}
                                 className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-lg font-medium transition-all shadow-lg disabled:opacity-60"
                             >
-                                {isSubmitting ? 'Enregistrement...' : 'Réinitialiser le mot de passe'}
+                                {isSubmitting ? tr('saving') : tr('submit')}
                             </button>
 
                             <p className="text-center text-sm text-gray-500">
                                 <Link href="/login" className="text-purple-600 hover:text-purple-700 transition-colors">
-                                    Retour à la connexion
+                                    {tr('backToLogin')}
                                 </Link>
                             </p>
                         </form>

@@ -5,6 +5,8 @@ import { Upload, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useLoading } from '@/contexts/LoadingContext';
 import { FichiersService, type UsageImage } from '@/lib/services/FichiersService';
 import type { UploadState } from '@/types/upload';
+import { useTranslations } from 'next-intl';
+import { useTexteErreurImage } from '@/hooks/useTexteErreurImage';
 
 interface ImageUploaderProps {
     onUploadComplete: (url: string) => void;
@@ -31,8 +33,10 @@ export default function ImageUploader({
     usage,
     local = false,
     className = '',
-    placeholder = 'Cliquez ou glissez une image ici'
+    placeholder
 }: ImageUploaderProps) {
+    const t = useTranslations('imageUploader');
+    const texteErreurImage = useTexteErreurImage();
     const { startLoading, stopLoading, isLoading: globalLoading } = useLoading();
     const [uploadState, setUploadState] = useState<UploadState>('idle');
     const [previewUrl, setPreviewUrl] = useState<string | null>(currentImageUrl || null);
@@ -58,7 +62,7 @@ export default function ImageUploader({
         setError(null);
         const validation = FichiersService.validerImage(file);
         if (!validation.valid) {
-            echec(validation.error || 'Fichier invalide');
+            echec(texteErreurImage(validation.code, t('invalidFile')));
             return;
         }
         setUploadState('uploading');
@@ -70,7 +74,7 @@ export default function ImageUploader({
             setUploadState('success');
             onUploadComplete(url);
         } catch (err) {
-            echec(err instanceof Error ? err.message : "L'image n'a pas été enregistrée");
+            echec(texteErreurImage(err, t('notSaved')));
         } finally {
             stopLoading();
         }
@@ -191,17 +195,17 @@ export default function ImageUploader({
                     <div className="text-center p-4">
                         <Loader2 size={32} className="mx-auto mb-3 text-purple-500 animate-spin" />
                         <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">
-                            Envoi en cours...
+                            {t('uploading')}
                         </span>
                     </div>
                 ) : (
                     <div className="text-center p-4">
                         <Upload size={24} className="mx-auto mb-2 text-purple-500" />
                         <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">
-                            {placeholder}
+                            {placeholder ?? t('placeholder')}
                         </p>
                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                            JPG, PNG, WEBP, GIF, AVIF (5 Mo au plus)
+                            {t('formats')}
                         </span>
                     </div>
                 )}
@@ -222,7 +226,7 @@ export default function ImageUploader({
                 <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/30 rounded-lg">
                     <CheckCircle size={18} className="text-green-500 dark:text-green-400" />
                     <p className="text-sm text-green-600 dark:text-green-400 font-medium">
-                        {local ? 'Image prête' : 'Image enregistrée'}
+                        {local ? t('ready') : t('saved')}
                     </p>
                 </div>
             )}

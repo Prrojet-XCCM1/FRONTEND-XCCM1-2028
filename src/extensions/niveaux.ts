@@ -76,13 +76,18 @@ export const NIVEAU_SUIVANT: Record<Niveau, Niveau | null> = {
  * Un élément neuf, en JSON, rempli jusqu'à la notion pour qu'on puisse y écrire tout de suite.
  *
  * @param titre titre de l'élément lui-même ; ceux qu'il contient prennent le nom de leur niveau
+ * @param libelle nom d'un niveau dans la langue de la page (français par défaut)
  */
-export const elementNeuf = (type: TypeElement, titre?: string): JSONContent => {
+export const elementNeuf = (
+  type: TypeElement,
+  titre?: string,
+  libelle: (niveau: TypeElement) => string = (niveau) => LIBELLES[niveau],
+): JSONContent => {
   const suivant = type === 'exercice' ? null : NIVEAU_SUIVANT[type];
   return {
     type,
-    attrs: { id: nouvelId(type), title: titre ?? LIBELLES[type] },
-    content: suivant ? [elementNeuf(suivant)] : [{ type: 'paragraph' }],
+    attrs: { id: nouvelId(type), title: titre ?? libelle(type) },
+    content: suivant ? [elementNeuf(suivant, undefined, libelle)] : [{ type: 'paragraph' }],
   };
 };
 
@@ -91,13 +96,15 @@ interface Apparence {
   taille: number;
   /** Couleur du titre. */
   titre: string;
+  /** Couleur du titre en mode sombre (plus claire, pour rester lisible). */
+  titreSombre: string;
 }
 
 export const APPARENCES: Record<Exclude<Niveau, 'notion'>, Apparence> = {
-  partie: { taille: 40, titre: '#7C3AED' },
-  chapitre: { taille: 30, titre: '#059669' },
-  section: { taille: 27, titre: '#0369A1' },
-  paragraphe: { taille: 25, titre: '#D97706' },
+  partie: { taille: 40, titre: '#7C3AED', titreSombre: '#A78BFA' },
+  chapitre: { taille: 30, titre: '#059669', titreSombre: '#34D399' },
+  section: { taille: 27, titre: '#0369A1', titreSombre: '#38BDF8' },
+  paragraphe: { taille: 25, titre: '#D97706', titreSombre: '#FBBF24' },
 };
 
 /** Identifiant d'un élément pas encore enregistré. Le serveur lui donne ensuite sa clé (« noeud::… »). */

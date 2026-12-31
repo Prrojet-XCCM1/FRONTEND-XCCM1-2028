@@ -3,6 +3,7 @@
 import type { CourseData, Chapter, Paragraph, Section, SubItem } from '@/types/course';
 import { contenuHtml, echapper, exerciceHtml, notionHtml } from './export/html';
 import { nomDeFichier } from './DownloadPdf';
+import { avecLibelles, libellesCourants, libellesExport } from './export/libelles';
 
 /** Vrai si ce paragraphe est le premier de sa section. */
 const debutDeSection = (chapter: Chapter, pIdx: number) => {
@@ -49,13 +50,17 @@ const paragrapheHtml = (para: Paragraph, numero: number, ancre: string) => {
     return html + `</div>`;
 };
 
-const titrePartie = (section: Section, i: number) =>
-    `PARTIE ${i + 1}${section.title ? ` : ${echapper(section.title.toUpperCase())}` : ''}`;
-const titreChapitre = (chapter: Chapter, i: number) =>
-    `Chapitre ${i + 1}${chapter.title ? ` : ${echapper(chapter.title)}` : ''}`;
+const titrePartie = (section: Section, i: number) => {
+    const l = libellesCourants();
+    return section.title ? l.etiquette(`${l.partie} ${i + 1}`, echapper(section.title.toUpperCase())) : `${l.partie} ${i + 1}`;
+};
+const titreChapitre = (chapter: Chapter, i: number) => {
+    const l = libellesCourants();
+    return chapter.title ? l.etiquette(`${l.chapitre} ${i + 1}`, echapper(chapter.title)) : `${l.chapitre} ${i + 1}`;
+};
 
 const sommaireHtml = (courseData: CourseData) => {
-    let html = `<div style="margin-bottom: 40px;"><h2 style="text-align: center; color: #5B21B6; border: none;">TABLE DES MATIÈRES</h2>`;
+    let html = `<div style="margin-bottom: 40px;"><h2 style="text-align: center; color: #5B21B6; border: none;">${libellesCourants().sommaire}</h2>`;
     const ligne = (ancre: string, texte: string, marge: number, couleur: string, taille: number, gras: boolean) =>
         `<p style="margin: 3px 0 3px ${marge}px;"><a href="#${ancre}" style="text-decoration: none; color: ${couleur}; font-size: ${taille}pt;${gras ? ' font-weight: bold;' : ''}">${texte}</a></p>`;
     courseData.sections.forEach((section, si) => {
@@ -77,14 +82,15 @@ const sommaireHtml = (courseData: CourseData) => {
 };
 
 /** Le cours en fichier Word (.doc : du HTML que Word ouvre), avec code, tableaux et formules. */
-const coursEnWord = (courseData: CourseData) => {
+const coursEnWord = (courseData: CourseData, locale?: string) => avecLibelles(libellesExport(locale), () => {
+    const l = libellesCourants();
     let corps = `
         <div style="text-align: center; padding-top: 150px;">
             <h1 style="font-size: 36pt; margin-bottom: 40px; color: #5B21B6;">${echapper(courseData.title.toUpperCase())}</h1>
             <div style="margin-top: 380px;">
-                <p style="font-size: 16pt; color: #4B5563;">Catégorie : ${echapper(courseData.category || 'Formation')}</p>
-                ${courseData.author?.name ? `<p style="font-size: 14pt; color: #4B5563;">Auteur : ${echapper(courseData.author.name)}</p>` : ''}
-                <p style="font-size: 11pt; color: #9CA3AF; margin-top: 40px;">Document généré le ${new Date().toLocaleDateString('fr-FR')}</p>
+                <p style="font-size: 16pt; color: #4B5563;">${l.etiquette(l.categorie, echapper(courseData.category || l.categorieParDefaut))}</p>
+                ${courseData.author?.name ? `<p style="font-size: 14pt; color: #4B5563;">${l.etiquette(l.auteur, echapper(courseData.author.name))}</p>` : ''}
+                <p style="font-size: 11pt; color: #9CA3AF; margin-top: 40px;">${l.genereLe(new Date().toLocaleDateString(l.formatDate))}</p>
             </div>
         </div>
         ${SAUT_DE_PAGE}
@@ -92,7 +98,7 @@ const coursEnWord = (courseData: CourseData) => {
     if (courseData.sections.length > 0) corps += sommaireHtml(courseData) + SAUT_DE_PAGE;
 
     const introduction = contenuHtml(courseData.introduction);
-    if (introduction) corps += `<h2 style="text-align: center; color: #5B21B6; border: none;">INTRODUCTION</h2>${introduction}`;
+    if (introduction) corps += `<h2 style="text-align: center; color: #5B21B6; border: none;">${l.introduction}</h2>${introduction}`;
 
     courseData.sections.forEach((section, si) => {
         corps += `<h2 id="p${si}">${titrePartie(section, si)}</h2>`;
@@ -115,7 +121,7 @@ const coursEnWord = (courseData: CourseData) => {
 
     const conclusion = contenuHtml(courseData.conclusion);
     if (conclusion) {
-        corps += `<div style="margin-top: 40px; border-top: 2px solid #5B21B6; padding-top: 16px;"><h2 style="border: none;">Conclusion</h2>${conclusion}</div>`;
+        corps += `<div style="margin-top: 40px; border-top: 2px solid #5B21B6; padding-top: 16px;"><h2 style="border: none;">${l.conclusion}</h2>${conclusion}</div>`;
     }
 
     return `
@@ -136,12 +142,12 @@ const coursEnWord = (courseData: CourseData) => {
         <body>${corps}</body>
         </html>
     `;
-};
+});
 
 /** Télécharge le cours au format Word. */
-export const downloadCourseAsDocx = async (courseData: CourseData) => {
+export const downloadCourseAsDocx = async (courseData: CourseData, locale?: string) => {
     try {
-        const blob = new Blob(['\ufeff', coursEnWord(courseData)], { type: 'application/msword' });
+        const blob = new Blob(['\ufeff', coursEnWord(courseData, locale)], { type: 'application/msword' });
         const url = URL.createObjectURL(blob);
         const lien = document.createElement('a');
         lien.href = url;

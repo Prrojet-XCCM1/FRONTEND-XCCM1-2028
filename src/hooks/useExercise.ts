@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ExerciseService } from '@/lib3/services/ExerciseService';
 import { Exercise, Submission, ApiResponse, CreateExerciseDto, UpdateExerciseDto } from '@/types/exercise';
 import { toast } from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@/contexts/AuthContext';
 
 // ============ TYPES D'OPTIONS ============
@@ -99,6 +100,7 @@ export const useExercise = (
   exerciseId?: number,
   options: UseExerciseOptions = {}
 ): UseExerciseResult => {
+  const tx = useTranslations('exerciseToasts');
   const { enabled = true, refetchInterval, autoRefetch = true } = options;
   const { loading: authLoading, isAuthenticated } = useAuth();
 
@@ -129,21 +131,21 @@ export const useExercise = (
         setData({
           success: true,
           data: exerciseData,
-          message: 'Exercice récupéré avec succès',
+          message: tx('fetched'),
           timestamp: new Date().toISOString()
         });
       } else {
         setExercise(null);
         setIsError(true);
-        setError(new Error('Exercice non trouvé'));
+        setError(new Error(tx('notFound')));
         setData({
           success: false,
-          message: 'Exercice non trouvé',
+          message: tx('notFound'),
           timestamp: new Date().toISOString()
         });
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la récupération');
+      const error = err instanceof Error ? err : new Error(tx('fetchError'));
       setError(error);
       setIsError(true);
       setExercise(null);
@@ -182,7 +184,7 @@ export const useExercise = (
     mutationOptions: MutationOptions<Exercise> = {}
   ): Promise<ApiResponse<Exercise>> => {
     if (!exerciseId) {
-      throw new Error('ID d\'exercice requis');
+      throw new Error(tx('idRequired'));
     }
 
     setIsUpdating(true);
@@ -193,18 +195,18 @@ export const useExercise = (
       if (result.success && result.data) {
         setExercise(result.data);
         setData(result);
-        toast.success(result.message || '✅ Exercice mis à jour avec succès');
+        toast.success(tx('updated'));
         mutationOptions.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la mise à jour');
-        mutationOptions.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('updateError'));
+        mutationOptions.onError?.(new Error(result.message || tx('unknown')));
       }
 
       mutationOptions.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la mise à jour');
+      const error = err instanceof Error ? err : new Error(tx('updateError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -229,7 +231,7 @@ export const useExercise = (
     mutationOptions: MutationOptions = {}
   ): Promise<boolean> => {
     if (!exerciseId) {
-      throw new Error('ID d\'exercice requis');
+      throw new Error(tx('idRequired'));
     }
 
     setIsDeleting(true);
@@ -240,18 +242,18 @@ export const useExercise = (
       if (success) {
         setExercise(null);
         setData(null);
-        toast.success('✅ Exercice supprimé avec succès');
+        toast.success(tx('deleted'));
         mutationOptions.onSuccess?.(success);
       } else {
-        toast.error('❌ Erreur lors de la suppression');
-        mutationOptions.onError?.(new Error('Erreur lors de la suppression'));
+        toast.error('❌ ' + tx('deleteError'));
+        mutationOptions.onError?.(new Error(tx('deleteError')));
       }
 
       mutationOptions.onSettled?.();
       return success;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la suppression');
+      const error = err instanceof Error ? err : new Error(tx('deleteError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -270,7 +272,7 @@ export const useExercise = (
     mutationOptions: MutationOptions<Exercise> = {}
   ): Promise<ApiResponse<Exercise>> => {
     if (!exerciseId) {
-      throw new Error('ID d\'exercice requis');
+      throw new Error(tx('idRequired'));
     }
 
     setIsPublishing(true);
@@ -281,18 +283,18 @@ export const useExercise = (
       if (result.success && result.data) {
         setExercise(result.data);
         setData(result);
-        toast.success(result.message || '✅ Exercice publié avec succès');
+        toast.success(tx('published'));
         mutationOptions.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la publication');
-        mutationOptions.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('publishError'));
+        mutationOptions.onError?.(new Error(result.message || tx('unknown')));
       }
 
       mutationOptions.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la publication');
+      const error = err instanceof Error ? err : new Error(tx('publishError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -317,7 +319,7 @@ export const useExercise = (
     mutationOptions: MutationOptions<Exercise> = {}
   ): Promise<ApiResponse<Exercise>> => {
     if (!exerciseId) {
-      throw new Error('ID d\'exercice requis');
+      throw new Error(tx('idRequired'));
     }
 
     setIsPublishing(true);
@@ -328,18 +330,18 @@ export const useExercise = (
       if (result.success && result.data) {
         setExercise(result.data);
         setData(result);
-        toast.success(result.message || '✅ Exercice fermé avec succès');
+        toast.success(tx('closed'));
         mutationOptions.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la fermeture');
-        mutationOptions.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('closeError'));
+        mutationOptions.onError?.(new Error(result.message || tx('unknown')));
       }
 
       mutationOptions.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la fermeture');
+      const error = err instanceof Error ? err : new Error(tx('closeError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -364,7 +366,7 @@ export const useExercise = (
     mutationOptions: MutationOptions<Exercise> = {}
   ): Promise<ApiResponse<Exercise>> => {
     if (!exerciseId) {
-      throw new Error('ID d\'exercice requis');
+      throw new Error(tx('idRequired'));
     }
 
     setIsPublishing(true);
@@ -375,18 +377,18 @@ export const useExercise = (
       if (result.success && result.data) {
         setExercise(result.data);
         setData(result);
-        toast.success(result.message || '✅ Exercice archivé avec succès');
+        toast.success(tx('archived'));
         mutationOptions.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de l\'archivage');
-        mutationOptions.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('archiveError'));
+        mutationOptions.onError?.(new Error(result.message || tx('unknown')));
       }
 
       mutationOptions.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de l\'archivage');
+      const error = err instanceof Error ? err : new Error(tx('archiveError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -413,7 +415,7 @@ export const useExercise = (
     mutationOptions: MutationOptions<Exercise> = {}
   ): Promise<ApiResponse<Exercise>> => {
     if (!exerciseId) {
-      throw new Error('ID d\'exercice source requis');
+      throw new Error(tx('sourceIdRequired'));
     }
 
     setIsUpdating(true);
@@ -426,18 +428,18 @@ export const useExercise = (
       );
 
       if (result.success && result.data) {
-        toast.success(result.message || '✅ Exercice dupliqué avec succès');
+        toast.success(tx('duplicated'));
         mutationOptions.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la duplication');
-        mutationOptions.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('duplicateError'));
+        mutationOptions.onError?.(new Error(result.message || tx('unknown')));
       }
 
       mutationOptions.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la duplication');
+      const error = err instanceof Error ? err : new Error(tx('duplicateError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -506,6 +508,7 @@ export const useExercise = (
  * Hook pour créer un exercice
  */
 export const useCreateExercise = () => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
   const [data, setData] = useState<ApiResponse<Exercise> | null>(null);
@@ -523,18 +526,18 @@ export const useCreateExercise = () => {
       setData(result);
 
       if (result.success && result.data) {
-        toast.success(result.message || '✅ Exercice créé avec succès');
+        toast.success(tx('created'));
         options.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la création');
-        options.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('createError'));
+        options.onError?.(new Error(result.message || tx('unknown')));
       }
 
       options.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la création');
+      const error = err instanceof Error ? err : new Error(tx('createError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -569,6 +572,7 @@ export const useExerciseSubmissions = (
   exerciseId?: number,
   options: UseExerciseOptions = {}
 ): UseExerciseSubmissionsResult => {
+  const tx = useTranslations('exerciseToasts');
   const { enabled = true, autoRefetch = true } = options;
   const { loading: authLoading } = useAuth();
 
@@ -596,11 +600,11 @@ export const useExerciseSubmissions = (
       setData({
         success: true,
         data: submissionsData,
-        message: 'Soumissions récupérées avec succès',
+        message: tx('submissionsFetched'),
         timestamp: new Date().toISOString()
       });
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la récupération des soumissions');
+      const error = err instanceof Error ? err : new Error(tx('submissionsError'));
       setError(error);
       setIsError(true);
       setSubmissions([]);
@@ -640,18 +644,18 @@ export const useExerciseSubmissions = (
           sub.id === submissionId ? { ...sub, ...result.data } : sub
         ));
 
-        toast.success(result.message || '✅ Soumission notée avec succès');
+        toast.success(tx('graded'));
         mutationOptions.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la notation');
-        mutationOptions.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('gradeError'));
+        mutationOptions.onError?.(new Error(result.message || tx('unknown')));
       }
 
       mutationOptions.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la notation');
+      const error = err instanceof Error ? err : new Error(tx('gradeError'));
       setError(error);
       toast.error(error.message);
       mutationOptions.onError?.(error);
@@ -697,6 +701,7 @@ export const useExerciseStats = (
   exerciseId?: number,
   options: UseExerciseOptions = {}
 ): UseExerciseStatsResult => {
+  const tx = useTranslations('exerciseToasts');
   const { enabled = true, autoRefetch = true } = options;
   const { loading: authLoading } = useAuth();
 
@@ -719,7 +724,7 @@ export const useExerciseStats = (
       const statsData = await ExerciseService.getExerciseStats(exerciseId);
       setStats(statsData);
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la récupération des statistiques');
+      const error = err instanceof Error ? err : new Error(tx('statsError'));
       setError(error);
       setIsError(true);
       setStats(null);
@@ -758,6 +763,7 @@ export const useSubmissionDetails = (
   submissionId?: number,
   options: UseExerciseOptions = {}
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const { enabled = true, autoRefetch = true } = options;
   const { loading: authLoading } = useAuth();
 
@@ -792,11 +798,11 @@ export const useSubmissionDetails = (
           exerciseTitle: exercise?.title || 'Exercice'
         });
       } else {
-        throw new Error('Soumission non trouvée');
+        throw new Error(tx('submissionNotFound'));
       }
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la récupération de la soumission');
+      const error = err instanceof Error ? err : new Error(tx('submissionError'));
       setError(error);
       setSubmission(null);
     } finally {
@@ -825,6 +831,7 @@ export const useSubmissionDetails = (
 export const useSubmissionPermission = (
   exerciseId?: number
 ): UseSubmissionPermissionResult => {
+  const tx = useTranslations('exerciseToasts');
   const [canSubmit, setCanSubmit] = useState<boolean>(false);
   const [reason, setReason] = useState<string>();
   const [exercise, setExercise] = useState<Exercise>();
@@ -841,11 +848,11 @@ export const useSubmissionPermission = (
     try {
       const permission = await ExerciseService.checkSubmissionPermission(exerciseId);
       setCanSubmit(permission.canSubmit);
-      setReason(permission.reason);
+      setReason(permission.reasonCode ? tx(permission.reasonCode) : permission.reason);
       setExercise(permission.exercise);
     } catch (error) {
       setCanSubmit(false);
-      setReason('Erreur de vérification');
+      setReason(tx('checkError'));
       setExercise(undefined);
     } finally {
       setIsLoading(false);
@@ -876,6 +883,7 @@ export const useSubmissionPermission = (
  * Hook pour soumettre un exercice (étudiant)
  */
 export const useSubmitExercise = () => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
   const [data, setData] = useState<ApiResponse<Submission> | null>(null);
@@ -898,18 +906,18 @@ export const useSubmitExercise = () => {
       setData(result);
 
       if (result.success && result.data) {
-        toast.success(result.message || '✅ Exercice soumis avec succès');
+        toast.success(tx('submitted'));
         options.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la soumission');
-        options.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('submitError'));
+        options.onError?.(new Error(result.message || tx('unknown')));
       }
 
       options.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la soumission');
+      const error = err instanceof Error ? err : new Error(tx('submitError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -943,6 +951,7 @@ export const useSubmitExercise = () => {
 export const useMySubmissions = (
   options: UseExerciseOptions = {}
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const { enabled = true, autoRefetch = true } = options;
   const { loading: authLoading } = useAuth();
 
@@ -963,7 +972,7 @@ export const useMySubmissions = (
       const mySubmissions = await ExerciseService.getMySubmissions();
       setSubmissions(mySubmissions);
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la récupération des soumissions');
+      const error = err instanceof Error ? err : new Error(tx('submissionsError'));
       setError(error);
       setSubmissions([]);
     } finally {
@@ -991,6 +1000,7 @@ export const useMySubmissions = (
  * Hook dédié pour noter une soumission
  */
 export const useGradeSubmission = () => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
   const [data, setData] = useState<ApiResponse<Submission> | null>(null);
@@ -1013,18 +1023,18 @@ export const useGradeSubmission = () => {
       setData(result);
 
       if (result.success && result.data) {
-        toast.success(result.message || '✅ Soumission notée avec succès');
+        toast.success(tx('graded'));
         options.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la notation');
-        options.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('gradeError'));
+        options.onError?.(new Error(result.message || tx('unknown')));
       }
 
       options.onSettled?.();
       return result;
 
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la notation');
+      const error = err instanceof Error ? err : new Error(tx('gradeError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -1059,6 +1069,7 @@ export const useDeleteExercise = (
   exerciseId: number,
   courseId: number
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -1072,16 +1083,16 @@ export const useDeleteExercise = (
       const success = await ExerciseService.deleteExercise(exerciseId);
 
       if (success) {
-        toast.success('✅ Exercice supprimé avec succès');
+        toast.success(tx('deleted'));
         options.onSuccess?.(success);
       } else {
-        toast.error('❌ Erreur lors de la suppression');
-        options.onError?.(new Error('Erreur lors de la suppression'));
+        toast.error('❌ ' + tx('deleteError'));
+        options.onError?.(new Error(tx('deleteError')));
       }
 
       return { success };
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la suppression');
+      const error = err instanceof Error ? err : new Error(tx('deleteError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -1106,6 +1117,7 @@ export const useUpdateExercise = (
   exerciseId: number,
   courseId: number
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
   const [data, setData] = useState<ApiResponse<Exercise> | null>(null);
@@ -1128,16 +1140,16 @@ export const useUpdateExercise = (
       setData(result);
 
       if (result.success) {
-        toast.success(result.message || '✅ Exercice mis à jour avec succès');
+        toast.success(tx('updated'));
         options.onSuccess?.(result.data);
       } else {
-        toast.error(result.message || '❌ Erreur lors de la mise à jour');
-        options.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error(result.message || '❌ ' + tx('updateError'));
+        options.onError?.(new Error(result.message || tx('unknown')));
       }
 
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la mise à jour');
+      const error = err instanceof Error ? err : new Error(tx('updateError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -1167,6 +1179,7 @@ export const usePublishExercise = (
   exerciseId: number,
   courseId: number
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -1181,15 +1194,15 @@ export const usePublishExercise = (
       const result = await ExerciseService.publishExercise(exerciseId);
 
       if (result.success) {
-        toast.success('✅ L\'exercice est publié (tous les exercices sont publiés par défaut)');
+        toast.success(tx('alreadyPublished'));
         options.onSuccess?.(result.data);
       } else {
-        toast.error('❌ Message d\'information: ' + result.message);
+        toast.error(tx('info', { message: result.message ?? '' }));
       }
 
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la publication');
+      const error = err instanceof Error ? err : new Error(tx('publishError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -1217,6 +1230,7 @@ export const useCloseExercise = (
   exerciseId: number,
   courseId: number
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -1239,7 +1253,7 @@ export const useCloseExercise = (
       options.onSuccess?.(result.data);
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la fermeture');
+      const error = err instanceof Error ? err : new Error(tx('closeError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -1267,6 +1281,7 @@ export const useDuplicateExercise = (
   sourceExerciseId: number,
   targetCourseId: number
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const [isPending, setIsPending] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -1285,16 +1300,16 @@ export const useDuplicateExercise = (
       );
 
       if (result.success) {
-        toast.success('✅ Exercice dupliqué avec succès');
+        toast.success(tx('duplicated'));
         options.onSuccess?.(result.data);
       } else {
-        toast.error('❌ Erreur lors de la duplication');
-        options.onError?.(new Error(result.message || 'Erreur inconnue'));
+        toast.error('❌ ' + tx('duplicateError'));
+        options.onError?.(new Error(result.message || tx('unknown')));
       }
 
       return result;
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la duplication');
+      const error = err instanceof Error ? err : new Error(tx('duplicateError'));
       setError(error);
       toast.error(error.message);
       options.onError?.(error);
@@ -1322,6 +1337,7 @@ export const useCourseExercises = (
   courseId?: number,
   options: UseExerciseOptions = {}
 ) => {
+  const tx = useTranslations('exerciseToasts');
   const { enabled = true, autoRefetch = true } = options;
   const { loading: authLoading } = useAuth();
 
@@ -1342,7 +1358,7 @@ export const useCourseExercises = (
       const courseExercises = await ExerciseService.getExercisesForCourse(courseId);
       setExercises(courseExercises);
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Erreur lors de la récupération des exercices');
+      const error = err instanceof Error ? err : new Error(tx('exercisesError'));
       setError(error);
       setExercises([]);
     } finally {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { useAIGeneration } from '@/contexts/AIGenerationContext';
 import { isEditorPath } from '@/utils/aiGenerationNavigation';
@@ -12,6 +13,7 @@ import { isEditorPath } from '@/utils/aiGenerationNavigation';
  */
 export function useAIGenerationLeaveWarning() {
   const { isGenerating, isInBackground, sendToBackground } = useAIGeneration();
+  const t = useTranslations('aiGeneration');
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
 
@@ -30,11 +32,11 @@ export function useAIGenerationLeaveWarning() {
       isEditorPath(previousPath) &&
       !isEditorPath(pathname)
     ) {
-      toast('La génération continue en arrière-plan. Vous pouvez revenir dans l\'éditeur à tout moment.', {
+      toast(t('continuesInBackground'), {
         id: 'ai-generation-background-info',
       });
     }
 
     pathnameRef.current = pathname;
-  }, [isGenerating, isInBackground, pathname, sendToBackground]);
+  }, [isGenerating, isInBackground, pathname, sendToBackground, t]);
 }

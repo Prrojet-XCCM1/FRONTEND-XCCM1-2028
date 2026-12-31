@@ -10,36 +10,36 @@ export default function PartnersPage() {
     ? {
       badge: 'Partenaires',
       title: 'Construire XCCM ensemble',
-      description: 'Des partenaires academiques et techniques pour renforcer la creation de contenus pedagogiques modulaires.',
+      description: 'Des partenaires académiques et techniques pour renforcer la création de contenus pédagogiques modulaires.',
       becomePartner: 'Devenir partenaire',
       contactUs: 'Nous contacter',
-      highlightsTitle: 'A retenir',
+      highlightsTitle: 'À retenir',
       highlights: [
-        { title: 'Cadre ENSPY', desc: 'Un projet academique supervise et aligne sur les objectifs pedagogiques.' },
-        { title: 'Co-creation', desc: 'Partage d expertises entre enseignants, chercheurs et etudiants.' },
-        { title: 'Impact durable', desc: 'Des contenus reutilisables et une methodologie transferrable.' }
+        { title: 'Cadre ENSPY', desc: 'Un projet académique supervisé et aligné sur les objectifs pédagogiques.' },
+        { title: 'Co-création', desc: "Partage d'expertises entre enseignants, chercheurs et étudiants." },
+        { title: 'Impact durable', desc: 'Des contenus réutilisables et une méthodologie transférable.' }
       ],
       partnersTitle: 'Nos partenaires',
       offersTitle: 'Ce que nous proposons',
       openTitle: 'Collaboration ouverte',
-      openDescription: 'Nous construisons un reseau de partenaires academiques et techniques.',
+      openDescription: 'Nous construisons un réseau de partenaires académiques et techniques.',
       propose: 'Proposer un partenariat',
       priorities: 'Domaines prioritaires',
       quickContact: 'Contact rapide',
-      quickDescription: 'Ecrivez a l equipe XCCM pour discuter d un partenariat.',
-      contactTeam: "Contacter l'equipe",
-      prioritiesItems: ['Structuration pedagogique', 'Evaluation des apprentissages', 'Interoparabilite des contenus', 'Accessibilite numerique'],
+      quickDescription: "Écrivez à l'équipe XCCM pour discuter d'un partenariat.",
+      contactTeam: "Contacter l'équipe",
+      prioritiesItems: ['Structuration pédagogique', 'Évaluation des apprentissages', 'Interopérabilité des contenus', 'Accessibilité numérique'],
       partners: [
-        { name: 'ENSPY', type: 'Institution', description: 'Ecole Nationale Superieure Polytechnique, cadre academique du projet.' },
-        { name: 'Departement Genie Informatique', type: 'Academique', description: 'Encadrement pedagogique et validation scientifique.' },
-        { name: 'Laboratoires partenaires', type: 'Recherche', description: 'Appui sur les methodes de structuration et d evaluation.' },
-        { name: 'Communautes open-source', type: 'Technique', description: 'Partage de bonnes pratiques et retours utilisateurs.' }
+        { name: 'ENSPY', type: 'Institution', description: 'École nationale supérieure polytechnique, cadre académique du projet.' },
+        { name: 'Département Génie informatique', type: 'Académique', description: 'Encadrement pédagogique et validation scientifique.' },
+        { name: 'Laboratoires partenaires', type: 'Recherche', description: "Appui sur les méthodes de structuration et d'évaluation." },
+        { name: 'Communautés open source', type: 'Technique', description: 'Partage de bonnes pratiques et retours utilisateurs.' }
       ],
       offers: [
-        { title: 'Partenariat academique', desc: 'Co-creation de contenus pedagogiques et experimentation terrain.', icon: Building2 },
-        { title: 'Recherche & innovation', desc: 'Etudes sur les granules, l evaluation et la collaboration.', icon: Rocket },
-        { title: 'Formation enseignants', desc: 'Accompagnement a l adoption des pratiques modulaires.', icon: Users },
-        { title: 'Ouverture internationale', desc: 'Echanges et compatibilite avec d autres universites.', icon: Globe }
+        { title: 'Partenariat académique', desc: 'Co-création de contenus pédagogiques et expérimentation sur le terrain.', icon: Building2 },
+        { title: 'Recherche & innovation', desc: "Études sur les granules, l'évaluation et la collaboration.", icon: Rocket },
+        { title: 'Formation enseignants', desc: "Accompagnement à l'adoption des pratiques modulaires.", icon: Users },
+        { title: 'Ouverture internationale', desc: "Échanges et compatibilité avec d'autres universités.", icon: Globe }
       ]
     }
     : {

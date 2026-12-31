@@ -5,8 +5,10 @@ import { NodeViewWrapper, NodeViewProps } from '@tiptap/react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { Sigma, X, Check } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function MathNodeView({ node, updateAttributes, selected }: NodeViewProps) {
+    const tm = useTranslations('editor.math');
     const [isEditing, setIsEditing] = useState(false);
     const [activeTab, setActiveTab] = useState<'templates' | 'greek' | 'symbols'>('templates');
     const [tex, setTex] = useState(node.attrs.tex);
@@ -53,22 +55,22 @@ export default function MathNodeView({ node, updateAttributes, selected }: NodeV
     };
 
     const tabs = [
-        { id: 'templates', label: 'Structures' },
-        { id: 'greek', label: 'Grec' },
-        { id: 'symbols', label: 'Symboles' },
+        { id: 'templates', label: tm('tabs.templates') },
+        { id: 'greek', label: tm('tabs.greek') },
+        { id: 'symbols', label: tm('tabs.symbols') },
     ];
 
     const mathTemplates = [
-        { label: 'Fraction', tex: '\\frac{}{}', icon: 'x/y' },
-        { label: 'Puissance', tex: '^{}', icon: 'xⁿ' },
-        { label: 'Indice', tex: '_{}', icon: 'xₙ' },
-        { label: 'Racine', tex: '\\sqrt{}', icon: '√' },
-        { label: 'Somme', tex: '\\sum_{}^{}', icon: '∑' },
-        { label: 'Intégrale', tex: '\\int_{}^{}', icon: '∫' },
-        { label: 'Limite', tex: '\\lim_{x \\to 0}', icon: 'lim' },
-        { label: 'Vecteur', tex: '\\vec{}', icon: '→' },
-        { label: 'Log', tex: '\\log_{}', icon: 'log' },
-        { label: 'Matrice', tex: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}', icon: '[M]' },
+        { label: tm('templates.fraction'), tex: '\\frac{}{}', icon: 'x/y' },
+        { label: tm('templates.power'), tex: '^{}', icon: 'xⁿ' },
+        { label: tm('templates.subscript'), tex: '_{}', icon: 'xₙ' },
+        { label: tm('templates.root'), tex: '\\sqrt{}', icon: '√' },
+        { label: tm('templates.sum'), tex: '\\sum_{}^{}', icon: '∑' },
+        { label: tm('templates.integral'), tex: '\\int_{}^{}', icon: '∫' },
+        { label: tm('templates.limit'), tex: '\\lim_{x \\to 0}', icon: 'lim' },
+        { label: tm('templates.vector'), tex: '\\vec{}', icon: '→' },
+        { label: tm('templates.log'), tex: '\\log_{}', icon: 'log' },
+        { label: tm('templates.matrix'), tex: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}', icon: '[M]' },
     ];
 
     const greekSymbols = [
@@ -107,7 +109,7 @@ export default function MathNodeView({ node, updateAttributes, selected }: NodeV
                             <div className="p-1 bg-purple-100 dark:bg-purple-900/30 rounded-md">
                                 <Sigma size={14} className="text-purple-600" />
                             </div>
-                            <span className="text-[11px] font-bold text-gray-700 dark:text-gray-200 uppercase tracking-widest">Assistant Équation</span>
+                            <span className="text-[11px] font-bold text-gray-700 dark:text-gray-200 uppercase tracking-widest">{tm('title')}</span>
                         </div>
                         <button
                             onClick={() => setIsEditing(false)}
@@ -204,26 +206,26 @@ export default function MathNodeView({ node, updateAttributes, selected }: NodeV
                             autoFocus
                             className="w-full p-3 font-mono text-xs bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-700 rounded-xl outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all resize-none shadow-inner"
                             rows={2}
-                            placeholder="Syntaxe LaTeX..."
+                            placeholder={tm('placeholder')}
                         />
 
                         <div className="flex items-center justify-between mt-4">
                             <div className="flex flex-col">
-                                <span className="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">Usage</span>
-                                <span className="text-[9px] text-gray-400 font-medium">Entrée pour valider</span>
+                                <span className="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">{tm('usage')}</span>
+                                <span className="text-[9px] text-gray-400 font-medium">{tm('enterToApply')}</span>
                             </div>
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setIsEditing(false)}
                                     className="px-4 py-2 text-[10px] font-bold text-gray-500 hover:bg-gray-200/80 dark:hover:bg-gray-800 rounded-xl transition-all"
                                 >
-                                    Annuler
+                                    {tm('cancel')}
                                 </button>
                                 <button
                                     onClick={handleSave}
                                     className="flex items-center gap-2 px-5 py-2 bg-gradient-to-br from-purple-500 to-purple-700 text-white rounded-xl text-[10px] font-bold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/40 hover:scale-[1.02] transition-all active:scale-95"
                                 >
-                                    <Check size={14} /> Appliquer
+                                    <Check size={14} /> {tm('apply')}
                                 </button>
                             </div>
                         </div>

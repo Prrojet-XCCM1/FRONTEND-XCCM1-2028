@@ -6,6 +6,7 @@ import { CommentService, CommentDTO } from "@/lib/services/CommentService";
 import { LikeService } from "@/lib/services/LikeService";
 import { MessageCircle, Send, Trash2, Edit2, X, Check, Heart, CornerDownRight } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { useTranslations, useLocale } from "next-intl";
 
 interface CourseCommentsProps {
     courseId: number;
@@ -13,6 +14,8 @@ interface CourseCommentsProps {
 
 const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
     const { user, isAuthenticated } = useAuth();
+    const t = useTranslations("courseComments");
+    const locale = useLocale();
     const [comments, setComments] = useState<CommentDTO[]>([]);
     const [loading, setLoading] = useState(true);
     const [newComment, setNewComment] = useState("");
@@ -55,10 +58,10 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
             if (response?.data) {
                 setComments(prev => [response.data!, ...prev]);
                 setNewComment("");
-                toast.success("Commentaire ajouté");
+                toast.success(t("added"));
             }
         } catch (error) {
-            toast.error("Échec de l'ajout du commentaire");
+            toast.error(t("addError"));
         } finally {
             setIsSubmitting(false);
         }
@@ -76,15 +79,15 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                 ));
                 setReplyContent("");
                 setReplyingToId(null);
-                toast.success("Réponse ajoutée");
+                toast.success(t("replyAdded"));
             }
         } catch {
-            toast.error("Échec de l'ajout de la réponse");
+            toast.error(t("replyError"));
         }
     };
 
     const handleDelete = async (commentId: number, isReply?: boolean, parentId?: number) => {
-        if (!confirm("Voulez-vous vraiment supprimer ce commentaire ?")) return;
+        if (!confirm(t("confirmDelete"))) return;
         try {
             await CommentService.deleteComment(courseId, commentId);
             if (isReply && parentId) {
@@ -96,9 +99,9 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
             } else {
                 setComments(prev => prev.filter(c => c.id !== commentId));
             }
-            toast.success("Commentaire supprimé");
+            toast.success(t("deleted"));
         } catch {
-            toast.error("Échec de la suppression");
+            toast.error(t("deleteError"));
         }
     };
 
@@ -111,10 +114,10 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                     c.id === commentId ? { ...c, content: editContent, updatedAt: new Date().toISOString() } : c
                 ));
                 setEditingCommentId(null);
-                toast.success("Commentaire modifié");
+                toast.success(t("updated"));
             }
         } catch {
-            toast.error("Échec de la modification");
+            toast.error(t("updateError"));
         }
     };
 
@@ -158,7 +161,7 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
 
     const formatDate = (dateString?: string) => {
         if (!dateString) return "";
-        return new Date(dateString).toLocaleDateString('fr-FR', {
+        return new Date(dateString).toLocaleDateString(locale, {
             day: 'numeric', month: 'long', year: 'numeric',
             hour: '2-digit', minute: '2-digit',
         });
@@ -181,11 +184,11 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                 <div className="flex justify-between items-start mb-1 gap-2">
                     <div>
                         <span className="font-bold text-gray-900 dark:text-white mr-2 text-sm">
-                            {comment.userFullName || "Utilisateur inconnu"}
+                            {comment.userFullName || t("unknownUser")}
                         </span>
                         <span className="text-xs text-gray-400">
                             {formatDate(comment.createdAt)}
-                            {comment.updatedAt && comment.updatedAt !== comment.createdAt && " (modifié)"}
+                            {comment.updatedAt && comment.updatedAt !== comment.createdAt && ` (${t("edited")})`}
                         </span>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
@@ -214,10 +217,10 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                         {/* Modifier / Supprimer (auteur uniquement) */}
                         {isAuthenticated && user?.id === comment.userId && editingCommentId !== comment.id && (
                             <>
-                                <button onClick={() => { setEditingCommentId(comment.id!); setEditContent(comment.content || ""); }} className="text-gray-400 hover:text-purple-600 transition-colors" title="Modifier">
+                                <button onClick={() => { setEditingCommentId(comment.id!); setEditContent(comment.content || ""); }} className="text-gray-400 hover:text-purple-600 transition-colors" title={t("edit")}>
                                     <Edit2 size={14} />
                                 </button>
-                                <button onClick={() => comment.id && handleDelete(comment.id, isReply, parentId)} className="text-gray-400 hover:text-red-600 transition-colors" title="Supprimer">
+                                <button onClick={() => comment.id && handleDelete(comment.id, isReply, parentId)} className="text-gray-400 hover:text-red-600 transition-colors" title={t("delete")}>
                                     <Trash2 size={14} />
                                 </button>
                             </>
@@ -234,10 +237,10 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                         />
                         <div className="flex justify-end gap-2">
                             <button onClick={() => setEditingCommentId(null)} className="flex items-center gap-1 text-xs px-3 py-1 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 rounded-md">
-                                <X size={12} /> Annuler
+                                <X size={12} /> {t("cancel")}
                             </button>
                             <button onClick={() => comment.id && handleUpdateComment(comment.id)} className="flex items-center gap-1 text-xs px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-md">
-                                <Check size={12} /> Enregistrer
+                                <Check size={12} /> {t("save")}
                             </button>
                         </div>
                     </div>
@@ -252,7 +255,7 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                             type="text"
                             value={replyContent}
                             onChange={(e) => setReplyContent(e.target.value)}
-                            placeholder="Écrire une réponse..."
+                            placeholder={t("replyPlaceholder")}
                             className="flex-1 bg-white dark:bg-gray-900 border rounded-lg px-3 py-2 text-sm focus:ring-1 focus:ring-purple-500"
                             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAddReply(comment.id!); } }}
                         />
@@ -272,7 +275,7 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-6 mb-8 border border-gray-100 dark:border-gray-800">
             <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-6 flex items-center gap-2">
                 <MessageCircle className="text-purple-600" />
-                Commentaires ({comments.length})
+                {t("title", { count: comments.length })}
             </h3>
 
             {isAuthenticated ? (
@@ -280,7 +283,7 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                     <textarea
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
-                        placeholder="Ajouter un commentaire..."
+                        placeholder={t("addPlaceholder")}
                         className="w-full bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-xl p-4 pr-16 focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none min-h-[100px]"
                         disabled={isSubmitting}
                     />
@@ -294,7 +297,7 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                 </form>
             ) : (
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 text-center mb-8">
-                    <p className="text-gray-600 dark:text-gray-400">Connectez-vous pour participer à la discussion.</p>
+                    <p className="text-gray-600 dark:text-gray-400">{t("loginPrompt")}</p>
                 </div>
             )}
 
@@ -303,7 +306,7 @@ const CourseComments: React.FC<CourseCommentsProps> = ({ courseId }) => {
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
                 </div>
             ) : comments.length === 0 ? (
-                <p className="text-center text-gray-500 dark:text-gray-400 py-4">Soyez le premier à commenter ce cours !</p>
+                <p className="text-center text-gray-500 dark:text-gray-400 py-4">{t("empty")}</p>
             ) : (
                 <div className="space-y-4">
                     {comments.map((comment) => (

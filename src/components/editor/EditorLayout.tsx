@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Editor } from '@tiptap/react';
 import { useSearchParams } from 'next/navigation';
 import { BadgeCheck, History, Sparkles, Wand2 } from 'lucide-react';
@@ -75,19 +75,21 @@ const messageErreur = (e: unknown) =>
   e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
 
 /** Ce que montre l'indicateur d'enregistrement. */
-const LIBELLES_SYNCHRO: Record<EtatSynchro, { texte: string; couleur: string }> = {
-  enregistre: { texte: 'Enregistré', couleur: 'text-green-600 dark:text-green-400' },
-  modifie: { texte: 'Modifications…', couleur: 'text-gray-500 dark:text-gray-400' },
-  enregistrement: { texte: 'Enregistrement…', couleur: 'text-purple-600 dark:text-purple-400' },
-  erreur: { texte: 'Non enregistré', couleur: 'text-red-600 dark:text-red-400' },
+// Textes : editor.syncState.<état> dans messages/*.json
+const LIBELLES_SYNCHRO: Record<EtatSynchro, { couleur: string }> = {
+  enregistre: { couleur: 'text-green-600 dark:text-green-400' },
+  modifie: { couleur: 'text-gray-500 dark:text-gray-400' },
+  enregistrement: { couleur: 'text-purple-600 dark:text-purple-400' },
+  erreur: { couleur: 'text-red-600 dark:text-red-400' },
 };
 
 /** Ce que montre l'indicateur sous le bouton Publier. */
-const LIBELLES_PUBLICATION: Partial<Record<EtatPublication, { texte: string; titre: string; couleur: string }>> = {
-  jamais: { texte: 'Brouillon', titre: "Pas encore publié : les étudiants ne voient pas ce cours", couleur: 'text-gray-500 dark:text-gray-400' },
-  retire: { texte: 'Retiré', titre: "Remis en brouillon : les étudiants ne voient plus ce cours", couleur: 'text-gray-500 dark:text-gray-400' },
-  aJour: { texte: 'En ligne', titre: 'Les étudiants lisent exactement ce brouillon', couleur: 'text-green-600 dark:text-green-400' },
-  aPublier: { texte: 'À publier', titre: "Des changements ne sont pas encore publiés : les étudiants lisent la version précédente", couleur: 'text-amber-600 dark:text-amber-400' },
+// Textes : editor.publishState.<état>.label et .title dans messages/*.json
+const LIBELLES_PUBLICATION: Partial<Record<EtatPublication, { couleur: string }>> = {
+  jamais: { couleur: 'text-gray-500 dark:text-gray-400' },
+  retire: { couleur: 'text-gray-500 dark:text-gray-400' },
+  aJour: { couleur: 'text-green-600 dark:text-green-400' },
+  aPublier: { couleur: 'text-amber-600 dark:text-amber-400' },
 };
 import ImageUploader from '../upload/ImageUploader';
 import CollabInviteButton from './CollabInviteButton';
@@ -123,6 +125,7 @@ type RightPanelType = 'structure' | 'info' | 'feedback' | 'author' | 'worksheet'
  */
 export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const t = useTranslations('editor');
+  const locale = useLocale();
   // State for active right panel
   const [activePanel, setActivePanel] = useState<RightPanelType>('structure');
   const [showSidebar, setShowSidebar] = useState(true);
@@ -138,7 +141,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   }
 
   // State for course title and current course ID
-  const [courseTitle, setCourseTitle] = useState<string>("Nouveau cours");
+  const [courseTitle, setCourseTitle] = useState<string>(() => t("defaults.newCourse"));
   const [courseCategory, setCourseCategory] = useState<string>("Informatique");
   const [customCategory, setCustomCategory] = useState<string>("");
   const [courseDescription, setCourseDescription] = useState<string>("");
@@ -362,7 +365,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     const synchro = new SynchroCours(editor, cours.id, {
       etat: setEtatSynchro,
       conflit: ({ titre }) => new Promise<boolean>(repondre => setConflit({ titre, repondre })),
-      erreur: (message) => toast.error(`Enregistrement : ${message}`, { id: 'synchro-cours' }),
+      erreur: (message) => toast.error(t('toast.syncError', { message }), { id: 'synchro-cours' }),
+      elementRetire: () => toast.error(t('toast.elementRemoved'), { id: 'synchro-cours' }),
       partage: (p) => new Promise<ChoixPartage>(repondre => setPartage({ ...p, repondre })),
       arbre: () => {
         setVersionArbre(v => v + 1);
@@ -448,20 +452,20 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     const synchro = synchroRef.current;
     if (!synchro) return;
     if (modeRef.current.branche !== null || modeRef.current.lectureSeule) {
-      toast.error("La bibliothèque s'utilise dans la version officielle du cours", { id: 'bibliotheque-branche' });
+      toast.error(t('bibliotheque.officialOnly'), { id: 'bibliotheque-branche' });
       return;
     }
-    const attente = toast.loading('Ajout au cours…');
+    const attente = toast.loading(t('bibliotheque.adding'));
     try {
       const ajoutes = await synchro.ajouter(depot.ids, parentId, beforeId);
-      toast.success(ajoutes.length > 1 ? `${ajoutes.length} éléments ajoutés au cours` : 'Élément ajouté au cours', { id: attente });
+      toast.success(t('toast.elementsAdded', { count: ajoutes.length }), { id: attente });
       if (ajoutes[0]) {
         setTimeout(() => document.querySelector(`.ProseMirror [data-id="${CSS.escape(ajoutes[0])}"]`)
           ?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
       }
     } catch (e) {
       const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
-      toast.error(`Ajout impossible : ${message}`, { id: attente });
+      toast.error(t('bibliotheque.addError', { message }), { id: attente });
     }
   }, []);
 
@@ -503,25 +507,22 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const detacherElement = async (id: string) => {
     try {
       await synchroRef.current?.detacher(id);
-      toast.success('Ce cours a maintenant sa propre copie de cet élément');
+      toast.success(t('bibliotheque.detached'));
     } catch (e) {
       const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
-      toast.error(`Détachement impossible : ${message}`);
+      toast.error(t('bibliotheque.detachError', { message }));
     }
   };
 
-  const LIBELLES_VISIBILITE: Record<Visibilite, string> = {
-    PRIVE: 'privé', ETABLISSEMENT: 'visible par les enseignants de l\'établissement', PUBLIC: 'public',
-  };
 
   /** Qui voit l'élément, et ce qu'il contient, dans la bibliothèque des autres enseignants. */
   const changerVisibilite = async (id: string, visibilite: Visibilite) => {
     try {
       await synchroRef.current?.changerVisibilite(id, visibilite);
-      toast.success(`Élément ${LIBELLES_VISIBILITE[visibilite]}`);
+      toast.success(t(`bibliotheque.visibilityChanged.${visibilite}`));
     } catch (e) {
       const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
-      toast.error(`Visibilité inchangée : ${message}`);
+      toast.error(t('bibliotheque.visibilityError', { message }));
     }
   };
 
@@ -534,7 +535,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         : t('aiReview.validatedAll'), { id: 'validation-ia' });
     } catch (e) {
       const message = e instanceof ApiError ? (e.body?.message || e.message) : e instanceof Error ? e.message : String(e);
-      toast.error(`${t('aiReview.validateError')} : ${message}`);
+      toast.error(t('errorWithMessage', { error: t('aiReview.validateError'), message }));
     }
   };
 
@@ -593,7 +594,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       // Nombre de changements à jour
       BranchesService.forCourse(coursId).then(r => { if (r.data) setInfosBranches(r.data); }).catch(() => undefined);
     } catch (e) {
-      toast.error(`Impossible d'ouvrir cette version : ${messageErreur(e)}`);
+      toast.error(t('branches.openError', { message: messageErreur(e) }));
     } finally {
       setChangementVersion(false);
     }
@@ -607,11 +608,11 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       const creee = (await BranchesService.create(projet, nom)).data;
       const infos = (await BranchesService.forCourse(currentCourseId)).data ?? null;
       setInfosBranches(infos);
-      toast.success(`Branche « ${nom} » créée`);
+      toast.success(t('branches.created', { name: nom }));
       if (creee) await ouvrirVersion(creee.id, infos);
       return true;
     } catch (e) {
-      toast.error(`Branche non créée : ${messageErreur(e)}`);
+      toast.error(t('branches.createError', { message: messageErreur(e) }));
       return false;
     }
   };
@@ -623,9 +624,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       if (branche === b.id) await ouvrirVersion(null);
       await BranchesService.remove(b.projectId, b.id);
       setInfosBranches((await BranchesService.forCourse(currentCourseId)).data ?? null);
-      toast.success(`Branche « ${b.name} » supprimée`);
+      toast.success(t('branches.deleted', { name: b.name }));
     } catch (e) {
-      toast.error(`Branche non supprimée : ${messageErreur(e)}`);
+      toast.error(t('branches.deleteError', { message: messageErreur(e) }));
     }
   };
 
@@ -712,24 +713,24 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         const arbre = await ouvrirArbre(coursId, choisie);
         if (arbre) setArbreEnAttente(arbre);
         else setPendingContent(depuisAncienFormat(content) || '');
-        metaEnregistreesRef.current = JSON.stringify([resolvedCourse.title || 'Sans titre', resolvedCourse.category || 'Informatique',
+        metaEnregistreesRef.current = JSON.stringify([resolvedCourse.title || t('defaults.untitled'), resolvedCourse.category || 'Informatique',
           resolvedCourse.description || '', resolvedCourse.photoUrl || resolvedCourse.coverImage]);
         setCurrentCourseId(resolvedCourse.id || id);
         setCurrentCourseAuthorId(resolvedCourse.author?.id || null);
-        setCourseTitle(resolvedCourse.title || "Sans titre");
+        setCourseTitle(resolvedCourse.title || t("defaults.untitled"));
         setCourseCategory(resolvedCourse.category || "Informatique");
         setCourseDescription(resolvedCourse.description || "");
         setCourseImage(resolvedCourse.photoUrl || resolvedCourse.coverImage);
 
-        toast.success(`Cours "${resolvedCourse.title || 'Sans titre'}" chargé`);
+        toast.success(t('toast.courseLoaded', { title: resolvedCourse.title || t('history.untitled') }));
         setIsEntranceModalOpen(false);
         setActivePanel(estPetitEcran() ? null : 'structure');
       } else {
-        toast.error('Cours introuvable ou accès non autorisé.');
+        toast.error(t('toast.courseNotFound'));
       }
     } catch (error) {
       console.error('Erreur chargement cours spécifique:', error);
-      toast.error('Impossible de charger le cours spécifié.');
+      toast.error(t('toast.courseLoadError'));
     } finally {
       setIsLoadingCourse(false);
     }
@@ -851,7 +852,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       }
       // Avec Couchbase, une date limite appartient à une classe : sans classe, elle n'est pas gardée
       if (exercise.dueDate && !reponse?.data?.dueDate) {
-        toast("La date limite n'est pas gardée : ce cours n'est dans aucune classe. Ajoutez-le à une classe pour fixer une date.",
+        toast(t('toast.dueDateNotKept'),
           { icon: '⚠️', duration: 7000, id: 'date-limite' });
       }
       if (modeArbre) publication.marquerModifie();
@@ -979,7 +980,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
             : 'text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300'
           }`}
-        title={disabled ? `Créer un cours d'abord pour ${label.toLowerCase()}` : label}
+        title={disabled ? t('toolbar.createFirstFor', { panel: label }) : label}
+        aria-label={label}
       >
         <span className="text-xl">{icon}</span>
         {badge && badge > 0 && (
@@ -1019,9 +1021,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     }
 
     const meta = {
-      title: courseTitle.trim() || "Cours sans titre",
+      title: courseTitle.trim() || t("defaults.untitledCourse"),
       category: courseCategory.trim() || "Informatique",
-      description: courseDescription.trim() || "Description du cours",
+      description: courseDescription.trim() || t("defaults.description"),
     };
     const contenuEntier = () => versAncienFormat(editorInstance.getJSON()) as CourseUpdateRequest['content'];
 
@@ -1033,7 +1035,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         const createData: CourseCreateRequest = { ...meta, photoUrl: courseImage };
         const response = await CourseControllerService.createCourse(user.id, createData);
         id = ((response as any).data || response)?.id as number;
-        if (!id) throw new Error("Impossible de récupérer l'ID du cours créé.");
+        if (!id) throw new Error(t('toast.noCreatedId'));
         setCurrentCourseId(id);
         garderCoursDansAdresse(id);
         setCurrentCourseAuthorId(user.id);
@@ -1048,7 +1050,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
         if (!await synchroRef.current.vider()) return; // l'erreur est déjà montrée
         if (synchroRef.current.branche !== null || synchroRef.current.lectureSeule) {
           // Seul le texte s'écrit dans une branche ; les informations du cours restent celles de la version officielle
-          if (!silent && synchroRef.current.branche !== null) toast.success('Branche enregistrée');
+          if (!silent && synchroRef.current.branche !== null) toast.success(t('branches.saved'));
           return;
         }
         await CourseControllerService.updateCourse(id, { ...meta, coverImage: courseImage, photoUrl: courseImage });
@@ -1071,8 +1073,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       const message =
         error instanceof ApiError
           ? (error.body?.message || error.body?.error || error.message)
-          : (error?.response?.data?.message || error?.message || "Erreur de communication avec le serveur.");
-      if (!silent) toast.error(`${t('toast.saveError')} : ${message}`);
+          : (error?.response?.data?.message || error?.message || t('toast.serverCommunication'));
+      if (!silent) toast.error(t('errorWithMessage', { error: t('toast.saveError'), message }));
     }
   };
 
@@ -1084,16 +1086,16 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
     const timer = setTimeout(async () => {
       try {
         await CourseControllerService.updateCourse(currentCourseId, {
-          title: courseTitle.trim() || "Cours sans titre",
+          title: courseTitle.trim() || t("defaults.untitledCourse"),
           category: courseCategory.trim() || "Informatique",
-          description: courseDescription.trim() || "Description du cours",
+          description: courseDescription.trim() || t("defaults.description"),
           coverImage: courseImage,
           photoUrl: courseImage,
         });
         metaEnregistreesRef.current = actuelles;
       } catch (error) {
         console.error('Enregistrement des informations du cours', error);
-        toast.error("Les informations du cours n'ont pas pu être enregistrées", { id: 'meta-cours' });
+        toast.error(t('toast.metaError'), { id: 'meta-cours' });
       }
     }, 1500);
     return () => clearTimeout(timer);
@@ -1115,15 +1117,15 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
   const detailsPublication = () => {
     switch (publication.etat) {
       case 'jamais':
-        return <p className="text-xs text-gray-500">Première publication : les étudiants inscrits pourront lire tout le cours.</p>;
+        return <p className="text-xs text-gray-500">{t('publishDetails.first')}</p>;
       case 'retire':
-        return <p className="text-xs text-gray-500">Le cours a été retiré : il redevient visible des étudiants.</p>;
+        return <p className="text-xs text-gray-500">{t('publishDetails.unpublished')}</p>;
       case 'aJour':
-        return <p className="text-xs text-gray-500">Aucun changement depuis la version {publication.enLigne?.number} : les étudiants lisent déjà ce brouillon.</p>;
+        return <p className="text-xs text-gray-500">{t('publishDetails.upToDate', { number: publication.enLigne?.number ?? '' })}</p>;
       case 'aPublier':
         return (
           <div id="publication-changements">
-            <p className="mb-1 text-xs font-medium text-gray-700 dark:text-gray-200">Ce que les étudiants verront changer :</p>
+            <p className="mb-1 text-xs font-medium text-gray-700 dark:text-gray-200">{t('publishDetails.changes')}</p>
             <ListeChangements changements={publication.changements} max={8} />
           </div>
         );
@@ -1147,8 +1149,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       throw new Error('Utilisateur non connecté');
     }
 
-    const finalTitle = title.trim() || 'Cours généré par IA';
-    const finalDescription = description.trim() || "Cours généré avec l'IA";
+    const finalTitle = title.trim() || t('defaults.aiTitle');
+    const finalDescription = description.trim() || t('defaults.aiDescription');
     const finalCategory = courseCategory.trim() || 'Informatique';
 
     try {
@@ -1168,7 +1170,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
       const createdCourseId = responseData?.id;
 
       if (!createdCourseId) {
-        throw new Error("Impossible de récupérer l'ID du cours créé.");
+        throw new Error(t('toast.noCreatedId'));
       }
 
       fermerSynchro();
@@ -1195,7 +1197,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
       setIsEntranceModalOpen(false);
       setActivePanel(estPetitEcran() ? null : 'structure');
-      toast.success(`Cours "${finalTitle}" généré et enregistré`);
+      toast.success(t('toast.generated', { title: finalTitle }));
     } catch (error: unknown) {
       console.error('Erreur création du cours généré par IA :', error);
       const message =
@@ -1203,8 +1205,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
           ? (error.body?.message || error.body?.error || error.message)
           : error instanceof Error
             ? error.message
-            : "Erreur de communication avec le serveur.";
-      toast.error(`${t('toast.saveError')} : ${message}`);
+            : t('toast.serverCommunication');
+      toast.error(t('errorWithMessage', { error: t('toast.saveError'), message }));
       throw error;
     }
   };
@@ -1287,7 +1289,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             window.history.replaceState(window.history.state, '', url);
             if (editorInstance) {
               // Une partie, avec un chapitre, un paragraphe et une notion, pour commencer à écrire tout de suite
-              editorInstance.commands.setContent({ type: 'doc', content: [elementNeuf('partie')] });
+              editorInstance.commands.setContent({ type: 'doc', content: [elementNeuf('partie', undefined, (n) => t(`niveaux.${n}`))] });
             }
           }}
           onModifyExisting={() => {
@@ -1364,10 +1366,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
             conflit?.repondre(true);
             setConflit(null);
           }}
-          title="Élément modifié ailleurs"
-          message={`« ${conflit?.titre ?? ''} » a été enregistré par quelqu'un d'autre depuis que vous l'avez ouvert. Gardez votre version pour remplacer la sienne, ou prenez la sienne à la place de la vôtre.`}
-          confirmText="Garder ma version"
-          cancelText="Prendre l'autre version"
+          title={t('conflict.title')}
+          message={t('conflict.message', { title: conflit?.titre ?? '' })}
+          confirmText={t('conflict.keepMine')}
+          cancelText={t('conflict.takeTheirs')}
           type="warning"
         />
         {/* Un élément que d'autres cours contiennent, avant son premier changement */}
@@ -1571,7 +1573,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
               />
               <IconButton
                 icon={<Sparkles className="h-4 w-4" id="icon-recommendations" />}
-                label={t('panels.recommendations') || "Recommandations IA"}
+                label={t('panels.recommendations')}
                 panelType="recommendations"
                 colorClass="text-purple-600 dark:text-purple-400"
               />
@@ -1582,7 +1584,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   className={`relative flex h-12 w-12 items-center justify-center rounded-lg transition-all ${activePanel === 'history'
                     ? 'text-teal-600 dark:text-teal-400 bg-purple-100 dark:bg-purple-900'
                     : 'text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300'}`}
-                  title="Historique"
+                  title={t('history.title')}
                 >
                   <History className="h-4 w-4" id="icon-history" />
                 </button>
@@ -1637,8 +1639,8 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                     ? 'bg-purple-50 text-purple-600 dark:bg-purple-900 dark:text-purple-300'
                     : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
                     }`}
-                  title="Créer un nouveau cours"
-                  aria-label="Créer un nouveau cours"
+                  title={t('toolbar.newCourseTitle')}
+                  aria-label={t('toolbar.newCourseTitle')}
                   aria-haspopup="menu"
                   aria-expanded={isQuickCreateMenuOpen}
                 >
@@ -1652,14 +1654,14 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                       className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
                       <FaPlus className="text-purple-600 dark:text-purple-400" />
-                      <span>Nouveau cours</span>
+                      <span>{t('toolbar.newCourse')}</span>
                     </button>
                     <button
                       onClick={handleOpenAIGenerateCourseModal}
                       className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                     >
                       <Wand2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                      <span>Générer avec l&apos;IA</span>
+                      <span>{t('toolbar.generateWithAi')}</span>
                     </button>
                   </div>
                 )}
@@ -1668,9 +1670,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 <span
                   id="etat-enregistrement"
                   className={`mb-1 text-center text-[10px] font-medium leading-tight ${LIBELLES_SYNCHRO[etatSynchro].couleur}`}
-                  title="Le texte s'enregistre seul, élément par élément"
+                  title={t('syncState.hint')}
                 >
-                  {LIBELLES_SYNCHRO[etatSynchro].texte}
+                  {t(`syncState.${etatSynchro}`)}
                 </span>
               )}
               {!lectureSeule && (
@@ -1701,9 +1703,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                   id="etat-publication"
                   data-etat={publication.etat}
                   className={`text-center text-[10px] font-medium leading-tight ${LIBELLES_PUBLICATION[publication.etat]!.couleur}`}
-                  title={LIBELLES_PUBLICATION[publication.etat]!.titre}
+                  title={t(`publishState.${publication.etat}.title`)}
                 >
-                  {LIBELLES_PUBLICATION[publication.etat]!.texte}
+                  {t(`publishState.${publication.etat}.label`)}
                 </span>
               )}
             </div>
@@ -1758,9 +1760,9 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                     toast.promise(
                       loadSpecificCourse(id, user?.id || ''),
                       {
-                        loading: 'Importation du cours...',
-                        success: 'Cours importé avec succès',
-                        error: 'Erreur lors de l\'importation'
+                        loading: t('toast.importing'),
+                        success: t('toast.imported'),
+                        error: t('toast.importError')
                       }
                     );
                   }}
@@ -1935,16 +1937,16 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                 const charCount = plainText.length;
                 const readingMinutes = Math.max(1, Math.round(wordCount / 200));
                 const rows: { label: string; value: React.ReactNode }[] = [
-                  { label: 'Identifiant', value: currentCourseId ?? '— (non enregistré)' },
-                  { label: 'Titre', value: courseTitle || '—' },
-                  { label: 'Catégorie', value: courseCategory || '—' },
-                  { label: 'Éléments (plan)', value: tocItems?.length ?? 0 },
-                  { label: 'Mots', value: wordCount.toLocaleString('fr-FR') },
-                  { label: 'Caractères', value: charCount.toLocaleString('fr-FR') },
-                  { label: 'Lecture estimée', value: `~${readingMinutes} min` },
+                  { label: t('properties.rows.id'), value: currentCourseId ?? t('properties.rows.notSaved') },
+                  { label: t('properties.rows.title'), value: courseTitle || '—' },
+                  { label: t('properties.rows.category'), value: courseCategory || '—' },
+                  { label: t('properties.rows.elements'), value: tocItems?.length ?? 0 },
+                  { label: t('properties.rows.words'), value: wordCount.toLocaleString(locale) },
+                  { label: t('properties.rows.characters'), value: charCount.toLocaleString(locale) },
+                  { label: t('properties.rows.reading'), value: t('properties.rows.minutes', { count: readingMinutes }) },
                   {
-                    label: 'Enregistrement',
-                    value: modeArbre === null ? '—' : modeArbre ? 'Élément par élément' : 'Cours entier (serveur PostgreSQL)',
+                    label: t('properties.rows.saving'),
+                    value: modeArbre === null ? '—' : modeArbre ? t('properties.rows.perElement') : t('properties.rows.wholeCourse'),
                   },
                 ];
                 return (
@@ -1966,7 +1968,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                       </div>
                       {courseDescription && (
                         <div className="mt-4">
-                          <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Description</p>
+                          <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">{t('exercises.descLabel')}</p>
                           <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{courseDescription}</p>
                         </div>
                       )}
@@ -1993,8 +1995,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
 
                     {modeArbre && (publication.etat === 'aJour' || publication.etat === 'aPublier') && (
                       <p id="avis-exercices-publication" className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
-                        Les étudiants voient un exercice nouveau ou modifié après la prochaine publication du cours.
-                        Une suppression se voit tout de suite.
+                        {t('exercises.publishNotice')}
                       </p>
                     )}
 
@@ -2090,15 +2091,15 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                         <div className="mb-4 grid grid-cols-3 gap-2">
                           <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded text-center">
                             <div className="text-lg font-bold">{exerciseStats.total}</div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">Exercices</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-400">{t('exercises.statsTotal')}</div>
                           </div>
                           <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded text-center">
                             <div className="text-lg font-bold">{exerciseStats.published}</div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">Publiés</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-400">{t('exercises.statsPublished')}</div>
                           </div>
                           <div className="bg-orange-50 dark:bg-orange-900/20 p-3 rounded text-center">
                             <div className="text-lg font-bold">{exerciseStats.pendingGrading}</div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">À corriger</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-400">{t('exercises.statsPending')}</div>
                           </div>
                         </div>
 
@@ -2115,10 +2116,10 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                           <div className="text-center py-8">
                             <FaFileAlt className="text-4xl text-gray-400 mx-auto mb-4" />
                             <p className="text-gray-600 dark:text-gray-300">
-                              Aucun exercice pour ce cours
+                              {t('exercises.noExercise')}
                             </p>
                             <p className="text-sm text-gray-500 mt-1">
-                              Créez votre premier exercice
+                              {t('exercises.createFirst')}
                             </p>
                           </div>
                         ) : (
@@ -2140,7 +2141,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                           ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
                                           : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
                                           }`}>
-                                          {exercise.status === 'PUBLISHED' ? 'Publié' : 'Brouillon'}
+                                          {exercise.status === 'PUBLISHED' ? t('exercises.published') : t('exercises.draft')}
                                         </span>
                                         <span className="text-xs text-gray-500">
                                           {t('exercises.deadline')}: {exercise.dueDate ? new Date(exercise.dueDate).toLocaleDateString() : t('exercises.deadlineNone')}
@@ -2151,14 +2152,14 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                       <button
                                         onClick={() => handleEditExercise(exercise)}
                                         className="p-1 text-blue-500 hover:text-blue-700"
-                                        title="Modifier"
+                                        title={t('exercises.edit')}
                                       >
                                         <FaEye />
                                       </button>
                                       <button
                                         onClick={() => handleDeleteExercise(exercise.id)}
                                         className="p-1 text-red-500 hover:text-red-700"
-                                        title="Supprimer"
+                                        title={t('exercises.delete')}
                                       >
                                         <FaTimes />
                                       </button>
@@ -2222,7 +2223,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                 <div className="text-center py-8">
                                   <FaList className="text-4xl text-gray-400 mx-auto mb-4" />
                                   <p className="text-gray-600 dark:text-gray-300">
-                                    Aucune soumission pour cet exercice
+                                    {t('gradingPanel.noSubmissions')}
                                   </p>
                                 </div>
                               ) : (
@@ -2245,7 +2246,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                           ? 'text-green-600 dark:text-green-400'
                                           : 'text-orange-600 dark:text-orange-400'
                                           }`}>
-                                          {submission.graded ? `${submission.score}/${submission.maxScore}` : 'À noter'}
+                                          {submission.graded ? `${submission.score}/${submission.maxScore}` : t('gradingPanel.toGrade')}
                                         </span>
                                       </div>
 
@@ -2258,7 +2259,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                               max={submission.maxScore}
                                               defaultValue={0}
                                               className="flex-1 px-2 py-1 border rounded dark:bg-gray-700 dark:border-gray-600"
-                                              placeholder="Note"
+                                              placeholder={t('gradingPanel.scorePlaceholder')}
                                             />
                                             <button
                                               onClick={() => {
@@ -2267,13 +2268,13 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                                   handleGradeSubmission(
                                                     submission.id,
                                                     parseInt(scoreInput.value),
-                                                    'Bon travail'
+                                                    t('gradingPanel.defaultComment')
                                                   );
                                                 }
                                               }}
                                               className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700"
                                             >
-                                              Noter
+                                              {t('gradingPanel.grade')}
                                             </button>
                                           </div>
                                         </div>
@@ -2304,7 +2305,7 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                               <div className="text-center py-8">
                                 <FaFileAlt className="text-4xl text-gray-400 mx-auto mb-4" />
                                 <p className="text-gray-600 dark:text-gray-300">
-                                  Aucun exercice à corriger
+                                  {t('gradingPanel.noExercise')}
                                 </p>
                               </div>
                             ) : (
@@ -2321,15 +2322,15 @@ export const EditorLayout: React.FC<EditorLayoutProps> = ({ children }) => {
                                         <div>
                                           <h4 className="font-medium dark:text-white">{exercise.title}</h4>
                                           <p className="text-xs text-gray-500">
-                                            {t('exercises.deadline')}: {exercise.dueDate ? new Date(exercise.dueDate).toLocaleDateString() : 'Non définie'}
+                                            {t('exercises.deadline')}: {exercise.dueDate ? new Date(exercise.dueDate).toLocaleDateString() : t('exercises.deadlineNone')}
                                           </p>
                                         </div>
                                         <div className="text-right">
                                           <div className="text-sm font-medium">
-                                            {exercise.submissionCount || 0} soumissions
+                                            {t('gradingPanel.submissionCount', { count: exercise.submissionCount || 0 })}
                                           </div>
                                           <div className="text-xs text-gray-500">
-                                            {exercise.averageScore ? `Moyenne: ${exercise.averageScore}/${exercise.maxScore}` : 'Pas encore noté'}
+                                            {exercise.averageScore ? t('gradingPanel.averageValue', { score: exercise.averageScore, max: exercise.maxScore }) : t('gradingPanel.notGraded')}
                                           </div>
                                         </div>
                                       </div>

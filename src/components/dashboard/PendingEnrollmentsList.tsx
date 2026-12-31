@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { EnrollmentService } from '@/utils/enrollmentService';
 import { Enrollment } from '@/types/enrollment';
 import { Check, X, Loader2, User, BookOpen } from 'lucide-react';
@@ -12,6 +12,7 @@ import { CourseControllerService } from '@/lib/services/CourseControllerService'
 
 export default function PendingEnrollmentsList() {
     const t = useTranslations('teacherDashboard');
+    const locale = useLocale();
     const { user } = useAuth();
     const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
     const [loading, setLoading] = useState(true);
@@ -48,7 +49,7 @@ export default function PendingEnrollmentsList() {
             try {
                 const response = await GestionDesUtilisateursService.getStudentById1(id);
                 if (response.data) {
-                    const name = `Étudiant ${response.data.firstName || ''} ${response.data.lastName || ''}`.trim() || `Étudiant #${id}`;
+                    const name = `${response.data.firstName || ''} ${response.data.lastName || ''}`.trim() || t('pendingList.studentFallback', { id });
                     setStudentNames(prev => ({ ...prev, [id]: name }));
                 }
             } catch (err) {
@@ -61,7 +62,7 @@ export default function PendingEnrollmentsList() {
             try {
                 const response = await CourseControllerService.getEnrichedCourse(id, false);
                 if (response.data) {
-                    setCourseTitles(prev => ({ ...prev, [id]: response.data!.title || `Cours #${id}` }));
+                    setCourseTitles(prev => ({ ...prev, [id]: response.data!.title || t('pendingList.courseFallback', { id }) }));
                 }
             } catch (err) {
                 console.warn(`Impossible de charger le cours ${id}`, err);
@@ -138,16 +139,16 @@ export default function PendingEnrollmentsList() {
                             </div>
                             <div>
                                 <h4 className="font-bold text-gray-900 dark:text-white text-lg">
-                                    {studentNames[enrollment.userId] || `Étudiant #${enrollment.userId}`}
+                                    {studentNames[enrollment.userId] || t('pendingList.studentFallback', { id: enrollment.userId })}
                                 </h4>
                                 <div className="flex flex-wrap items-center gap-2 mt-1">
                                     <span className="flex items-center gap-1 text-sm font-medium text-gray-500 dark:text-gray-400">
                                         <BookOpen className="h-3.5 w-3.5" />
-                                        {courseTitles[enrollment.courseId] || `Cours #${enrollment.courseId}`}
+                                        {courseTitles[enrollment.courseId] || t('pendingList.courseFallback', { id: enrollment.courseId })}
                                     </span>
                                     <span className="text-gray-300 dark:text-gray-600">•</span>
                                     <span className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-                                        {t('pendingEnrollments.requestedOn', { date: new Date(enrollment.enrolledAt || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) })}
+                                        {t('pendingEnrollments.requestedOn', { date: new Date(enrollment.enrolledAt || Date.now()).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) })}
                                     </span>
                                 </div>
                             </div>

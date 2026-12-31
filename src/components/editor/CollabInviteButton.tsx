@@ -18,6 +18,7 @@ import { MdGroup } from 'react-icons/md';
 import { useCollabSession } from '@/hooks/useCollabSession';
 import CollabInviteModal from './CollabInviteModal';
 import { useCollaboration } from '@/contexts/CollaborationContext';
+import { useTranslations } from 'next-intl';
 
 interface CollabInviteButtonProps {
     courseId: number | null;
@@ -30,6 +31,7 @@ const CollabInviteButton: React.FC<CollabInviteButtonProps> = ({
     courseTitle,
     canInvite,
 }) => {
+    const t = useTranslations('editor.collabButton');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { collaborators: activeCollaborators } = useCollaboration();
 
@@ -67,7 +69,7 @@ const CollabInviteButton: React.FC<CollabInviteButtonProps> = ({
                         : 'bg-white dark:bg-gray-800 hover:bg-purple-50 dark:hover:bg-purple-900/30 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-700'
                     }
                 `}
-                title={hasActiveSession ? 'Session collaborative active — Gérer' : 'Inviter des collaborateurs'}
+                title={hasActiveSession ? t('manage') : t('invite')}
             >
                 {/* Icon */}
                 <div className="relative">
@@ -80,7 +82,7 @@ const CollabInviteButton: React.FC<CollabInviteButtonProps> = ({
 
                 {/* Label */}
                 <span className="hidden sm:inline whitespace-nowrap">
-                    {hasActiveSession ? 'Collaboration' : 'Inviter'}
+                    {hasActiveSession ? t('collaboration') : t('inviteShort')}
                 </span>
 
                 {/* Collaborator count badge */}

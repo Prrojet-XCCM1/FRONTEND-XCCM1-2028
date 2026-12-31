@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Upload, ChevronDown, X, FileText, Image as ImageIcon, Target, Plus, Move } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useTexteErreurImage } from '@/hooks/useTexteErreurImage';
 
 interface Props {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface Props {
 
 export default function CreateCourseModal({ isOpen, onClose, onSubmit, mode = 'class' }: Props) {
   const t = useTranslations('teacherDashboard.createCourseModal');
+  const texteErreurImage = useTexteErreurImage();
   const [formData, setFormData] = useState({
     title: '',
     category: '',
@@ -94,7 +96,7 @@ export default function CreateCourseModal({ isOpen, onClose, onSubmit, mode = 'c
 
       const validation = FichiersService.validerImage(file);
       if (!validation.valid) {
-        alert(validation.error || t('uploadErrorInvalidFile'));
+        alert(texteErreurImage(validation.code, t('uploadErrorInvalidFile')));
         return;
       }
 
@@ -108,7 +110,7 @@ export default function CreateCourseModal({ isOpen, onClose, onSubmit, mode = 'c
       setImagePreview(url);
     } catch (error) {
       console.error('Erreur lors de l\'upload:', error);
-      alert(error instanceof Error ? error.message : t('uploadErrorFailed'));
+      alert(texteErreurImage(error, t('uploadErrorFailed')));
       setImagePreview(null);
     }
   };

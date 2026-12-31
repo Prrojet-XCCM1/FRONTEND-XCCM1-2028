@@ -92,14 +92,14 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
           const dbCoursesMapped: Course[] = resp.data
             .map((c) => ({
             id: c.id ?? 0, 
-            title: c.title || 'Sans titre',
+            title: c.title || t('untitled'),
             category: c.category || 'Général',
             image: c.coverImage || '/images/courses/default.jpg',
             views: c.viewCount || 0,
             likes: c.likeCount || 0,
             downloads: c.downloadCount || 0,
             author: {
-              name: c.author?.name || 'Auteur inconnu',
+              name: c.author?.name || t('unknownAuthor'),
               image: c.author?.image || '/images/blog/author-01.png'
             },
             conclusion: '',
@@ -192,9 +192,9 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
       // Silently handle to avoid showing error overlays in certain dev environments
       // but still notify the user via Toast
       if (err instanceof Error && err.name === 'AbortError') {
-        toast.error("Le service de décomposition a mis trop de temps à répondre.");
+        toast.error(t('decompositionTimeout'));
       } else {
-        toast.error('Service de décomposition indisponible.');
+        toast.error(t('decompositionUnavailable'));
       }
     } finally {
       setLoadingDecomposition(null);
@@ -523,6 +523,14 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
     );
   };
 
+  /** Texte blanc sur les fonds foncés, gris très foncé sur les fonds clairs (vert, orange), pour rester lisible. */
+  const texteLisible = (fond: string) => {
+    const n = parseInt(fond.replace('#', ''), 16);
+    const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return 1.05 / (l + 0.05) >= 3.5 ? '#ffffff' : '#111827';
+  };
+
   const filterTypes: { type: ItemType; label: string; color: string }[] = [
     { type: 'course', label: t('types.course'), color: ITEM_COLORS.course },
     { type: 'part', label: t('types.part'), color: ITEM_COLORS.part },
@@ -599,7 +607,7 @@ export const StructureDeCours: React.FC<StructureDeCoursProps> = ({ onClose, aut
               key={type}
               onClick={() => toggleFilter(type)}
               className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-all ${activeFilter === type ? 'ring-2 ring-offset-1 dark:ring-offset-gray-800 shadow-sm outline-2 outline outline-black dark:outline-white' : 'hover:opacity-80'}`}
-              style={{ backgroundColor: color, color: 'white' }}
+              style={{ backgroundColor: color, color: texteLisible(color) }}
             >{label}</button>
           ))}
         </div>

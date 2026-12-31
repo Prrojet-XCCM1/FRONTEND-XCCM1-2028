@@ -20,10 +20,10 @@ export default function EditorEntranceModal({ isOpen, onClose, onCreateNew, onMo
     const suggestions = React.useMemo(() => (
         locale === 'fr'
             ? [
-                "Introduction a l'Algebre",
+                "Introduction à l'algèbre",
                 "Histoire du Cameroun : les grandes dates",
                 "Physique : les lois de Newton",
-                "Litterature : l'art de la dissertation",
+                "Littérature : l'art de la dissertation",
                 "Informatique : algorithmique de base"
             ]
             : [
@@ -37,25 +37,25 @@ export default function EditorEntranceModal({ isOpen, onClose, onCreateNew, onMo
     const content = React.useMemo(() => (
         locale === 'fr'
             ? {
-                welcome: "Bienvenue dans l'Editeur",
+                welcome: "Bienvenue dans l'éditeur",
                 subtitle: "Que souhaitez-vous faire aujourd'hui ?",
-                createTitle: 'Creer un cours',
-                createDescription: 'Commencer un nouveau projet a partir de zero',
-                generateTitle: 'Generer un cours',
-                generateDescription: "Creer un cours complet avec l'intelligence artificielle",
+                createTitle: 'Créer un cours',
+                createDescription: 'Commencer un nouveau projet à partir de zéro',
+                generateTitle: 'Générer un cours',
+                generateDescription: "Créer un cours complet avec l'intelligence artificielle",
                 editTitle: 'Modifier un cours',
                 editDescription: 'Reprendre le travail sur une de vos compositions',
-                masterpiece: "Quel est le titre de votre futur chef-d'oeuvre ?",
-                titlePlaceholder: 'Ex: Les fondamentaux de la thermodynamique...',
+                masterpiece: "Quel est le titre de votre futur chef-d'œuvre ?",
+                titlePlaceholder: 'Ex. : Les fondamentaux de la thermodynamique...',
                 smartSuggestions: 'Suggestions intelligentes',
                 back: 'Retour',
-                startEditing: "Commencer l'edition",
-                premiumEditor: 'Editeur premium',
+                startEditing: "Commencer l'édition",
+                premiumEditor: 'Éditeur premium',
                 autosave: 'Auto-sauvegarde',
-                export: 'Export PDF/Word'
+                export: 'Export PDF et Word'
             }
             : {
-                welcome: 'Welcome to the XCCM Editor',
+                welcome: 'Welcome to the editor',
                 subtitle: 'What would you like to do today?',
                 createTitle: 'Create a course',
                 createDescription: 'Start a new project from scratch',

@@ -215,7 +215,7 @@ const SigninPage = () => {
       {/* Séparateur OAuth */}
       <div className="flex items-center gap-3">
         <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
-        <span className="text-xs text-gray-400 dark:text-gray-500">ou continuer avec</span>
+        <span className="text-xs text-gray-400 dark:text-gray-500">{t('orContinueWith')}</span>
         <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
       </div>
 
@@ -230,7 +230,7 @@ const SigninPage = () => {
           className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all text-sm font-medium text-gray-700 dark:text-gray-300"
         >
           <GoogleLogo />
-          Continuer avec Google
+          {t('continueWithGoogle')}
         </motion.button>
         <motion.button
           type="button"
@@ -241,7 +241,7 @@ const SigninPage = () => {
           className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all text-sm font-medium text-gray-700 dark:text-gray-300"
         >
           <GitHubLogo />
-          Continuer avec GitHub
+          {t('continueWithGithub')}
         </motion.button>
       </div>
 

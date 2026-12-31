@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { CourseControllerService } from '@/lib/services/CourseControllerService';
 import { CourseTreeService, TreeElement } from '@/lib/services/CourseTreeService';
 import { BibliothequeService, DocumentXcsm, ElementBibliotheque, Provenance, Visibilite } from '@/lib/services/BibliothequeService';
-import { COULEURS, LIBELLES, NIVEAUX, Niveau, TYPE_API, TypeElement } from '@/extensions/niveaux';
+import { COULEURS, NIVEAUX, Niveau, TYPE_API, TypeElement } from '@/extensions/niveaux';
 import { typeEditeur } from '@/utils/arbreEditeur';
 import { DepotBibliotheque, XCCM_BIBLIOTHEQUE_MIME } from '@/types/editor.types';
 
@@ -115,6 +115,7 @@ interface Props {
 
 export default function BibliothequePanel({ courseId, onClose, onAjouter }: Props) {
   const t = useTranslations('editor.bibliotheque');
+  const tNiv = useTranslations('editor.niveaux');
   const { user } = useAuth();
   const moi = user?.id;
   const [source, setSource] = useState<Provenance>('MINE');
@@ -226,7 +227,7 @@ export default function BibliothequePanel({ courseId, onClose, onAjouter }: Prop
                 className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${actif ? 'text-white' : 'bg-white dark:bg-gray-800'}`}
                 style={actif ? { backgroundColor: couleur, borderColor: couleur } : { color: couleur, borderColor: couleur }}
               >
-                {f === null ? t('all') : f === 'cours' ? t('courses') : f === 'documents' ? t('documents') : LIBELLES[f]}
+                {f === null ? t('all') : f === 'cours' ? t('courses') : f === 'documents' ? t('documents') : tNiv(f)}
               </button>
             );
           })}
@@ -267,6 +268,7 @@ function Ligne({ item, source, onAjouter, profondeur = 0 }: {
   profondeur?: number;
 }) {
   const t = useTranslations('editor.bibliotheque');
+  const tNiv = useTranslations('editor.niveaux');
   const [ouvert, setOuvert] = useState(false);
   const [enfants, setEnfants] = useState<Item[] | undefined>(item.enfants);
   const [racines, setRacines] = useState<string[] | undefined>(item.cours ? undefined : []);
@@ -341,7 +343,7 @@ function Ligne({ item, source, onAjouter, profondeur = 0 }: {
           <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide" style={{ color: couleur }}>
             {item.cours && <BookOpen size={11} />}
             {item.document && <FileText size={11} />}
-            {item.cours ? t('course') : item.document ? t('document') : LIBELLES[item.type]}
+            {item.cours ? t('course') : item.document ? t('document') : tNiv(item.type)}
           </div>
           <div className={`font-medium text-gray-900 dark:text-gray-100 ${profondeur ? 'text-xs' : 'text-sm'} line-clamp-2`}>{item.titre}</div>
           {item.apercu && <p className="mt-0.5 text-xs text-gray-500 line-clamp-2 dark:text-gray-400">{item.apercu}</p>}

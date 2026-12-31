@@ -6,10 +6,10 @@ export const nomDeFichier = (titre: string, extension: string) =>
     `Cours_${(titre || 'Sans_titre').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_')}.${extension}`;
 
 /** Télécharge le cours en PDF. La mise en page est dans utils/export/CoursPdf.tsx, chargé seulement ici. */
-export const downloadCourseAsPDF = async (courseData: CourseData, orientation: 'p' | 'l' = 'p'): Promise<boolean> => {
+export const downloadCourseAsPDF = async (courseData: CourseData, orientation: 'p' | 'l' = 'p', locale?: string): Promise<boolean> => {
     try {
         const { coursEnPdf } = await import('./export/CoursPdf');
-        const blob = await coursEnPdf(courseData, orientation);
+        const blob = await coursEnPdf(courseData, orientation, locale);
         const url = URL.createObjectURL(blob);
         const lien = document.createElement('a');
         lien.href = url;

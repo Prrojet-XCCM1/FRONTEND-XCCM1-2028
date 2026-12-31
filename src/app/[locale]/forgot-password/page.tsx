@@ -5,8 +5,10 @@ import { FaEnvelope, FaArrowLeft } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import { AuthControllerService } from '@/lib';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 
 export default function ForgotPasswordPage() {
+    const t = useTranslations('auth.forgotPassword');
     const [email, setEmail] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [sent, setSent] = useState(false);
@@ -15,7 +17,7 @@ export default function ForgotPasswordPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
-            setError('Veuillez entrer une adresse email valide.');
+            setError(t('invalidEmail'));
             return;
         }
         setError('');
@@ -23,7 +25,7 @@ export default function ForgotPasswordPage() {
         try {
             await AuthControllerService.forgotPassword({ email });
             setSent(true);
-            toast.success('Email de réinitialisation envoyé !');
+            toast.success(t('sentToast'));
         } catch {
             // Anti-énumération : on affiche toujours le même message
             setSent(true);
@@ -45,14 +47,14 @@ export default function ForgotPasswordPage() {
                     className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 border border-gray-100 dark:border-gray-800"
                 >
                     <Link href="/login" className="flex items-center gap-2 text-sm text-gray-500 hover:text-purple-600 mb-6 transition-colors w-fit">
-                        <FaArrowLeft size={12} /> Retour à la connexion
+                        <FaArrowLeft size={12} /> {t('backToLogin')}
                     </Link>
 
                     <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                        Mot de passe oublié
+                        {t('title')}
                     </h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                        Entrez votre email et nous vous enverrons un lien de réinitialisation.
+                        {t('intro')}
                     </p>
 
                     {sent ? (
@@ -64,11 +66,11 @@ export default function ForgotPasswordPage() {
                             <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <span className="text-3xl">✓</span>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Email envoyé !</h3>
+                            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('sentTitle')}</h3>
                             <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Si un compte existe pour <strong>{email}</strong>, vous recevrez un lien de réinitialisation dans quelques minutes.
+                                {t.rich('sentBody', { email, strong: (c) => <strong>{c}</strong> })}
                             </p>
-                            <p className="text-xs text-gray-400 mt-3">Vérifiez aussi vos spams.</p>
+                            <p className="text-xs text-gray-400 mt-3">{t('checkSpam')}</p>
                         </motion.div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-4">
@@ -78,7 +80,7 @@ export default function ForgotPasswordPage() {
                                     type="email"
                                     value={email}
                                     onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                                    placeholder="Votre adresse email"
+                                    placeholder={t('emailPlaceholder')}
                                     className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
                                     disabled={isSubmitting}
                                     autoFocus
@@ -90,7 +92,7 @@ export default function ForgotPasswordPage() {
                                 disabled={isSubmitting}
                                 className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-lg font-medium transition-all shadow-lg disabled:opacity-60"
                             >
-                                {isSubmitting ? 'Envoi en cours...' : 'Envoyer le lien de réinitialisation'}
+                                {isSubmitting ? t('sending') : t('send')}
                             </button>
                         </form>
                     )}

@@ -5,6 +5,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { sansTitreRepete, texEnMorceaux } from './contenu';
 import { nombreDeColonnes, tableauDuNoeud, texteDuBloc, type Tableau } from './tableau';
+import { libellesCourants } from './libelles';
 
 export const echapper = (texte: string) =>
     texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -118,7 +119,7 @@ interface Question { text: string; options?: string[] }
 
 export const exerciceHtml = (titre: string | undefined, contenu: unknown, questions?: Question[]) =>
     `<div style="margin: 16px 0; padding: 12px 14px; border: 1px solid #C7D2FE; background: #EEF2FF;">`
-    + `<p style="color: #4F46E5; font-weight: bold; margin-top: 0;">EXERCICE : ${echapper(titre || 'Application')}</p>`
+    + `<p style="color: #4F46E5; font-weight: bold; margin-top: 0;">${echapper(libellesCourants().etiquette(libellesCourants().exercice, titre || libellesCourants().exerciceSansTitre))}</p>`
     + contenuHtml(sansTitreRepete(contenu, titre))
     + (questions ?? []).map((q, i) => `<p style="margin-bottom: 2px;"><b>${i + 1}. ${echapper(q.text)}</b></p>`
         + (q.options ?? []).map((o, j) => `<p style="margin: 0 0 0 20px;">${String.fromCharCode(97 + j)}) ${echapper(o)}</p>`).join('')).join('')

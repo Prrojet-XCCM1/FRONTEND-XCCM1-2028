@@ -5,6 +5,7 @@ import { AdministrationService as AdminService } from '@/lib/services/Administra
 import toast, { Toaster } from 'react-hot-toast';
 import { motion } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
+import { useLocale, useTranslations } from 'next-intl';
 
 const StatsCard = ({ title, value, icon, color, subtitle }: any) => (
     <motion.div
@@ -25,6 +26,8 @@ const StatsCard = ({ title, value, icon, color, subtitle }: any) => (
 );
 
 export default function AdminEnrollmentsPage() {
+    const t = useTranslations('adminDashboard.enrollments');
+    const locale = useLocale();
     const [enrollments, setEnrollments] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState<string>('ALL');
@@ -59,7 +62,7 @@ export default function AdminEnrollmentsPage() {
             });
         } catch (error) {
             console.error("Error fetching enrollments:", error);
-            toast.error("Erreur lors de la récupération des inscriptions");
+            toast.error(t('fetchError'));
             setEnrollments([]);
         } finally {
             stopLoading();
@@ -67,33 +70,33 @@ export default function AdminEnrollmentsPage() {
     };
 
     const handleApprove = async (enrollmentId: number) => {
-        toast((t) => (
+        toast((notif) => (
             <div className="flex flex-col gap-3">
-                <p className="font-bold">Approuver cet enrollement ?</p>
+                <p className="font-bold">{t('approveConfirm')}</p>
                 <div className="flex gap-2">
                     <button
-                        onClick={() => toast.dismiss(t.id)}
+                        onClick={() => toast.dismiss(notif.id)}
                         className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg font-bold"
                     >
-                        Annuler
+                        {t('cancel')}
                     </button>
                     <button
                         onClick={async () => {
-                            toast.dismiss(t.id);
+                            toast.dismiss(notif.id);
                             try {
                                 // APPEL API RÉEL
                                 await AdminService.updateEnrollment(enrollmentId, { status: 'APPROVED' } as any);
-                                toast.success("Enrollement approuvé avec succès");
+                                toast.success(t('approved'));
                                 // On rafraîchit la liste pour avoir les données à jour du serveur
                                 fetchEnrollments();
                             } catch (error) {
                                 console.error("Error approving enrollment:", error);
-                                toast.error("Erreur lors de l'approbation");
+                                toast.error(t('approveError'));
                             }
                         }}
                         className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold"
                     >
-                        Approuver
+                        {t('approve')}
                     </button>
                 </div>
             </div>
@@ -101,33 +104,33 @@ export default function AdminEnrollmentsPage() {
     };
 
     const handleReject = async (enrollmentId: number) => {
-        toast((t) => (
+        toast((notif) => (
             <div className="flex flex-col gap-3">
-                <p className="font-bold">Rejeter cet enrollement ?</p>
+                <p className="font-bold">{t('rejectConfirm')}</p>
                 <div className="flex gap-2">
                     <button
-                        onClick={() => toast.dismiss(t.id)}
+                        onClick={() => toast.dismiss(notif.id)}
                         className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg font-bold"
                     >
-                        Annuler
+                        {t('cancel')}
                     </button>
                     <button
                         onClick={async () => {
-                            toast.dismiss(t.id);
+                            toast.dismiss(notif.id);
                             try {
                                 // APPEL API RÉEL
                                 await AdminService.updateEnrollment(enrollmentId, { status: 'REJECTED' } as any);
-                                toast.success("Enrollement rejeté");
+                                toast.success(t('rejected'));
                                 // On rafraîchit la liste
                                 fetchEnrollments();
                             } catch (error) {
                                 console.error("Error rejecting enrollment:", error);
-                                toast.error("Erreur lors du rejet");
+                                toast.error(t('rejectError'));
                             }
                         }}
                         className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold"
                     >
-                        Rejeter
+                        {t('reject')}
                     </button>
                 </div>
             </div>
@@ -136,9 +139,9 @@ export default function AdminEnrollmentsPage() {
 
     const getStatusBadge = (status: string) => {
         const badges: any = {
-            'PENDING': { label: 'En Attente', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400', icon: <FaClock size={12} /> },
-            'APPROVED': { label: 'Approuvé', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400', icon: <FaCheckCircle size={12} /> },
-            'REJECTED': { label: 'Rejeté', color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', icon: <FaTimesCircle size={12} /> },
+            'PENDING': { label: t('status.PENDING'), color: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400', icon: <FaClock size={12} /> },
+            'APPROVED': { label: t('status.APPROVED'), color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400', icon: <FaCheckCircle size={12} /> },
+            'REJECTED': { label: t('status.REJECTED'), color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', icon: <FaTimesCircle size={12} /> },
         };
         const badge = badges[status] || badges['PENDING'];
         return (
@@ -151,8 +154,9 @@ export default function AdminEnrollmentsPage() {
 
     const filteredEnrollments = enrollments.filter(e => {
         // Ajout de vérifications de sécurité pour éviter les erreurs si l'objet student ou course est manquant
-        const studentName = `${e?.userFullName || ''} ${e?.userFullName || ''}`.toLowerCase();
-        const courseTitle = (e.course?.courseTitle || '').toLowerCase();
+        const studentName = (e?.userFullName || '').toLowerCase();
+        // Le titre est dans courseTitle (c'est lui qui est affiché) ; course.courseTitle reste lu par prudence
+        const courseTitle = (e?.courseTitle || e.course?.courseTitle || '').toLowerCase();
         const matchesSearch = studentName.includes(searchTerm.toLowerCase()) || courseTitle.includes(searchTerm.toLowerCase());
         const matchesFilter = filterStatus === 'ALL' || e.status === filterStatus;
         return matchesSearch && matchesFilter;
@@ -162,8 +166,8 @@ export default function AdminEnrollmentsPage() {
         <div className="space-y-6">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-2xl font-bold dark:text-white">Gestion des Enrollements</h1>
-                    <p className="text-slate-500 dark:text-slate-400">Gérer les demandes d'inscription aux cours.</p>
+                    <h1 className="text-2xl font-bold dark:text-white">{t('title')}</h1>
+                    <p className="text-slate-500 dark:text-slate-400">{t('subtitle')}</p>
                 </div>
                 <div className="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-full text-purple-600 dark:text-purple-400">
                     <FaUserGraduate size={24} />
@@ -173,32 +177,32 @@ export default function AdminEnrollmentsPage() {
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <StatsCard
-                    title="Total Enrollements"
+                    title={t('statTotal')}
                     value={globalLoading && enrollments.length === 0 ? "..." : stats.total}
                     icon={<FaChartBar size={24} />}
                     color="bg-purple-600"
-                    subtitle="Toutes les demandes"
+                    subtitle={t('statTotalSub')}
                 />
                 <StatsCard
-                    title="En Attente"
+                    title={t('statPending')}
                     value={globalLoading && enrollments.length === 0 ? "..." : stats.pending}
                     icon={<FaClock size={24} />}
                     color="bg-orange-600"
-                    subtitle="À valider"
+                    subtitle={t('statPendingSub')}
                 />
                 <StatsCard
-                    title="Approuvés"
+                    title={t('statApproved')}
                     value={globalLoading && enrollments.length === 0 ? "..." : stats.approved}
                     icon={<FaCheckCircle size={24} />}
                     color="bg-green-600"
-                    subtitle="Validés"
+                    subtitle={t('statApprovedSub')}
                 />
                 <StatsCard
-                    title="Rejetés"
+                    title={t('statRejected')}
                     value={globalLoading && enrollments.length === 0 ? "..." : stats.rejected}
                     icon={<FaTimesCircle size={24} />}
                     color="bg-red-600"
-                    subtitle="Refusés"
+                    subtitle={t('statRejectedSub')}
                 />
             </div>
 
@@ -208,7 +212,7 @@ export default function AdminEnrollmentsPage() {
                     <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400" />
                     <input
                         type="text"
-                        placeholder="Rechercher un étudiant ou un cours..."
+                        placeholder={t('searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full pl-12 pr-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-slate-800 dark:text-white"
@@ -224,7 +228,7 @@ export default function AdminEnrollmentsPage() {
                                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                                 }`}
                         >
-                            {status === 'ALL' ? 'Tous' : status === 'PENDING' ? 'En Attente' : status === 'APPROVED' ? 'Approuvés' : 'Rejetés'}
+                            {t(`filter.${status}`)}
                         </button>
                     ))}
                 </div>
@@ -236,7 +240,7 @@ export default function AdminEnrollmentsPage() {
             ) : filteredEnrollments.length === 0 ? (
                 <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
                     <FaUserGraduate className="mx-auto text-slate-300 dark:text-slate-700 mb-4" size={48} />
-                    <p className="text-slate-500 dark:text-slate-400">Aucun enrollement trouvé</p>
+                    <p className="text-slate-500 dark:text-slate-400">{t('none')}</p>
                 </div>
             ) : (
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
@@ -244,10 +248,10 @@ export default function AdminEnrollmentsPage() {
                         <table className="w-full">
                             <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                                 <tr>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Étudiant</th>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Cours</th>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Date</th>
-                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Statut</th>
+                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">{t('colStudent')}</th>
+                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">{t('colCourse')}</th>
+                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">{t('colDate')}</th>
+                                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">{t('colStatus')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -265,7 +269,7 @@ export default function AdminEnrollmentsPage() {
                                                 </div>
                                                 <div>
                                                     <p className="font-semibold text-slate-900 dark:text-white">
-                                                        {enrollment.userFullName ? `${enrollment.userFullName} ` : 'Étudiant inconnu'}
+                                                        {enrollment.userFullName || t('unknownStudent')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -274,13 +278,13 @@ export default function AdminEnrollmentsPage() {
                                             <div className="flex items-center gap-2">
                                                 <FaBook className="text-purple-600 dark:text-purple-400" size={16} />
                                                 <div>
-                                                    <p className="font-medium text-slate-900 dark:text-white">{enrollment?.courseTitle || 'Cours inconnu'}</p>
+                                                    <p className="font-medium text-slate-900 dark:text-white">{enrollment?.courseTitle || t('unknownCourse')}</p>
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <p className="text-sm text-slate-600 dark:text-slate-400">
-                                                {enrollment.enrolledAt ? new Date(enrollment.enrolledAt).toLocaleDateString() : 'N/A'}
+                                                {enrollment.enrolledAt ? new Date(enrollment.enrolledAt).toLocaleDateString(locale) : t('notAvailable')}
                                             </p>
                                         </td>
                                         <td className="px-6 py-4">

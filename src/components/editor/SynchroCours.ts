@@ -82,6 +82,8 @@ export interface Ecouteurs {
   /** Vrai : garder la version de cet éditeur ; faux : prendre celle du serveur. */
   conflit: (conflit: Conflit) => Promise<boolean>;
   erreur: (message: string) => void;
+  /** Un élément envoyé a été retiré du cours ailleurs : le cours est rechargé. Sans lui, erreur reçoit un texte français. */
+  elementRetire?: () => void;
   /** Demandé une fois par élément partagé, avant le premier changement. */
   partage: (partage: Partage) => Promise<ChoixPartage>;
   /** L'état connu du serveur a changé (partage, visibilité) : la table des matières se redessine. */
@@ -517,7 +519,8 @@ export class SynchroCours {
           this.prendre(serveur);
         }
       } else if (code === 404) {
-        this.ecouteurs.erreur('Cet élément a été retiré du cours entre-temps : le cours est rechargé.');
+        if (this.ecouteurs.elementRetire) this.ecouteurs.elementRetire();
+        else this.ecouteurs.erreur('Cet élément a été retiré du cours entre-temps : le cours est rechargé.');
         await this.recharger();
       } else {
         throw e;

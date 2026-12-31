@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { StickyNote, ChevronRight, ChevronLeft, Download, Trash2, Save } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import ConfirmModal from './ui/ConfirmModal';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface SmartNotesProps {
     courseId: number;
@@ -11,6 +12,8 @@ interface SmartNotesProps {
 }
 
 export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
+    const t = useTranslations('smartNotes');
+    const locale = useLocale();
     const [isOpen, setIsOpen] = useState(false);
     const [notes, setNotes] = useState('');
     const [lastSaved, setLastSaved] = useState<string | null>(null);
@@ -22,24 +25,24 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
         const savedNotes = localStorage.getItem(`course_notes_${courseId}`);
         if (savedNotes) {
             setNotes(savedNotes);
-            setLastSaved(new Date().toLocaleTimeString());
+            setLastSaved(new Date().toLocaleTimeString(locale));
         }
-    }, [courseId]);
+    }, [courseId, locale]);
 
     // Auto-save to localStorage
     useEffect(() => {
         const timer = setTimeout(() => {
             if (notes) {
                 localStorage.setItem(`course_notes_${courseId}`, notes);
-                setLastSaved(new Date().toLocaleTimeString());
+                setLastSaved(new Date().toLocaleTimeString(locale));
             }
         }, 1000);
 
         return () => clearTimeout(timer);
-    }, [notes, courseId]);
+    }, [notes, courseId, locale]);
 
     const handleDownload = (format: 'txt' | 'doc') => {
-        const content = `Notes pour : ${courseTitle}\n\n${notes}`;
+        const content = `${t('notesFor', { title: courseTitle })}\n\n${notes}`;
         const element = document.createElement("a");
 
         if (format === 'txt') {
@@ -51,8 +54,8 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
                 <head><meta charset='utf-8'><title>Notes - ${courseTitle}</title></head>
                 <body style="font-family: Arial, sans-serif;">
-                    <h1 style="color: #5B21B6; text-align: center;">Mes Notes de Cours</h1>
-                    <h2 style="color: #7C3AED;">Cours : ${courseTitle}</h2>
+                    <h1 style="color: #5B21B6; text-align: center;">${t('docTitle')}</h1>
+                    <h2 style="color: #7C3AED;">${t('docCourse', { title: courseTitle })}</h2>
                     <hr/>
                     <div style="white-space: pre-wrap; line-height: 1.6; text-align: justify;">${notes.replace(/\nSource:/g, '<br/><br/>Source:')}</div>
                 </body>
@@ -77,7 +80,7 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
         localStorage.removeItem(`course_notes_${courseId}`);
         setLastSaved(null);
         setIsConfirmOpen(false);
-        toast.success('Notes effacées');
+        toast.success(t('cleared'));
     };
 
     return (
@@ -86,9 +89,9 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                 isOpen={isConfirmOpen}
                 onClose={() => setIsConfirmOpen(false)}
                 onConfirm={confirmClear}
-                title="Effacer les notes"
-                message="Voulez-vous vraiment effacer toutes vos notes pour ce cours ? Cette action est irréversible."
-                confirmText="Effacer tout"
+                title={t('clearTitle')}
+                message={t('clearMessage')}
+                confirmText={t('clearAll')}
                 type="danger"
             />
             <div
@@ -105,7 +108,7 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                         {isOpen ? <ChevronRight className="mb-4 relative z-10" /> : <ChevronLeft className="mb-4 animate-pulse relative z-10" />}
                         <StickyNote className="w-5 h-5 relative z-10" />
                         <span className="[writing-mode:vertical-lr] rotate-180 mt-4 font-bold text-[10px] uppercase tracking-[0.2em] hidden group-hover:block transition-all relative z-10">
-                            Bloc-Notes
+                            {t('notepad')}
                         </span>
                     </button>
 
@@ -115,21 +118,21 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                             <div>
                                 <h3 className="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">
                                     <StickyNote className="text-purple-500" size={24} />
-                                    Mes Réflexions
+                                    {t('title')}
                                 </h3>
                                 <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-1">{courseTitle}</p>
                             </div>
                             <div className="flex gap-1">
                                 <button
                                     onClick={() => handleDownload('txt')}
-                                    title="Télécharger en Texte"
+                                    title={t('downloadText')}
                                     className="p-2 text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-lg"
                                 >
                                     <Download size={18} />
                                 </button>
                                 <button
                                     onClick={handleClear}
-                                    title="Effacer tout"
+                                    title={t('clearAll')}
                                     className="p-2 text-gray-400 hover:text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg"
                                 >
                                     <Trash2 size={18} />
@@ -142,7 +145,7 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                                 ref={textareaRef}
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
-                                placeholder="Vos idées, sources, rappels..."
+                                placeholder={t('placeholder')}
                                 className="w-full h-full p-5 bg-purple-50/20 dark:bg-gray-800/40 rounded-2xl border border-purple-100/50 dark:border-gray-700/50 outline-none focus:ring-4 focus:ring-purple-500/10 focus:border-purple-500/50 transition-all resize-none text-gray-700 dark:text-gray-200 leading-relaxed font-medium placeholder:text-gray-400/60"
                             />
                             <div className="absolute bottom-4 right-4 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity">
@@ -155,7 +158,7 @@ export default function SmartNotes({ courseId, courseTitle }: SmartNotesProps) {
                                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]" />
                                 XCCM
                             </span>
-                            {lastSaved && <span>Auto-sauvé à {lastSaved}</span>}
+                            {lastSaved && <span>{t('autoSaved', { time: lastSaved })}</span>}
                         </div>
                     </div>
                 </div>

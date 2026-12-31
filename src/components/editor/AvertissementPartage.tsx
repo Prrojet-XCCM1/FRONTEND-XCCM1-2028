@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Copy, Share2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ChoixPartage, Partage } from './SynchroCours';
 
 /**
@@ -14,6 +15,7 @@ export default function AvertissementPartage({ partage, estAuteur, onChoix }: {
   estAuteur: boolean;
   onChoix: (choix: ChoixPartage) => void;
 }) {
+  const t = useTranslations('editor.sharedWarning');
   if (!partage) return null;
   const autres = partage.nombre - 1;
   return (
@@ -25,16 +27,13 @@ export default function AvertissementPartage({ partage, estAuteur, onChoix }: {
             <Share2 size={20} />
           </div>
           <h2 id="titre-partage" className="text-base font-semibold text-gray-900 dark:text-white">
-            {estAuteur ? `Utilisé dans ${partage.nombre} de vos cours` : 'Élément partagé'}
+            {estAuteur ? t('usedIn', { count: partage.nombre }) : t('shared')}
           </h2>
         </div>
         <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
           {estAuteur
-            ? <>« {partage.titre} » est aussi dans {autres === 1 ? 'un autre de vos cours' : `${autres} autres de vos cours`}.
-              Vos changements, ici et dans ce qu&apos;il contient, s&apos;y verront aussi. Vous pouvez plutôt donner à ce
-              cours sa propre copie : les autres cours ne changeront pas.</>
-            : <>« {partage.titre} » est aussi dans {autres === 1 ? 'un autre cours' : `${autres} autres cours`} de
-              l&apos;auteur. Vos changements ne touchent que ce cours : il reçoit sa propre copie de l&apos;élément.</>}
+            ? t('authorBody', { title: partage.titre, others: autres })
+            : t('collabBody', { title: partage.titre, others: autres })}
         </p>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {estAuteur ? (
@@ -44,14 +43,14 @@ export default function AvertissementPartage({ partage, estAuteur, onChoix }: {
                 onClick={() => onChoix('detacher')}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
               >
-                <Copy size={14} /> Copie pour ce cours
+                <Copy size={14} /> {t('copyForThis')}
               </button>
               <button
                 data-choix="partout"
                 onClick={() => onChoix('partout')}
                 className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
               >
-                Modifier dans les {partage.nombre} cours
+                {t('changeEverywhere', { count: partage.nombre })}
               </button>
             </>
           ) : (
@@ -60,7 +59,7 @@ export default function AvertissementPartage({ partage, estAuteur, onChoix }: {
               onClick={() => onChoix('detacher')}
               className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
             >
-              Compris
+              {t('understood')}
             </button>
           )}
         </div>

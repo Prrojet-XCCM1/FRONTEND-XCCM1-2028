@@ -4,8 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowLeft, Construction } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function NotFound() {
+    const t = useTranslations("notFound");
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
             {/* Background decoration */}
@@ -44,11 +46,11 @@ export default function NotFound() {
                     </h1>
 
                     <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">
-                        Coming Soon
+                        {t("title")}
                     </h2>
 
                     <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto leading-relaxed">
-                        Oops! cette page est encore en production
+                        {t("message")}
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -57,14 +59,14 @@ export default function NotFound() {
                             className="group inline-flex items-center px-8 py-3.5 text-base font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-full shadow-lg hover:shadow-indigo-500/30 transition-all duration-200 transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
                             <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
-                            Go Back Home
+                            {t("backHome")}
                         </Link>
                     </div>
                 </motion.div>
             </div>
 
             <footer className="pt-200 absolute bottom-8 text-center text-sm text-gray-400">
-                <p>&copy; {new Date().getFullYear()} XCCM. All rights reserved.</p>
+                <p>&copy; {new Date().getFullYear()} XCCM. {t("rights")}</p>
             </footer>
         </div>
     );

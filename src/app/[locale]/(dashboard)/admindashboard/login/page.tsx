@@ -6,11 +6,13 @@ import { FaUserShield, FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { adresseRetour } from '@/utils/adresseRetour';
+import { useTranslations } from 'next-intl';
 
 /** Retour à la page demandée avant la connexion (le proxy la passe en callbackUrl). */
 const destination = () => adresseRetour(new URLSearchParams(window.location.search).get('callbackUrl')) ?? '/admindashboard';
 
 const AdminLoginPage = () => {
+    const t = useTranslations('adminLogin');
     const [formData, setFormData] = useState({
         email: '',
         password: '',
@@ -29,12 +31,12 @@ const AdminLoginPage = () => {
 
     const validateForm = useCallback(() => {
         const newErrors: Record<string, string> = {};
-        if (!formData.email) newErrors.email = "L'email est requis";
-        else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "L'email n'est pas valide";
-        if (!formData.password) newErrors.password = "Le mot de passe est requis";
+        if (!formData.email) newErrors.email = t('emailRequired');
+        else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = t('emailInvalid');
+        if (!formData.password) newErrors.password = t('passwordRequired');
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
-    }, [formData]);
+    }, [formData, t]);
 
     const handleSubmit = useCallback(async () => {
         if (!validateForm()) return;
@@ -42,23 +44,23 @@ const AdminLoginPage = () => {
 
         try {
             await login(formData.email, formData.password);
-            toast.success("Connexion Admin réussie !");
+            toast.success(t('success'));
             router.push(destination());
         } catch (error: any) {
             console.error("Erreur lors de la connexion admin:", error);
 
-            let errorMessage = "Une erreur est survenue. Veuillez réessayer.";
+            let errorMessage = t('genericError');
 
             if (error?.body?.message) {
                 errorMessage = error.body.message;
             } else if (error?.message) {
                 errorMessage = error.message;
             } else if (error?.status === 401) {
-                errorMessage = "Email ou mot de passe incorrect";
+                errorMessage = t('badCredentials');
             } else if (error?.status === 403) {
-                errorMessage = "Accès refusé";
+                errorMessage = t('forbidden');
             } else if (error?.status === 500) {
-                errorMessage = "Erreur interne du serveur (500)";
+                errorMessage = t('serverError');
             }
 
             setErrors({ submit: errorMessage });
@@ -66,7 +68,7 @@ const AdminLoginPage = () => {
         } finally {
             setIsSubmitting(false);
         }
-    }, [formData, validateForm, login, router]);
+    }, [formData, validateForm, login, router, t]);
 
     const renderForm = useMemo(() => (
         <motion.div
@@ -80,9 +82,9 @@ const AdminLoginPage = () => {
                     <FaUserShield size={32} className="text-purple-600 dark:text-purple-400" />
                 </div>
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
-                    Espace Administrateur
+                    {t('title')}
                 </h2>
-                <p className="text-gray-500 dark:text-gray-400 text-sm">Gérez votre plateforme en toute sécurité</p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm">{t('subtitle')}</p>
             </div>
 
             <div className="space-y-4">
@@ -90,7 +92,7 @@ const AdminLoginPage = () => {
                     <FaEnvelope className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
                     <input
                         type="email"
-                        placeholder="Email admin"
+                        placeholder={t('emailPlaceholder')}
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all outline-none"
@@ -102,7 +104,7 @@ const AdminLoginPage = () => {
                     <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
                     <input
                         type={showPassword ? "text" : "password"}
-                        placeholder="Mot de passe"
+                        placeholder={t('passwordPlaceholder')}
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                         className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 pr-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all outline-none"
@@ -110,6 +112,7 @@ const AdminLoginPage = () => {
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? t('hidePassword') : t('showPassword')}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                     >
                         {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
@@ -123,17 +126,17 @@ const AdminLoginPage = () => {
                 disabled={isSubmitting}
                 className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-3 rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50"
             >
-                {isSubmitting ? 'Connexion en cours...' : 'Se connecter'}
+                {isSubmitting ? t('submitting') : t('submit')}
             </button>
 
             <p className="text-center mt-6 text-sm text-gray-500">
-                Un compte administrateur est créé par un autre administrateur, depuis la page Administrateurs.
+                {t('hint')}
             </p>
 
             {errors.submit && <p className="text-red-500 text-xs text-center mt-2">{errors.submit}</p>}
             <Toaster position="top-right" />
         </motion.div>
-    ), [formData, errors, isSubmitting, showPassword, handleSubmit]);
+    ), [formData, errors, isSubmitting, showPassword, handleSubmit, t]);
 
     return (
         <div

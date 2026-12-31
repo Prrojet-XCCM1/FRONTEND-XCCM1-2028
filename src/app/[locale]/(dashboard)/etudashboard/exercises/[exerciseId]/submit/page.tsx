@@ -7,11 +7,12 @@ import { useExercise, useSubmitExercise, useSubmissionPermission } from '@/hooks
 import { useAuth } from '@/contexts/AuthContext';
 import { ArrowLeft, Clock, FileText, CheckCircle, AlertCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useLoading } from '@/contexts/LoadingContext';
 
 export default function SubmitExercisePage() {
   const t = useTranslations('exerciseSubmit');
+  const locale = useLocale();
   const params = useParams();
   const router = useRouter();
   const exerciseId = parseInt(params?.exerciseId as string);
@@ -155,7 +156,7 @@ export default function SubmitExercisePage() {
           <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('alreadySubmitted.title')}</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            {t('alreadySubmitted.message', { date: new Date().toLocaleDateString('fr-FR') })}
+            {t('alreadySubmitted.message', { date: new Date().toLocaleDateString(locale) })}
           </p>
           <div className="space-y-3">
             <button
@@ -202,7 +203,7 @@ export default function SubmitExercisePage() {
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/30 px-3 py-1.5 rounded-full">
                 <Clock size={16} />
-                <span>{t('dueDate')}: {new Date(exercise.dueDate || '').toLocaleDateString('fr-FR')}</span>
+                <span>{t('dueDate')}: {new Date(exercise.dueDate || '').toLocaleDateString(locale)}</span>
               </div>
 
               <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-3 py-1.5 rounded-full">

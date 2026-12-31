@@ -2,6 +2,7 @@
 
 import Navbar from '@/components/layout/Navbar';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Check,
   ChevronRight,
@@ -20,6 +21,8 @@ import {
 } from 'lucide-react';
 
 export default function PrivacyPolicyPage() {
+  const t = useTranslations('pages.privacy');
+  const gras = { strong: (c: React.ReactNode) => <strong>{c}</strong> };
   const [copied, setCopied] = useState(false);
   const [showDetails, setShowDetails] = useState<Record<string, boolean>>({});
   const contactEmail = 'xccm-enspy@gmail.com';
@@ -30,7 +33,7 @@ export default function PrivacyPolicyPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('Copiez cet e-mail :', email);
+      window.prompt(t('copyFallback'), email);
     }
   };
 
@@ -45,13 +48,13 @@ export default function PrivacyPolicyPage() {
   };
 
   const sections = [
-    { id: 'intro', label: 'Introduction' },
-    { id: 'donnees', label: 'Données collectées' },
-    { id: 'finalites', label: 'Finalités' },
-    { id: 'conservation', label: 'Conservation' },
-    { id: 'droits', label: 'Vos droits' },
-    { id: 'securite', label: 'Sécurité' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'intro', label: t('toc.intro') },
+    { id: 'donnees', label: t('toc.data') },
+    { id: 'finalites', label: t('toc.purposes') },
+    { id: 'conservation', label: t('toc.retention') },
+    { id: 'droits', label: t('toc.rights') },
+    { id: 'securite', label: t('toc.security') },
+    { id: 'contact', label: t('toc.contact') },
   ];
 
   return (
@@ -63,22 +66,22 @@ export default function PrivacyPolicyPage() {
           <header className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-purple-700 shadow-sm dark:border-purple-500/40 dark:bg-slate-900 dark:text-purple-300">
               <Shield className="h-4 w-4" />
-              Politique de confidentialité
+              {t('badge')}
             </div>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">
-              Protection des données
+              {t('title')}
             </h1>
             <p className="mt-3 text-base text-slate-600 md:text-lg dark:text-slate-300">
-              XCCM - Plateforme académique ENSPY
+              {t('subtitle')}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 shadow-sm dark:bg-slate-900">
                 <Clock className="h-4 w-4 text-purple-600 dark:text-purple-300" />
-                En vigueur le 13 novembre 2025
+                {t('effective')}
               </span>
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 shadow-sm dark:bg-slate-900">
                 <FileText className="h-4 w-4 text-purple-600 dark:text-purple-300" />
-                Loi n° 2010/012
+                {t('law')}
               </span>
             </div>
           </header>
@@ -89,35 +92,26 @@ export default function PrivacyPolicyPage() {
               className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-purple-600 hover:text-purple-700 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-purple-500"
             >
               <Download className="h-5 w-5" />
-              Télécharger / Imprimer
+              {t('download')}
             </button>
             <button
               onClick={() => copyEmail(contactEmail)}
               className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-purple-600 hover:text-purple-700 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-purple-500"
             >
               {copied ? <Check className="h-5 w-5 text-emerald-600" /> : <Copy className="h-5 w-5" />}
-              Copier l&apos;e-mail DPO
+              {t('copyEmail')}
             </button>
           </div>
 
           <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">
-              À retenir
+              {t('keyPoints')}
             </h2>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               {[
-                {
-                  title: 'Usage académique',
-                  desc: 'Plateforme expérimentale, sans finalité commerciale.',
-                },
-                {
-                  title: 'Données minimisées',
-                  desc: 'Collecte strictement nécessaire au fonctionnement.',
-                },
-                {
-                  title: 'Transparence',
-                  desc: 'Aucune vente ni partage des données.',
-                },
+                { title: t('points.academic.title'), desc: t('points.academic.desc') },
+                { title: t('points.minimal.title'), desc: t('points.minimal.desc') },
+                { title: t('points.transparency.title'), desc: t('points.transparency.desc') },
               ].map((item) => (
                 <div
                   key={item.title}
@@ -142,21 +136,18 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                     1
                   </span>
-                  Introduction
+                  {t('toc.intro')}
                 </h2>
                 <div className="prose prose-purple max-w-none">
-                  <p className="text-gray-700 leading-relaxed">
-                    XCCM est une <strong>plateforme académique open-source</strong> développée par les étudiants de
-                    <strong> 4ᵉ année Génie Informatique</strong> à l'<strong>ENSPY Yaoundé</strong> sous la supervision du
-                    <strong> Pr. Bernabe BATCHAKUI</strong>.
+                  <p className="text-gray-700 leading-relaxed dark:text-slate-300">
+                    {t.rich('intro1', gras)}
                   </p>
-                  <p className="mt-4 text-gray-700">
-                    Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons vos données
-                    dans le respect de la <strong>Loi n° 2010/012 du 21 décembre 2010</strong> relative à la cybersécurité et à la cybercriminalité au Cameroun.
+                  <p className="mt-4 text-gray-700 dark:text-slate-300">
+                    {t.rich('intro2', gras)}
                   </p>
                   <div className="rounded-xl border border-purple-200 bg-purple-50 p-4 dark:border-purple-500/30 dark:bg-purple-500/10">
                     <p className="text-sm font-medium text-purple-800 dark:text-purple-200">
-                      Aucune donnée n&apos;est vendue, partagée ou utilisée à des fins commerciales.
+                      {t('noSale')}
                     </p>
                   </div>
                 </div>
@@ -170,24 +161,24 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-500/10">
                     <Lock className="h-5 w-5 text-purple-600 dark:text-purple-300" />
                   </span>
-                  Données collectées
+                  {t('toc.data')}
                 </h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   {[
                     {
                       icon: UserCheck,
-                      title: 'Identifiants',
-                      items: ['Email institutionnel', 'Rôle (Étudiant/Enseignant)', 'Nom & Prénom'],
+                      title: t('data.ids.title'),
+                      items: [t('data.ids.i1'), t('data.ids.i2'), t('data.ids.i3')],
                     },
                     {
                       icon: FileText,
-                      title: 'Contenus pédagogiques',
-                      items: ['Cours créés', 'Granules', 'Compositions'],
+                      title: t('data.content.title'),
+                      items: [t('data.content.i1'), t('data.content.i2'), t('data.content.i3')],
                     },
                     {
                       icon: Clock,
-                      title: 'Données techniques',
-                      items: ['Horodatage', 'Adresse IP (anonymisée)', 'Navigateur'],
+                      title: t('data.tech.title'),
+                      items: [t('data.tech.i1'), t('data.tech.i2'), t('data.tech.i3')],
                     },
                   ].map((cat) => (
                     <div
@@ -213,8 +204,7 @@ export default function PrivacyPolicyPage() {
                 </div>
                 <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
                   <p className="text-sm text-amber-800 dark:text-amber-200">
-                    <strong>Important :</strong> Aucun mot de passe n&apos;est stocké en clair.
-                    Hashage avec <code className="font-mono">bcrypt</code>.
+                    {t.rich('passwords', { ...gras, code: (c) => <code className="font-mono">{c}</code> })}
                   </p>
                 </div>
               </section>
@@ -227,15 +217,15 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                     3
                   </span>
-                  Finalités du traitement
+                  {t('purposes.title')}
                 </h2>
                 <div className="mt-4 space-y-3 text-sm">
                   {[
-                    'Authentification sécurisée des utilisateurs',
-                    'Création et partage de contenus pédagogiques',
-                    'Collaboration entre enseignants',
-                    'Statistiques d’usage anonymisées (recherche académique)',
-                    'Amélioration continue du prototype',
+                    t('purposes.p1'),
+                    t('purposes.p2'),
+                    t('purposes.p3'),
+                    t('purposes.p4'),
+                    t('purposes.p5'),
                   ].map((purpose) => (
                     <div
                       key={purpose}
@@ -244,7 +234,7 @@ export default function PrivacyPolicyPage() {
                       <Check className="mt-0.5 h-5 w-5 text-emerald-600" />
                       <p>{purpose}</p>
                       <span className="ml-auto rounded-full bg-purple-100 px-2 py-1 text-xs font-semibold text-purple-700 dark:bg-purple-500/20 dark:text-purple-300">
-                        LÉGITIME
+                        {t('purposes.legitimate')}
                       </span>
                     </div>
                   ))}
@@ -259,13 +249,13 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-500/10">
                     <Clock className="h-5 w-5 text-purple-600 dark:text-purple-300" />
                   </span>
-                  Durée de conservation
+                  {t('retention.title')}
                 </h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-3">
                   {[
-                    { duration: 'Jusqu’à suppression', type: 'Compte utilisateur' },
-                    { duration: '6 mois', type: 'Logs techniques' },
-                    { duration: 'Illimitée', type: 'Contenus pédagogiques' },
+                    { duration: t('retention.account.duration'), type: t('retention.account.type') },
+                    { duration: t('retention.logs.duration'), type: t('retention.logs.type') },
+                    { duration: t('retention.content.duration'), type: t('retention.content.type') },
                   ].map((item) => (
                     <div
                       key={item.type}
@@ -290,14 +280,14 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                     5
                   </span>
-                  Vos droits (Loi 2010/012)
+                  {t('rights.title')}
                 </h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   {[
-                    { right: 'Accès', desc: 'Consulter vos données' },
-                    { right: 'Rectification', desc: 'Corriger une erreur' },
-                    { right: 'Suppression', desc: 'Effacer votre compte' },
-                    { right: 'Opposition', desc: 'Refuser un traitement' },
+                    { right: t('rights.access.title'), desc: t('rights.access.desc') },
+                    { right: t('rights.rectify.title'), desc: t('rights.rectify.desc') },
+                    { right: t('rights.erase.title'), desc: t('rights.erase.desc') },
+                    { right: t('rights.object.title'), desc: t('rights.object.desc') },
                   ].map((droit) => (
                     <button
                       key={droit.right}
@@ -318,8 +308,8 @@ export default function PrivacyPolicyPage() {
                         {droit.desc}
                       </p>
                       {showDetails[droit.right] && (
-                        <p className="mt-3 text-xs text-purple-700 animate-fade-in">
-                          Envoyez un email à <strong>xccm@enspy.cm</strong>
+                        <p className="mt-3 text-xs text-purple-700 animate-fade-in dark:text-purple-300">
+                          {t.rich('rights.howTo', gras)}
                         </p>
                       )}
                     </button>
@@ -335,15 +325,15 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-500/10">
                     <Shield className="h-5 w-5 text-purple-600 dark:text-purple-300" />
                   </span>
-                  Mesures de sécurité
+                  {t('security.title')}
                 </h2>
                 <div className="mt-4 space-y-3">
                   {[
-                    'Chiffrement TLS 1.3 en transit',
-                    'Hashage bcrypt des mots de passe',
-                    'Anonymisation des IP',
-                    'Aucun cookie tiers',
-                    'Code audité publiquement sur GitHub',
+                    t('security.m1'),
+                    t('security.m2'),
+                    t('security.m3'),
+                    t('security.m4'),
+                    t('security.m5'),
                   ].map((measure) => (
                     <div
                       key={measure}
@@ -364,7 +354,7 @@ export default function PrivacyPolicyPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-500/10">
                     <Mail className="h-5 w-5 text-purple-600 dark:text-purple-300" />
                   </span>
-                  Contactez-nous
+                  {t('contact.title')}
                 </h2>
                 <div className="mt-4 space-y-3">
                   <button
@@ -376,7 +366,7 @@ export default function PrivacyPolicyPage() {
                       <span>
                         <p className="text-sm font-semibold">{contactEmail}</p>
                         <p className="text-xs opacity-90">
-                          Délégué à la Protection des Données
+                          {t('contact.dpo')}
                         </p>
                       </span>
                     </span>
@@ -387,17 +377,15 @@ export default function PrivacyPolicyPage() {
                     )}
                   </button>
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                    Pour toute demande liée aux données personnelles, merci d&apos;indiquer votre
-                    nom, votre rôle (étudiant/enseignant) et l&apos;objet de la demande.
+                    {t('contact.request')}
                   </div>
                 </div>
               </section>
 
               <section className="rounded-2xl bg-purple-600 p-6 text-white shadow-md">
-                <h2 className="text-xl font-semibold">Mise à jour de cette politique</h2>
+                <h2 className="text-xl font-semibold">{t('update.title')}</h2>
                 <p className="mt-3 text-sm text-purple-100">
-                  Dernière révision : <strong>13 novembre 2025</strong>. Nous vous informerons par
-                  e-mail en cas de modification substantielle.
+                  {t.rich('update.text', gras)}
                 </p>
               </section>
             </div>
@@ -405,16 +393,16 @@ export default function PrivacyPolicyPage() {
             <aside className="lg:col-span-1">
               <div className="sticky top-24 space-y-6">
                 <div className="rounded-2xl border border-purple-600 bg-slate-900 p-6 text-white shadow-md">
-                  <h3 className="text-lg font-semibold">Prototype ENSPY</h3>
+                  <h3 className="text-lg font-semibold">{t('aside.prototype')}</h3>
                   <p className="mt-2 text-sm text-slate-200">GIF4087-1 - 2025-2026</p>
                   <p className="mt-2 text-xs text-slate-300">
-                    Aucune donnée commerciale
+                    {t('aside.noCommercial')}
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                   <h3 className="text-sm font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">
-                    Sommaire
+                    {t('aside.toc')}
                   </h3>
                   <nav className="mt-4 space-y-2 text-sm">
                     {sections.map((item) => (
@@ -432,14 +420,14 @@ export default function PrivacyPolicyPage() {
 
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-500/30 dark:bg-amber-500/10">
                   <h3 className="text-sm font-semibold text-amber-800 dark:text-amber-200">
-                    Conforme à la loi
+                    {t('aside.lawTitle')}
                   </h3>
                   <p className="mt-2 text-xs text-amber-700 dark:text-amber-100">
-                    Loi n° 2010/012
+                    {t('law')}
                     <br />
-                    Cybersécurité & Cybercriminalité
+                    {t('aside.lawName')}
                     <br />
-                    République du Cameroun
+                    {t('aside.country')}
                   </p>
                 </div>
 
@@ -447,11 +435,11 @@ export default function PrivacyPolicyPage() {
                   <div className="flex items-center gap-3">
                     <Trash2 className="h-5 w-5 text-purple-600 dark:text-purple-300" />
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Suppression de compte
+                      {t('aside.deleteTitle')}
                     </p>
                   </div>
                   <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                    Demande de suppression via {contactEmail}.
+                    {t('aside.deleteText', { email: contactEmail })}
                   </p>
                 </div>
               </div>

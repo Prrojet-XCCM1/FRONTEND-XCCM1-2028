@@ -3,10 +3,11 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 export default function PricingPage() {
   const t = useTranslations('pages.pricing');
+  const locale = useLocale();
   const [isAnnual, setIsAnnual] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [currency, setCurrency] = useState<'EUR' | 'FCFA'>('FCFA'); // Nouvel état pour la devise
@@ -18,7 +19,7 @@ export default function PricingPage() {
 
   const formatPrice = (price: number) => {
     if (currency === 'FCFA') {
-      return new Intl.NumberFormat('fr-FR').format(price);
+      return new Intl.NumberFormat(locale).format(price);
     }
     return price.toFixed(2);
   };

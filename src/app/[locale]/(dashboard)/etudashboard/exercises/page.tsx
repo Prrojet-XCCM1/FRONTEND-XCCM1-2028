@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { EnrichedCourse } from '@/types/enrollment';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 // Données combinées exercice + statut étudiant
 interface StudentExerciseData {
@@ -68,7 +68,10 @@ interface StatusBadge {
 export default function StudentExercisesPage() {
   const t = useTranslations('studentExercises');
   const a = useTranslations('submissionDetails.actions');
-  const c = useTranslations('CourseExercises');
+  const c = useTranslations('courseExercises');
+  const tCommon = useTranslations('common');
+  const p = useTranslations('studentExercises.page');
+  const locale = useLocale();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { isLoading: globalLoading, startLoading, stopLoading } = useLoading();
@@ -124,14 +127,14 @@ export default function StudentExercisesPage() {
             return {
               id: courseDetail.id,
               title: courseDetail.title,
-              category: courseDetail.category || 'Formation',
+              category: courseDetail.category || p('categoryFallback'),
               image: courseDetail.photoUrl || courseDetail.image || courseDetail.coverImage || '',
               author: {
                 name: courseDetail.author ?
                   (typeof courseDetail.author === 'string' ?
                     courseDetail.author :
                     `${courseDetail.author.firstName || courseDetail.author.name || ''} ${courseDetail.author.lastName || ''}`
-                  ) : 'Inconnu',
+                  ) : p('unknownAuthor'),
                 image: courseDetail.author?.image || courseDetail.author?.photoUrl || '',
                 designation: courseDetail.author?.designation
               },
@@ -156,7 +159,7 @@ export default function StudentExercisesPage() {
 
     } catch (err) {
       console.error("❌ Erreur lors du chargement des inscriptions:", err);
-      toast.error('Impossible de charger vos inscriptions');
+      toast.error(p('enrollmentsError'));
       setEnrolledCourses([]);
       return [];
     }
@@ -200,7 +203,7 @@ export default function StudentExercisesPage() {
 
       if (courses.length === 0) {
         console.warn('⚠️ Aucun cours approuvé trouvé pour l\'étudiant');
-        toast('Vous n\'êtes inscrit à aucun cours approuvé', {
+        toast(t('noExercises.noCourses'), {
           icon: '📭',
           className: 'bg-yellow-50 text-yellow-800 border border-yellow-200'
         });
@@ -224,7 +227,7 @@ export default function StudentExercisesPage() {
 
     } catch (error) {
       console.error('❌ Erreur récupération exercices étudiants:', error);
-      throw new Error('Impossible de récupérer les exercices');
+      throw new Error(p('fetchError'));
     }
   }, [user, fetchStudentCourses, fetchExercisesForCourse]);
 
@@ -253,7 +256,7 @@ export default function StudentExercisesPage() {
         setFilteredExercises([]);
 
         // Toast informatif
-        toast('Aucun exercice disponible pour le moment', {
+        toast(p('noneAvailable'), {
           icon: '📭',
           className: 'bg-blue-50 text-blue-800 border border-blue-200'
         });
@@ -295,7 +298,7 @@ export default function StudentExercisesPage() {
           exercise,
           submission,
           studentStatus,
-          courseTitle: exercise.courseTitle || `Cours #${exercise.courseId}`,
+          courseTitle: exercise.courseTitle || p('courseFallback', { id: exercise.courseId }),
           courseId: exercise.courseId,
           canSubmit: canSubmit && isAccessible,
           dueDateStatus,
@@ -310,9 +313,9 @@ export default function StudentExercisesPage() {
 
     } catch (error: any) {
       console.error('❌ Erreur chargement données étudiant:', error);
-      const errorMessage = error.message || 'Erreur de chargement des exercices';
+      const errorMessage = error.message || p('loadError');
       setError(errorMessage);
-      toast.error(`Erreur: ${errorMessage}`);
+      toast.error(p('errorWithMessage', { message: errorMessage }));
     } finally {
       setLoading(false);
       stopLoading();
@@ -331,9 +334,9 @@ export default function StudentExercisesPage() {
         loadStudentData(),
         refetchSubmissions()
       ]);
-      toast.success('✅ Données actualisées');
+      toast.success(p('refreshed'));
     } catch (error) {
-      toast.error('❌ Erreur lors de l\'actualisation');
+      toast.error(p('refreshError'));
     } finally {
       setRefreshing(false);
     }
@@ -343,11 +346,11 @@ export default function StudentExercisesPage() {
 
   // Options de filtre
   const statusOptions: FilterOption[] = [
-    { value: 'all', label: 'Tous', icon: BookOpen, color: 'text-gray-600', bgColor: 'bg-gray-100' },
-    { value: 'not_started', label: 'À commencer', icon: PlayCircle, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-    { value: 'in_progress', label: 'En cours', icon: Clock, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
-    { value: 'submitted', label: 'Soumis', icon: FileCheck, color: 'text-purple-600', bgColor: 'bg-purple-100' },
-    { value: 'graded', label: 'Notés', icon: CheckCircle, color: 'text-green-600', bgColor: 'bg-green-100' },
+    { value: 'all', label: t('filter.all'), icon: BookOpen, color: 'text-gray-600', bgColor: 'bg-gray-100' },
+    { value: 'not_started', label: t('filter.notStarted'), icon: PlayCircle, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    { value: 'in_progress', label: t('filter.inProgress'), icon: Clock, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
+    { value: 'submitted', label: t('filter.submitted'), icon: FileCheck, color: 'text-purple-600', bgColor: 'bg-purple-100' },
+    { value: 'graded', label: t('filter.graded'), icon: CheckCircle, color: 'text-green-600', bgColor: 'bg-green-100' },
   ];
 
   // Extraire les cours uniques pour le filtre
@@ -404,7 +407,7 @@ export default function StudentExercisesPage() {
           bgColor: 'bg-blue-100 dark:bg-blue-900/30',
           borderColor: 'border-blue-200 dark:border-blue-800',
           icon: PlayCircle,
-          label: 'À commencer'
+          label: t('status.not_started')
         };
       case 'in_progress':
         return {
@@ -412,7 +415,7 @@ export default function StudentExercisesPage() {
           bgColor: 'bg-yellow-100 dark:bg-yellow-900/30',
           borderColor: 'border-yellow-200 dark:border-yellow-800',
           icon: Clock,
-          label: 'En cours'
+          label: t('status.in_progress')
         };
       case 'submitted':
         return {
@@ -420,7 +423,7 @@ export default function StudentExercisesPage() {
           bgColor: 'bg-purple-100 dark:bg-purple-900/30',
           borderColor: 'border-purple-200 dark:border-purple-800',
           icon: FileCheck,
-          label: 'Soumis'
+          label: t('status.submitted')
         };
       case 'graded':
         return {
@@ -428,7 +431,7 @@ export default function StudentExercisesPage() {
           bgColor: 'bg-green-100 dark:bg-green-900/30',
           borderColor: 'border-green-200 dark:border-green-800',
           icon: CheckCircle,
-          label: 'Noté'
+          label: t('status.graded')
         };
       default:
         return {
@@ -436,7 +439,7 @@ export default function StudentExercisesPage() {
           bgColor: 'bg-gray-100 dark:bg-gray-800',
           borderColor: 'border-gray-200 dark:border-gray-700',
           icon: BookOpen,
-          label: 'Inconnu'
+          label: p('unknownStatus')
         };
     }
   };
@@ -457,7 +460,7 @@ export default function StudentExercisesPage() {
         bgColor: 'bg-red-100 dark:bg-red-900/30',
         borderColor: 'border-red-200 dark:border-red-800',
         icon: AlertCircle,
-        label: 'Échéance dépassée'
+        label: t('dueDate.passed')
       };
     } else if (diffDays === 0) {
       return {
@@ -465,7 +468,7 @@ export default function StudentExercisesPage() {
         bgColor: 'bg-red-100 dark:bg-red-900/30',
         borderColor: 'border-red-200 dark:border-red-800',
         icon: AlertCircle,
-        label: 'Aujourd\'hui'
+        label: t('dueDate.today')
       };
     } else if (diffDays <= 3) {
       return {
@@ -473,7 +476,7 @@ export default function StudentExercisesPage() {
         bgColor: 'bg-orange-100 dark:bg-orange-900/30',
         borderColor: 'border-orange-200 dark:border-orange-800',
         icon: AlertTriangle,
-        label: `${diffDays} jour${diffDays > 1 ? 's' : ''}`
+        label: p('days', { count: diffDays })
       };
     } else if (diffDays <= 7) {
       return {
@@ -481,7 +484,7 @@ export default function StudentExercisesPage() {
         bgColor: 'bg-yellow-100 dark:bg-yellow-900/30',
         borderColor: 'border-yellow-200 dark:border-yellow-800',
         icon: Clock,
-        label: `${diffDays} jours`
+        label: p('days', { count: diffDays })
       };
     } else {
       return {
@@ -489,7 +492,7 @@ export default function StudentExercisesPage() {
         bgColor: 'bg-green-100 dark:bg-green-900/30',
         borderColor: 'border-green-200 dark:border-green-800',
         icon: Calendar,
-        label: `${diffDays} jours`
+        label: p('days', { count: diffDays })
       };
     }
   };
@@ -498,17 +501,17 @@ export default function StudentExercisesPage() {
    * Formater une date
    */
   const formatDate = (dateString: string | null | undefined): string => {
-    if (!dateString) return 'Non définie';
+    if (!dateString) return p('noDate');
 
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
+      return date.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'short',
         year: 'numeric'
       });
     } catch {
-      return 'Date invalide';
+      return p('invalidDate');
     }
   };
 
@@ -553,7 +556,7 @@ export default function StudentExercisesPage() {
     if (exercise.studentStatus === 'graded') {
       router.push(`/etudashboard/exercises/${exercise.exercise.id}/stats`);
     } else {
-      toast('Les statistiques sont disponibles après notation');
+      toast(p('statsAfterGrading'));
     }
   };
 
@@ -569,7 +572,7 @@ export default function StudentExercisesPage() {
   // Gérer les erreurs de soumissions
   useEffect(() => {
     if (submissionsError) {
-      toast.error('Erreur de chargement des soumissions');
+      toast.error(p('submissionsError'));
     }
   }, [submissionsError]);
 
@@ -580,7 +583,7 @@ export default function StudentExercisesPage() {
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-indigo-600 dark:text-indigo-400 animate-spin mx-auto" />
-          <p className="mt-4 text-gray-600 dark:text-gray-300">Chargement de vos exercices...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-300">{p('loading')}</p>
         </div>
       </div>
     );
@@ -593,16 +596,16 @@ export default function StudentExercisesPage() {
         <div className="text-center max-w-md p-8">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            Accès non autorisé
+            {p('unauthorized')}
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            Vous devez être connecté pour accéder à cette page.
+            {p('mustLogin')}
           </p>
           <button
             onClick={() => router.push('/login')}
             className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors"
           >
-            Se connecter
+            {p('login')}
           </button>
         </div>
       </div>
@@ -620,15 +623,15 @@ export default function StudentExercisesPage() {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                  t('title')
+                  {t('title')}
                 </h1>
                 {refreshing && (
                   <Loader2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 animate-spin" />
                 )}
               </div>
               <p className="text-gray-600 dark:text-gray-400">
-                Suivez votre progression sur {stats.total} exercice{stats.total !== 1 ? 's' : ''}
-                {enrolledCourses.length > 0 && ` dans ${enrolledCourses.length} cours approuvés`}
+                {p('subtitle', { total: stats.total })}
+                {enrolledCourses.length > 0 && p('subtitleCourses', { count: enrolledCourses.length })}
               </p>
             </div>
 
@@ -738,7 +741,7 @@ export default function StudentExercisesPage() {
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
                 <input
                   type="text"
-                  placeholder="Rechercher un exercice..."
+                  placeholder={t('searchPlaceholder')}
                   className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -781,7 +784,7 @@ export default function StudentExercisesPage() {
                     disabled={loading}
                     className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent appearance-none disabled:opacity-50"
                   >
-                    <option value="all">Tous les cours</option>
+                    <option value="all">{t('allCourses')}</option>
                     {uniqueCourses.map(course => (
                       <option key={course.id} value={course.id}>
                         {course.title}
@@ -799,7 +802,7 @@ export default function StudentExercisesPage() {
         {loading ? (
           <div className="bg-white dark:bg-gray-800 rounded-xl p-12 text-center border border-gray-200 dark:border-gray-700">
             <Loader2 className="w-12 h-12 text-indigo-600 dark:text-indigo-400 animate-spin mx-auto" />
-            <p className="mt-4 text-gray-600 dark:text-gray-300">Chargement de vos exercices...</p>
+            <p className="mt-4 text-gray-600 dark:text-gray-300">{p('loading')}</p>
           </div>
         ) : error ? (
           <div className="bg-white dark:bg-gray-800 rounded-xl p-8 text-center border border-red-200 dark:border-red-800">
@@ -812,7 +815,7 @@ export default function StudentExercisesPage() {
               onClick={handleRefresh}
               className="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
             >
-              {a('retry')}
+              {tCommon('retry')}
             </button>
           </div>
         ) : filteredExercises.length === 0 ? (
@@ -823,14 +826,14 @@ export default function StudentExercisesPage() {
             <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">
               {searchTerm || selectedStatus !== 'all' || selectedCourse !== 'all'
                 ? t('noExercises.title')
-                : 'Aucun exercice disponible'}
+                : p('noneAvailable')}
             </h3>
             <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
               {searchTerm || selectedStatus !== 'all' || selectedCourse !== 'all'
                 ? t('noExercises.filtered')
                 : enrolledCourses.length === 0
                   ? t('noExercises.noCourses')
-                  : 'Aucun exercice n\'est disponible dans vos cours approuvés.'}
+                  : p('noneInCourses')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
@@ -900,7 +903,7 @@ export default function StudentExercisesPage() {
                           </h3>
 
                           <p className="text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
-                            {data.exercise.description || 'Aucune description'}
+                            {data.exercise.description || p('noDescription')}
                           </p>
 
                           {/* Métadonnées */}
@@ -908,7 +911,7 @@ export default function StudentExercisesPage() {
                             <div className="flex items-center gap-1.5">
                               <Award className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
                               <span className="font-medium text-gray-700 dark:text-gray-300">
-                                {data.exercise.maxScore} points
+                                {p('points', { count: data.exercise.maxScore })}
                               </span>
                             </div>
 
@@ -916,7 +919,7 @@ export default function StudentExercisesPage() {
 
                             <div className="flex items-center gap-1.5">
                               <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                              <span>{data.exercise.questions?.length || 0} question{data.exercise.questions?.length !== 1 ? 's' : ''}</span>
+                              <span>{p('questions', { count: data.exercise.questions?.length || 0 })}</span>
                             </div>
 
                             {data.exercise.dueDate && (
@@ -989,7 +992,7 @@ export default function StudentExercisesPage() {
                                 className="w-full py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all flex items-center justify-center gap-2 font-medium"
                               >
                                 <Eye className="w-5 h-5" />
-                                Voir les résultats
+                                {t('actions.viewResults')}
                               </button>
                             ) : data.studentStatus === 'submitted' ? (
                               <button
@@ -997,7 +1000,7 @@ export default function StudentExercisesPage() {
                                 className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:from-purple-700 hover:to-pink-700 transition-all flex items-center justify-center gap-2 font-medium"
                               >
                                 <Clock className="w-5 h-5" />
-                                En attente
+                                {p('pending')}
                               </button>
                             ) : (
                               <button
@@ -1005,7 +1008,7 @@ export default function StudentExercisesPage() {
                                 className="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl hover:from-blue-700 hover:to-cyan-700 transition-all flex items-center justify-center gap-2 font-medium"
                               >
                                 <Eye className="w-5 h-5" />
-                                Continuer
+                                {p('continue')}
                               </button>
                             )}
 
@@ -1017,7 +1020,7 @@ export default function StudentExercisesPage() {
                                   className="py-2 px-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 text-sm"
                                 >
                                   <BarChart3 className="w-4 h-4" />
-                                  Stats
+                                  {t('actions.viewStats')}
                                 </button>
                               )}
 
@@ -1026,7 +1029,7 @@ export default function StudentExercisesPage() {
                                 className="py-2 px-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 text-sm"
                               >
                                 <Eye className="w-4 h-4" />
-                                Détails
+                                {t('actions.details')}
                               </button>
                             </div>
                           </div>
@@ -1042,13 +1045,13 @@ export default function StudentExercisesPage() {
             <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="text-sm text-gray-600 dark:text-gray-400">
-                  Affichage de <span className="font-medium text-gray-900 dark:text-white">{filteredExercises.length}</span> exercice{filteredExercises.length > 1 ? 's' : ''} sur <span className="font-medium text-gray-900 dark:text-white">{exercisesData.length}</span>
+                  {p.rich('showing', { count: filteredExercises.length, total: exercisesData.length, b: (x) => <span className="font-medium text-gray-900 dark:text-white">{x}</span> })}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4">
                   {stats.graded > 0 && (
                     <div className="flex items-center gap-2">
-                      <div className="text-sm text-gray-600 dark:text-gray-400">Score moyen:</div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400">{p('averageScore')}</div>
                       <div className="px-3 py-1.5 bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 text-indigo-700 dark:text-indigo-300 rounded-full text-sm font-medium">
                         {stats.averageScore.toFixed(1)}/20
                       </div>
@@ -1056,8 +1059,9 @@ export default function StudentExercisesPage() {
                   )}
 
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    <span className="font-medium text-green-600 dark:text-green-400">{stats.openDeadlines}</span> échéances ouvertes •
-                    <span className="font-medium text-red-600 dark:text-red-400 ml-2">{stats.closedDeadlines}</span> échéances fermées
+                    {p.rich('deadlines', { open: stats.openDeadlines, closed: stats.closedDeadlines,
+                      g: (x) => <span className="font-medium text-green-600 dark:text-green-400">{x}</span>,
+                      r: (x) => <span className="font-medium text-red-600 dark:text-red-400">{x}</span> })}
                   </div>
                 </div>
               </div>

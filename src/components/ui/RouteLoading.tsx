@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useLoading } from '@/contexts/LoadingContext';
+import { useTranslations } from 'next-intl';
 
 export default function RouteLoading() {
+  const t = useTranslations('common.routeLoading');
   const { isLoading: contextLoading, stopLoading } = useLoading();
   const [internalLoading, setInternalLoading] = useState(false);
   const [isMounted, setIsMounted] = useState(false); // Fix Hydration
@@ -98,7 +100,7 @@ export default function RouteLoading() {
         <div className="text-center space-y-6">
           <div className="space-y-2">
             <h3 className="text-2xl font-bold text-gray-800 dark:text-white tracking-tight">
-              Chargement de votre contenu
+              {t('title')}
             </h3>
             <div className="flex justify-center space-x-1.5">
               <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
@@ -108,7 +110,7 @@ export default function RouteLoading() {
           </div>
 
           <p className="text-sm text-gray-500 dark:text-gray-400 font-medium animate-pulse">
-            Veuillez patienter un instant...
+            {t('wait')}
           </p>
         </div>
       </div>

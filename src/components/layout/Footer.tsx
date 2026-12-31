@@ -61,7 +61,7 @@ const Footer = () => {
               </div>
               <div className="flex items-start space-x-3 text-sm text-gray-400">
                 <MapPinIcon className="h-5 w-5 text-purple-400 flex-shrink-0 mt-1" />
-                <span>237, Melen Polytechnique <br /> Yaoundé, Cameroun</span>
+                <span>237, Melen Polytechnique <br /> {t('addressCity')}</span>
               </div>
             </div>
           </div>

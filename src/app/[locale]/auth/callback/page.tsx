@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTranslations } from 'next-intl';
 
 /**
  * Page de callback OAuth2 (Google / GitHub).
@@ -9,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
  * Exemple: http://localhost:3000/fr/auth/callback?token=eyJ...
  */
 export default function OAuthCallbackPage() {
+    const t = useTranslations('auth.oauthCallback');
     const router = useRouter();
     const searchParams = useSearchParams();
     const { loginWithToken, user } = useAuth();
@@ -24,16 +26,16 @@ export default function OAuthCallbackPage() {
         }
 
         if (!token) {
-            setError('Token manquant dans la réponse OAuth.');
+            setError(t('missingToken'));
             return;
         }
 
         try {
             loginWithToken(token);
         } catch {
-            setError('Erreur lors de la connexion OAuth. Veuillez réessayer.');
+            setError(t('error'));
         }
-    }, [searchParams, loginWithToken]);
+    }, [searchParams, loginWithToken, t]);
 
     // Redirection après connexion réussie
     useEffect(() => {
@@ -51,13 +53,13 @@ export default function OAuthCallbackPage() {
                     <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <span className="text-3xl">✗</span>
                     </div>
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Échec de la connexion</h2>
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('failed')}</h2>
                     <p className="text-gray-600 dark:text-gray-400 mb-6">{error}</p>
                     <button
                         onClick={() => router.push('/login')}
                         className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold transition-all"
                     >
-                        Retour à la connexion
+                        {t('backToLogin')}
                     </button>
                 </div>
             </div>
@@ -68,7 +70,7 @@ export default function OAuthCallbackPage() {
         <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
             <div className="text-center">
                 <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                <p className="text-gray-600 dark:text-gray-400 font-medium">Connexion en cours...</p>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">{t('loading')}</p>
             </div>
         </div>
     );

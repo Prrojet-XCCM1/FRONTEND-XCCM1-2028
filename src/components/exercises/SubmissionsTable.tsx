@@ -139,8 +139,8 @@ export default function SubmissionsTable({
     if (!submissionToDownload) return;
     try {
       setIsPdfLoading(true);
-      const courseData = transformSubmissionToCourseData(submissionToDownload, exercise);
-      await downloadCourseAsPDF(courseData, orientation);
+      const courseData = transformSubmissionToCourseData(submissionToDownload, exercise, locale);
+      await downloadCourseAsPDF(courseData, orientation, locale);
       setDownloadModalOpen(false);
     } catch (error) {
       console.error('Erreur téléchargement PDF', error);
@@ -153,8 +153,8 @@ export default function SubmissionsTable({
     if (!submissionToDownload) return;
     try {
       setIsWordLoading(true);
-      const courseData = transformSubmissionToCourseData(submissionToDownload, exercise);
-      await downloadCourseAsDocx(courseData);
+      const courseData = transformSubmissionToCourseData(submissionToDownload, exercise, locale);
+      await downloadCourseAsDocx(courseData, locale);
       setDownloadModalOpen(false);
     } catch (error) {
       console.error('Erreur téléchargement Word', error);

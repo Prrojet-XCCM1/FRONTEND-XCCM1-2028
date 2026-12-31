@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface Collaborator {
   id: string;
@@ -55,93 +56,97 @@ export default function CollaborativeSpacesPage() {
   const [activeTab, setActiveTab] = useState<'spaces' | 'messages' | 'resources'>('spaces');
   const [messageInput, setMessageInput] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const t = useTranslations('pages.spaceColl');
+  const locale = useLocale();
+  // Date de démonstration, écrite dans la langue du site
+  const jour = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
-  // Données simulées
-  const [collaborators] = useState<Collaborator[]>([
-    { id: '1', name: 'Marie Dupont', role: 'Prof de Mathématiques', image: '/images/avatars/teacher1.png', status: 'online', institution: 'Lycée Descartes' },
-    { id: '2', name: 'Thomas Martin', role: 'Prof de Physique', image: '/images/avatars/teacher2.png', status: 'online', institution: 'Université Paris-Saclay' },
-    { id: '3', name: 'Sophie Bernard', role: 'Prof de SVT', image: '/images/avatars/teacher3.png', status: 'away', institution: 'Collège Voltaire' },
-    { id: '4', name: 'Jean Leroy', role: 'Prof d\'Informatique', image: '/images/avatars/teacher4.png', status: 'offline', institution: 'ENSPY' },
-    { id: '5', name: 'Alice Petit', role: 'Prof de Français', image: '/images/avatars/teacher5.png', status: 'online', institution: 'Lycée Molière' },
-  ]);
+  // Données simulées (page de démonstration : rien n'est lu sur le serveur)
+  const collaborators: Collaborator[] = [
+    { id: '1', name: 'Marie Dupont', role: t('demo.roles.math'), image: '/images/avatars/teacher1.png', status: 'online', institution: 'Lycée Descartes' },
+    { id: '2', name: 'Thomas Martin', role: t('demo.roles.physics'), image: '/images/avatars/teacher2.png', status: 'online', institution: 'Université Paris-Saclay' },
+    { id: '3', name: 'Sophie Bernard', role: t('demo.roles.biology'), image: '/images/avatars/teacher3.png', status: 'away', institution: 'Collège Voltaire' },
+    { id: '4', name: 'Jean Leroy', role: t('demo.roles.computer'), image: '/images/avatars/teacher4.png', status: 'offline', institution: 'ENSPY' },
+    { id: '5', name: 'Alice Petit', role: t('demo.roles.french'), image: '/images/avatars/teacher5.png', status: 'online', institution: 'Lycée Molière' },
+  ];
 
-  const [sharedResources] = useState<SharedResource[]>([
-    { id: '1', title: 'Cours sur les équations différentielles', type: 'course', author: 'Marie Dupont', date: '15 Jan 2024', size: '2.4 MB', downloadCount: 42 },
-    { id: '2', title: 'Présentation - Mécanique quantique', type: 'presentation', author: 'Thomas Martin', date: '10 Jan 2024', size: '5.7 MB', downloadCount: 28 },
-    { id: '3', title: 'Fiches de révision - Biologie cellulaire', type: 'document', author: 'Sophie Bernard', date: '5 Jan 2024', size: '1.2 MB', downloadCount: 65 },
-    { id: '4', title: 'Tutoriel Python avancé', type: 'video', author: 'Jean Leroy', date: '3 Jan 2024', size: '125 MB', downloadCount: 89 },
-  ]);
+  const sharedResources: SharedResource[] = [
+    { id: '1', title: t('demo.resources.r1'), type: 'course', author: 'Marie Dupont', date: jour('2024-01-15'), size: '2.4 MB', downloadCount: 42 },
+    { id: '2', title: t('demo.resources.r2'), type: 'presentation', author: 'Thomas Martin', date: jour('2024-01-10'), size: '5.7 MB', downloadCount: 28 },
+    { id: '3', title: t('demo.resources.r3'), type: 'document', author: 'Sophie Bernard', date: jour('2024-01-05'), size: '1.2 MB', downloadCount: 65 },
+    { id: '4', title: t('demo.resources.r4'), type: 'video', author: 'Jean Leroy', date: jour('2024-01-03'), size: '125 MB', downloadCount: 89 },
+  ];
 
-  const [discussions] = useState<Discussion[]>([
+  const discussions: Discussion[] = [
     {
       id: '1',
-      user: { name: 'Marie Dupont', image: '/images/avatars/teacher1.png', role: 'Prof de Mathématiques' },
-      message: 'Bonjour à tous ! J\'ai partagé un nouveau cours sur les équations différentielles. N\'hésitez pas à me faire vos retours.',
-      timestamp: 'Il y a 2 heures',
+      user: { name: 'Marie Dupont', image: '/images/avatars/teacher1.png', role: t('demo.roles.math') },
+      message: t('demo.messages.m1'),
+      timestamp: t('demo.time.twoHoursAgo'),
       likes: 12,
       replies: [
         {
           id: '1-1',
-          user: { name: 'Thomas Martin', image: '/images/avatars/teacher2.png', role: 'Prof de Physique' },
-          message: 'Excellent travail Marie ! J\'ai particulièrement aimé la section sur les applications pratiques.',
-          timestamp: 'Il y a 1 heure',
+          user: { name: 'Thomas Martin', image: '/images/avatars/teacher2.png', role: t('demo.roles.physics') },
+          message: t('demo.messages.m2'),
+          timestamp: t('demo.time.oneHourAgo'),
           likes: 3
         }
       ]
     },
     {
       id: '2',
-      user: { name: 'Jean Leroy', image: '/images/avatars/teacher4.png', role: 'Prof d\'Informatique' },
-      message: 'Je cherche des ressources pour enseigner l\'intelligence artificielle au lycée. Des suggestions ?',
-      timestamp: 'Hier, 14:30',
+      user: { name: 'Jean Leroy', image: '/images/avatars/teacher4.png', role: t('demo.roles.computer') },
+      message: t('demo.messages.m3'),
+      timestamp: t('demo.time.yesterdayAt', { time: '14:30' }),
       likes: 8,
       replies: [
         {
           id: '2-1',
-          user: { name: 'Alice Petit', image: '/images/avatars/teacher5.png', role: 'Prof de Français' },
-          message: 'J\'ai quelques liens intéressants. Je te les envoie en MP.',
-          timestamp: 'Hier, 15:45',
+          user: { name: 'Alice Petit', image: '/images/avatars/teacher5.png', role: t('demo.roles.french') },
+          message: t('demo.messages.m4'),
+          timestamp: t('demo.time.yesterdayAt', { time: '15:45' }),
           likes: 1
         }
       ]
     },
-  ]);
+  ];
 
-  const [collaborativeSpaces] = useState<CollaborativeSpace[]>([
+  const collaborativeSpaces: CollaborativeSpace[] = [
     {
       id: '1',
-      title: 'Sciences Mathématiques Avancées',
-      description: 'Espace dédié aux professeurs de mathématiques pour partager des ressources et collaborer sur des projets pédagogiques.',
+      title: t('demo.spaces.s1.title'),
+      description: t('demo.spaces.s1.description'),
       memberCount: 24,
       resourceCount: 156,
-      lastActivity: 'Il y a 2 heures',
-      tags: ['Mathématiques', 'Université', 'Recherche'],
+      lastActivity: t('demo.time.twoHoursAgo'),
+      tags: [t('demo.spaces.s1.tag1'), t('demo.spaces.s1.tag2'), t('demo.spaces.s1.tag3')],
       isPrivate: false,
       admin: { name: 'Marie Dupont', image: '/images/avatars/teacher1.png' }
     },
     {
       id: '2',
-      title: 'Physique & Sciences Expérimentales',
-      description: 'Collaboration entre enseignants de physique pour développer des expériences de laboratoire innovantes.',
+      title: t('demo.spaces.s2.title'),
+      description: t('demo.spaces.s2.description'),
       memberCount: 18,
       resourceCount: 89,
-      lastActivity: 'Aujourd\'hui, 09:30',
-      tags: ['Physique', 'Laboratoire', 'Expérimentation'],
+      lastActivity: t('demo.time.todayAt', { time: '09:30' }),
+      tags: [t('demo.spaces.s2.tag1'), t('demo.spaces.s2.tag2'), t('demo.spaces.s2.tag3')],
       isPrivate: false,
       admin: { name: 'Thomas Martin', image: '/images/avatars/teacher2.png' }
     },
     {
       id: '3',
-      title: 'Projet Interdisciplinaire STEM',
-      description: 'Groupe de travail sur l\'intégration des technologies dans l\'enseignement des sciences.',
+      title: t('demo.spaces.s3.title'),
+      description: t('demo.spaces.s3.description'),
       memberCount: 32,
       resourceCount: 210,
-      lastActivity: 'Hier, 16:45',
-      tags: ['Interdisciplinaire', 'Technologie', 'Innovation'],
+      lastActivity: t('demo.time.yesterdayAt', { time: '16:45' }),
+      tags: [t('demo.spaces.s3.tag1'), t('demo.spaces.s3.tag2'), t('demo.spaces.s3.tag3')],
       isPrivate: true,
       admin: { name: 'Sophie Bernard', image: '/images/avatars/teacher3.png' }
     },
-  ]);
+  ];
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -177,11 +182,11 @@ export default function CollaborativeSpacesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 dark:text-white sm:text-5xl md:text-6xl">
-              <span className="block">Espaces Collaboratifs</span>
-              <span className="block text-purple-600 dark:text-purple-400">Entre Enseignants</span>
+              <span className="block">{t('hero.title')}</span>
+              <span className="block text-purple-600 dark:text-purple-400">{t('hero.highlight')}</span>
             </h1>
             <p className="mt-3 max-w-2xl mx-auto text-lg text-gray-500 dark:text-gray-400 sm:text-xl">
-              Collaborez, échangez des ressources pédagogiques et travaillez ensemble pour enrichir vos pratiques d'enseignement.
+              {t('hero.subtitle')}
             </p>
           </div>
         </div>
@@ -203,7 +208,7 @@ export default function CollaborativeSpacesPage() {
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
-                  <span>Espaces de travail</span>
+                  <span>{t('tabs.spaces')}</span>
                   <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-xs px-2 py-1 rounded-full">
                     {collaborativeSpaces.length}
                   </span>
@@ -221,7 +226,7 @@ export default function CollaborativeSpacesPage() {
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                   </svg>
-                  <span>Discussions</span>
+                  <span>{t('tabs.discussions')}</span>
                   <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-xs px-2 py-1 rounded-full">
                     {discussions.length}
                   </span>
@@ -239,7 +244,7 @@ export default function CollaborativeSpacesPage() {
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  <span>Ressources partagées</span>
+                  <span>{t('tabs.resources')}</span>
                   <span className="bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-xs px-2 py-1 rounded-full">
                     {sharedResources.length}
                   </span>
@@ -253,7 +258,7 @@ export default function CollaborativeSpacesPage() {
           {/* Left Column - Collaborateurs en ligne */}
           <div className="lg:col-span-1">
             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg dark:shadow-gray-900/50 p-6 mb-8">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Collaborateurs en ligne</h3>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{t('online')}</h3>
               <div className="space-y-4">
                 {collaborators.map((collaborator) => (
                   <div key={collaborator.id} className="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors">
@@ -287,13 +292,13 @@ export default function CollaborativeSpacesPage() {
 
             {/* CTA pour créer un espace */}
             <div className="bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-purple-700 dark:to-indigo-700 rounded-xl shadow-lg dark:shadow-gray-900/50 p-6">
-              <h3 className="text-lg font-bold text-white mb-2">Créez votre propre espace collaboratif</h3>
-              <p className="text-purple-100 text-sm mb-4">Réunissez vos collègues autour d'un projet pédagogique commun</p>
+              <h3 className="text-lg font-bold text-white mb-2">{t('cta.title')}</h3>
+              <p className="text-purple-100 text-sm mb-4">{t('cta.text')}</p>
               <button className="w-full bg-white text-purple-600 hover:bg-purple-50 font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Créer un espace</span>
+                <span>{t('cta.button')}</span>
               </button>
             </div>
           </div>
@@ -303,13 +308,13 @@ export default function CollaborativeSpacesPage() {
             {activeTab === 'spaces' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Espaces de travail</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('tabs.spaces')}</h2>
                   <div className="flex space-x-2">
                     <button className="px-4 py-2 text-sm font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors">
-                      Tous les espaces
+                      {t('allSpaces')}
                     </button>
                     <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      Mes espaces
+                      {t('mySpaces')}
                     </button>
                   </div>
                 </div>
@@ -326,7 +331,7 @@ export default function CollaborativeSpacesPage() {
                                 <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                   <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                                 </svg>
-                                Privé
+                                {t('private')}
                               </span>
                             )}
                           </div>
@@ -348,13 +353,13 @@ export default function CollaborativeSpacesPage() {
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
-                            <span>{space.memberCount} membres</span>
+                            <span>{t('members', { count: space.memberCount })}</span>
                           </span>
                           <span className="flex items-center space-x-1">
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
-                            <span>{space.resourceCount} ressources</span>
+                            <span>{t('resourcesCount', { count: space.resourceCount })}</span>
                           </span>
                         </div>
                       </div>
@@ -371,12 +376,12 @@ export default function CollaborativeSpacesPage() {
                             />
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">Administré par</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">{t('adminBy')}</p>
                             <p className="text-sm font-medium text-gray-900 dark:text-white">{space.admin.name}</p>
                           </div>
                         </div>
                         <button className="px-4 py-2 text-sm font-medium text-white bg-purple-600 dark:bg-purple-700 hover:bg-purple-700 dark:hover:bg-purple-600 rounded-lg transition-colors">
-                          Rejoindre
+                          {t('join')}
                         </button>
                       </div>
                     </div>
@@ -387,7 +392,7 @@ export default function CollaborativeSpacesPage() {
 
             {activeTab === 'messages' && (
               <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg dark:shadow-gray-900/50 p-6">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Discussions récentes</h2>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{t('recentDiscussions')}</h2>
                 
                 <div className="space-y-6 mb-6">
                   {discussions.map((discussion) => (
@@ -424,10 +429,10 @@ export default function CollaborativeSpacesPage() {
                               <span>{discussion.likes}</span>
                             </button>
                             <button className="text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                              Répondre
+                              {t('reply')}
                             </button>
                             <button className="text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                              Partager
+                              {t('share')}
                             </button>
                           </div>
 
@@ -470,7 +475,7 @@ export default function CollaborativeSpacesPage() {
                     <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden flex-shrink-0">
                       <Image
                         src="/images/avatars/default.png"
-                        alt="Votre avatar"
+                        alt={t('yourAvatar')}
                         width={40}
                         height={40}
                         className="object-cover"
@@ -480,7 +485,7 @@ export default function CollaborativeSpacesPage() {
                       <textarea
                         value={messageInput}
                         onChange={(e) => setMessageInput(e.target.value)}
-                        placeholder="Partagez vos idées, posez une question ou démarrez une nouvelle discussion..."
+                        placeholder={t('messagePlaceholder')}
                         className="w-full h-24 px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-gray-800 transition-colors"
                       />
                       <div className="flex justify-between items-center mt-3">
@@ -497,7 +502,7 @@ export default function CollaborativeSpacesPage() {
                           </button>
                         </div>
                         <button className="px-6 py-2 bg-purple-600 dark:bg-purple-700 hover:bg-purple-700 dark:hover:bg-purple-600 text-white font-medium rounded-lg transition-colors">
-                          Publier
+                          {t('post')}
                         </button>
                       </div>
                     </div>
@@ -509,12 +514,12 @@ export default function CollaborativeSpacesPage() {
             {activeTab === 'resources' && (
               <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg dark:shadow-gray-900/50 p-6">
                 <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Ressources partagées</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('tabs.resources')}</h2>
                   <button className="px-4 py-2 text-sm font-medium text-white bg-purple-600 dark:bg-purple-700 hover:bg-purple-700 dark:hover:bg-purple-600 rounded-lg transition-colors flex items-center space-x-2">
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
-                    <span>Partager une ressource</span>
+                    <span>{t('shareResource')}</span>
                   </button>
                 </div>
 
@@ -528,7 +533,7 @@ export default function CollaborativeSpacesPage() {
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white">{resource.title}</h4>
                           <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400 mt-1">
-                            <span>Par {resource.author}</span>
+                            <span>{t('by', { name: resource.author })}</span>
                             <span>•</span>
                             <span>{resource.date}</span>
                             <span>•</span>
@@ -539,7 +544,7 @@ export default function CollaborativeSpacesPage() {
                       
                       <div className="flex items-center space-x-4">
                         <div className="text-sm text-gray-500 dark:text-gray-400">
-                          {resource.downloadCount} téléchargements
+                          {t('downloads', { count: resource.downloadCount })}
                         </div>
                         <div className="flex space-x-2">
                           <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
@@ -561,20 +566,20 @@ export default function CollaborativeSpacesPage() {
 
                 {/* Filtres */}
                 <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-4">Filtrer par type</h3>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-4">{t('filter.title')}</h3>
                   <div className="flex flex-wrap gap-2">
-                    <button className="px-4 py-2 text-sm font-medium bg-purple-600 text-white rounded-lg">Tous</button>
+                    <button className="px-4 py-2 text-sm font-medium bg-purple-600 text-white rounded-lg">{t('filter.all')}</button>
                     <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      Cours
+                      {t('filter.courses')}
                     </button>
                     <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      Documents
+                      {t('filter.documents')}
                     </button>
                     <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      Présentations
+                      {t('filter.presentations')}
                     </button>
                     <button className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                      Vidéos
+                      {t('filter.videos')}
                     </button>
                   </div>
                 </div>
@@ -585,23 +590,23 @@ export default function CollaborativeSpacesPage() {
 
         {/* Section Statistiques */}
         <div className="mt-12 bg-white dark:bg-gray-900 rounded-xl shadow-lg dark:shadow-gray-900/50 p-6">
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Statistiques de collaboration</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6">{t('stats.title')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-900/10 rounded-xl p-6">
               <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">156</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Ressources partagées</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">{t('stats.resources')}</div>
             </div>
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-900/10 rounded-xl p-6">
               <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">42</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Espaces actifs</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">{t('stats.spaces')}</div>
             </div>
             <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-900/10 rounded-xl p-6">
               <div className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">892</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Messages échangés</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">{t('stats.messages')}</div>
             </div>
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-900/10 rounded-xl p-6">
               <div className="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-2">74</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Collaborateurs actifs</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400">{t('stats.collaborators')}</div>
             </div>
           </div>
         </div>

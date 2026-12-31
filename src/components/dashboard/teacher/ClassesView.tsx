@@ -248,6 +248,7 @@ export default function ClassesView({ mode = 'classes' }: ClassesViewProps) {
           {currentCompositions.length > 0 ? (
             <CompositionsCard
               title={mode === 'classes' ? t('classes.myClassesTitle') : t('classes.myCompositionsTitle')}
+              kind={mode === 'classes' ? 'classes' : 'courses'}
               compositions={currentCompositions}
               onDelete={mode === 'classes' ? handleDeleteClass : handleDeleteCourse}
               onCreateClick={() => setIsModalOpen(true)}
@@ -302,7 +303,7 @@ export default function ClassesView({ mode = 'classes' }: ClassesViewProps) {
       {process.env.NODE_ENV === 'development' && dashboardError && (
         <div className="mt-8 bg-red-50 dark:bg-red-900/20 rounded-xl p-4 border border-red-200 dark:border-red-900/30">
           <p className="text-sm text-red-600 dark:text-red-400">
-            <strong>Erreur:</strong> {dashboardError}
+            <strong>{t('errorLabel')}</strong> {dashboardError}
           </p>
           <button
             onClick={() => loadDashboardData()}

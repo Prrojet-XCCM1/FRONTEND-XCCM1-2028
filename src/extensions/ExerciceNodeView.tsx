@@ -2,8 +2,10 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { NodeViewContent, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
 import { Award, CheckCircle, HelpCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 
 export default function ExerciceNodeView({ node, updateAttributes, editor }: NodeViewProps) {
+  const t = useTranslations('editor.exerciceVue');
   const isEditable = editor.isEditable;
   const titleRef = useRef<HTMLTextAreaElement>(null);
   
@@ -38,9 +40,9 @@ export default function ExerciceNodeView({ node, updateAttributes, editor }: Nod
     setScore(percentage);
 
     if (percentage >= 70) {
-      toast.success("Bravo ! Exercice réussi !");
+      toast.success(t('success'));
     } else {
-      toast.error("Continuez vos efforts, vous pouvez faire mieux !");
+      toast.error(t('tryHarder'));
     }
   };
 
@@ -63,7 +65,7 @@ export default function ExerciceNodeView({ node, updateAttributes, editor }: Nod
       <div contentEditable={false} className="flex items-center gap-3 mb-6 select-none bg-indigo-600 text-white px-4 py-2 rounded-lg w-fit shadow-md">
         <Award className="h-5 w-5" />
         <span className="text-sm font-black uppercase tracking-wider">
-          Exercice d'application {node.attrs.number || ""}
+          {t('badge')} {node.attrs.number || ""}
         </span>
       </div>
       {/* Exercise Title/Header */}
@@ -87,20 +89,19 @@ export default function ExerciceNodeView({ node, updateAttributes, editor }: Nod
               fontSize: '20px',
               fontWeight: 'bold',
               lineHeight: '1.5',
-              color: '#4F46E5',
               padding: 0,
               margin: 0
             }}
-            placeholder="Titre de l'exercice..."
+            className="text-indigo-600 dark:text-indigo-300"
+            placeholder={t('titlePlaceholder')}
           />
         ) : (
-          <span style={{
+          <span className="text-indigo-600 dark:text-indigo-300" style={{
             fontSize: '20px',
             fontWeight: 'bold',
             lineHeight: '1.5',
-            color: '#4F46E5',
           }}>
-            {node.attrs.title || "Application"}
+            {node.attrs.title || t('defaultTitle')}
           </span>
         )}
       </div>
@@ -147,12 +148,12 @@ export default function ExerciceNodeView({ node, updateAttributes, editor }: Nod
               onClick={submitExercise}
               className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-200 dark:shadow-none transition-all hover:scale-105 active:scale-95"
             >
-              Valider l'exercice
+              {t('validate')}
             </button>
             
             {score !== null && (
               <div className={`text-center font-bold text-lg ${score >= 70 ? 'text-green-600' : 'text-amber-600'}`}>
-                Score : {Math.round(score as number)}% {score >= 70 ? '✅' : '🎯'}
+                {t('score', { score: Math.round(score as number) })} {score >= 70 ? '✅' : '🎯'}
               </div>
             )}
           </div>

@@ -2,7 +2,40 @@
 import jsPDF from 'jspdf';
 import { CourseData } from '@/types/course';
 
-export const downloadCertificationPDF = async (courseData: CourseData, studentName: string): Promise<boolean> => {
+/** Les textes du certificat, dans les deux langues du site. */
+const TEXTES = {
+  fr: {
+    platform: "PLATEFORME D'APPRENTISSAGE NUMÉRIQUE",
+    title: 'Certificat de réussite',
+    awardedTo: 'Ce certificat est fièrement décerné à',
+    forCompleting: 'Pour avoir complété avec succès le cours',
+    congrats: (titre: string) => `Cher étudiant, chère étudiante, vous avez complété le cours "${titre}" avec brio. Vos efforts et votre persévérance vous ont permis d'acquérir de nouvelles compétences précieuses pour votre avenir professionnel.`,
+    skills: 'Compétences acquises :',
+    certified: 'CERTIFIÉ',
+    trainer: 'Formateur',
+    direction: 'Direction XCCM',
+    pedagogy: 'Direction pédagogique',
+    issuedOn: (date: string) => `Délivré le ${date}`,
+    file: 'Certification',
+  },
+  en: {
+    platform: 'DIGITAL LEARNING PLATFORM',
+    title: 'Certificate of Achievement',
+    awardedTo: 'This certificate is proudly awarded to',
+    forCompleting: 'For successfully completing the course',
+    congrats: (titre: string) => `Dear student, you have completed the course "${titre}" with distinction. Your effort and perseverance have given you valuable new skills for your professional future.`,
+    skills: 'Skills acquired:',
+    certified: 'CERTIFIED',
+    trainer: 'Instructor',
+    direction: 'XCCM Management',
+    pedagogy: 'Academic Direction',
+    issuedOn: (date: string) => `Issued on ${date}`,
+    file: 'Certificate',
+  },
+};
+
+export const downloadCertificationPDF = async (courseData: CourseData, studentName: string, locale: string = 'fr'): Promise<boolean> => {
+  const tx = locale === 'en' ? TEXTES.en : TEXTES.fr;
   try {
     const doc = new jsPDF('l', 'pt', 'a4');
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -43,19 +76,19 @@ export const downloadCertificationPDF = async (courseData: CourseData, studentNa
     
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text("PLATEFORME D'APPRENTISSAGE NUMÉRIQUE", pageWidth / 2, 95, { align: 'center' });
+    doc.text(tx.platform, pageWidth / 2, 95, { align: 'center' });
 
     // 3. Titre Principal
     doc.setFontSize(42);
     doc.setFont("times", "italic");
     doc.setTextColor(...colors.gold);
-    doc.text("Certificat de Réussite", pageWidth / 2, 160, { align: 'center' });
+    doc.text(tx.title, pageWidth / 2, 160, { align: 'center' });
 
     // 4. Contenu personnalisé
     doc.setTextColor(...colors.darkGray);
     doc.setFontSize(16);
     doc.setFont("helvetica", "normal");
-    doc.text("Ce certificat est fièrement décerné à", pageWidth / 2, 210, { align: 'center' });
+    doc.text(tx.awardedTo, pageWidth / 2, 210, { align: 'center' });
 
     doc.setFontSize(28);
     doc.setFont("helvetica", "bold");
@@ -70,7 +103,7 @@ export const downloadCertificationPDF = async (courseData: CourseData, studentNa
     doc.setFontSize(16);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...colors.darkGray);
-    doc.text("Pour avoir complété avec succès le cours", pageWidth / 2, 300, { align: 'center' });
+    doc.text(tx.forCompleting, pageWidth / 2, 300, { align: 'center' });
 
     doc.setFontSize(22);
     doc.setFont("helvetica", "bold");
@@ -82,7 +115,7 @@ export const downloadCertificationPDF = async (courseData: CourseData, studentNa
     doc.setFontSize(12);
     doc.setFont("helvetica", "italic");
     doc.setTextColor(...colors.darkGray);
-    const congratsMsg = `Chers étudiant, vous avez complété le cours "${courseData.title}" avec brio. Vos efforts et votre persévérance vous ont permis d'acquérir de nouvelles compétences précieuses pour votre avenir professionnel.`;
+    const congratsMsg = tx.congrats(courseData.title);
     const wrappedMsg = doc.splitTextToSize(congratsMsg, pageWidth - 250);
     doc.text(wrappedMsg, pageWidth / 2, 385, { align: 'center' });
 
@@ -90,7 +123,7 @@ export const downloadCertificationPDF = async (courseData: CourseData, studentNa
     if (courseData.learningObjectives && courseData.learningObjectives.length > 0) {
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Compétences Acquises :", 100, 440);
+      doc.text(tx.skills, 100, 440);
       
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
@@ -116,7 +149,7 @@ export const downloadCertificationPDF = async (courseData: CourseData, studentNa
     doc.setFont("helvetica", "bold");
     doc.text("XCCM", badgeX, badgeY - 5, { align: 'center' });
     doc.setFontSize(8);
-    doc.text("CERTIFIÉ", badgeX, badgeY + 10, { align: 'center' });
+    doc.text(tx.certified, badgeX, badgeY + 10, { align: 'center' });
 
     // 7. Pied de page (Signatures)
     const lineY = 530;
@@ -127,28 +160,28 @@ export const downloadCertificationPDF = async (courseData: CourseData, studentNa
     doc.line(100, lineY, 250, lineY);
     doc.setFontSize(10);
     doc.setTextColor(...colors.darkGray);
-    doc.text("Formateur", 175, lineY + 15, { align: 'center' });
+    doc.text(tx.trainer, 175, lineY + 15, { align: 'center' });
     doc.setFont("helvetica", "bold");
     doc.text(courseData.author.name, 175, lineY - 5, { align: 'center' });
 
     // Signature Plateforme
     doc.line(pageWidth - 250, lineY, pageWidth - 100, lineY);
     doc.setFont("helvetica", "normal");
-    doc.text("Direction XCCM", pageWidth - 175, lineY + 15, { align: 'center' });
+    doc.text(tx.direction, pageWidth - 175, lineY + 15, { align: 'center' });
     doc.setFont("helvetica", "bold");
-    doc.text("Direction Pédagogique", pageWidth - 175, lineY - 5, { align: 'center' });
+    doc.text(tx.pedagogy, pageWidth - 175, lineY - 5, { align: 'center' });
 
     // Date
-    const date = new Date().toLocaleDateString('fr-FR', {
+    const date = new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'fr-FR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     });
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text(`Délivré le ${date}`, pageWidth / 2, 570, { align: 'center' });
+    doc.text(tx.issuedOn(date), pageWidth / 2, 570, { align: 'center' });
 
-    doc.save(`Certification_${courseData.title.replace(/\s+/g, '_')}.pdf`);
+    doc.save(`${tx.file}_${courseData.title.replace(/\s+/g, '_')}.pdf`);
     return true;
   } catch (error) {
     console.error("Erreur lors de la génération du certificat:", error);

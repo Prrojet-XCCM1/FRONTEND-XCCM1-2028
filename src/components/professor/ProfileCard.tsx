@@ -7,6 +7,7 @@ import { FaPen, FaSave } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { GestionDesUtilisateursService } from '@/lib/services/GestionDesUtilisateursService';
 import { useTranslations, useLocale } from 'next-intl';
+import { useTexteErreurImage } from '@/hooks/useTexteErreurImage';
 
 export interface Professor {
   id: string;
@@ -57,6 +58,7 @@ interface ProfileCardProps {
 export default function ProfileCard({ professor, coursesStats, onUpdate }: ProfileCardProps) {
   const t = useTranslations('teacherDashboard.profileCard');
   const tRegister = useTranslations('auth.register');
+  const texteErreurImage = useTexteErreurImage();
   const locale = useLocale();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
@@ -198,7 +200,7 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
       const validation = FichiersService.validerImage(file);
       if (!validation.valid) {
         console.warn('[ProfileCard] Validation de fichier échouée:', validation.error);
-        toast.error(validation.error || t('invalidFile'));
+        toast.error(texteErreurImage(validation.code, t('invalidFile')));
         return;
       }
 
@@ -213,7 +215,7 @@ export default function ProfileCard({ professor, coursesStats, onUpdate }: Profi
       toast.success(t('photoUploadSuccess'));
     } catch (error) {
       console.error('Erreur lors de l\'upload:', error);
-      toast.error(error instanceof Error ? error.message : t('photoUploadError'));
+      toast.error(texteErreurImage(error, t('photoUploadError')));
     }
   };
 

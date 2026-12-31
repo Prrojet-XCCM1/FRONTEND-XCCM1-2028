@@ -95,6 +95,7 @@
   * {
     color: black !important;
   }
+}
 
 
   /* ============================================================================
@@ -292,18 +293,26 @@
   }
 
   /* ============================================================================
-   DARK MODE SUPPORT (Optional - for future enhancement)
+   MODE SOMBRE
    ============================================================================
-   
-   When dark mode is enabled, these colors will override the light theme.
-   Currently not implemented, but structure is ready.
+   Le site met la classe « dark » sur <html> (choix gardé dans localStorage,
+   clé « theme » ; script dans layout.tsx). Ces valeurs remplacent celles du
+   thème clair : fond et texte par défaut de la page, bordures.
+   (Avant, ce bloc était un commentaire mal fermé : les variables ci-dessus
+   n'existaient qu'à l'impression, et le texte par défaut restait noir.)
+   ============================================================================ */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Dark mode overrides would go here */
-  /* --color-background: #111827; */
-  /* --color-surface: #1F2937; */
-  /* etc. */
+.dark {
+  color-scheme: dark;
+  --color-background: #111827;
+  --color-surface: #1F2937;
+  --color-surface-elevated: #1F2937;
+  --color-border: #374151;
+  --color-border-light: #1F2937;
+  --color-border-dark: #4B5563;
+  --color-text-primary: #F3F4F6;
+  --color-text-secondary: #9CA3AF;
+  --color-text-muted: #6B7280;
 }
 
 /* ============================================================================
@@ -441,8 +450,14 @@ body {
 }
 
 /* Dark mode */
+/* Titres des niveaux (NiveauNodeView) : la couleur claire est remplacée par une
+   variante plus lumineuse en mode sombre, sinon le violet et le bleu foncés
+   deviennent illisibles sur le fond sombre de l'éditeur. */
+.titre-niveau { color: var(--titre-clair); }
+.dark .titre-niveau { color: var(--titre-sombre); }
+
 .dark .ProseMirror.editor-area {
-  background: #b3b8c0;
+  background: #1f2937;
   border-color: #8B5CF6;
 }
 
@@ -453,7 +468,7 @@ body {
 }
 
 .editor-focusable {
-  @apply border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-[#b3b8c0] min-h-96 transition-all duration-200;
+  @apply border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 min-h-96 transition-all duration-200;
 }
 
 .editor-focusable:focus-within {

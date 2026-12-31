@@ -19,10 +19,11 @@ import {
     Award
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function ExerciseDetailsPage() {
     const t = useTranslations('exerciseDetails');
+    const locale = useLocale();
     const params = useParams();
     const router = useRouter();
     const exerciseId = parseInt((params?.exerciseId ?? '') as string);
@@ -130,7 +131,7 @@ export default function ExerciseDetailsPage() {
                                 <div>
                                     <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('dueDate')}</div>
                                     <div className="font-bold text-gray-900 dark:text-white">
-                                        {exercise.dueDate ? new Date(exercise.dueDate).toLocaleDateString('fr-FR') : t('noDueDate')}
+                                        {exercise.dueDate ? new Date(exercise.dueDate).toLocaleDateString(locale) : t('noDueDate')}
                                     </div>
                                 </div>
                             </div>

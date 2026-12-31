@@ -1315,17 +1315,17 @@ static async getExerciseSubmissions(exerciseId: number): Promise<Submission[]> {
 
   static async checkSubmissionPermission(
     exerciseId: number
-  ): Promise<{ canSubmit: boolean; reason?: string; exercise?: Exercise }> {
+  ): Promise<{ canSubmit: boolean; reason?: string; reasonCode?: 'notFound' | 'deadlinePassed' | 'alreadySubmitted' | 'checkError'; exercise?: Exercise }> {
     try {
       const exercise = await this.getExerciseDetails(exerciseId);
 
       if (!exercise) {
-        return { canSubmit: false, reason: 'Exercice non trouvé' };
+        return { canSubmit: false, reason: 'Exercice non trouvé', reasonCode: 'notFound' };
       }
 
       const status = getSubmissionStatus(exercise.dueDate);
       if (status === 'CLOSED') {
-        return { canSubmit: false, reason: 'La date d\'échéance est dépassée', exercise };
+        return { canSubmit: false, reason: 'La date d\'échéance est dépassée', reasonCode: 'deadlinePassed', exercise };
       }
 
       const submissions = await this.getMySubmissions();
@@ -1334,14 +1334,14 @@ static async getExerciseSubmissions(exerciseId: number): Promise<Submission[]> {
       );
 
       if (alreadySubmitted) {
-        return { canSubmit: false, reason: 'Vous avez déjà soumis cet exercice', exercise };
+        return { canSubmit: false, reason: 'Vous avez déjà soumis cet exercice', reasonCode: 'alreadySubmitted', exercise };
       }
 
       return { canSubmit: true, exercise };
 
     } catch (error) {
       console.error('Erreur vérification permission:', error);
-      return { canSubmit: false, reason: 'Erreur de vérification' };
+      return { canSubmit: false, reason: 'Erreur de vérification', reasonCode: 'checkError' };
     }
   }
 

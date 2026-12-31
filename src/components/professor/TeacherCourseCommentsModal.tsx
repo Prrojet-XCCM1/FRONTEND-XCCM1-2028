@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { MessageCircle, X, Loader2 } from 'lucide-react';
 import { CourseInteractionControllerService } from '@/lib/services/CourseInteractionControllerService';
 import { CourseCommentDTO } from '@/lib/models/CourseCommentDTO';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface TeacherCourseCommentsModalProps {
     isOpen: boolean;
@@ -17,6 +18,8 @@ export default function TeacherCourseCommentsModal({
     courseId,
     courseTitle,
 }: TeacherCourseCommentsModalProps) {
+    const t = useTranslations('teacherDashboard.courseComments');
+    const locale = useLocale();
     const [comments, setComments] = useState<CourseCommentDTO[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export default function TeacherCourseCommentsModal({
                     setComments(data);
                 }
             } catch (err) {
-                if (!cancelled) setError('Impossible de charger les commentaires.');
+                if (!cancelled) setError(t('loadError'));
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -52,7 +55,7 @@ export default function TeacherCourseCommentsModal({
 
     const formatDate = (dateString?: string) => {
         if (!dateString) return '';
-        return new Date(dateString).toLocaleDateString('fr-FR', {
+        return new Date(dateString).toLocaleString(locale, {
             day: 'numeric', month: 'short', year: 'numeric',
             hour: '2-digit', minute: '2-digit',
         });
@@ -75,7 +78,7 @@ export default function TeacherCourseCommentsModal({
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                                Commentaires des participants
+                                {t('title')}
                             </h2>
                             {courseTitle && (
                                 <p className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">
@@ -86,6 +89,7 @@ export default function TeacherCourseCommentsModal({
                     </div>
                     <button
                         onClick={onClose}
+                        aria-label={t('close')}
                         className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     >
                         <X size={20} className="text-gray-500" />
@@ -106,13 +110,13 @@ export default function TeacherCourseCommentsModal({
                         <div className="text-center py-12">
                             <MessageCircle className="mx-auto mb-3 text-gray-300 dark:text-gray-600" size={48} />
                             <p className="text-gray-500 dark:text-gray-400 font-medium">
-                                Aucun commentaire pour ce cours.
+                                {t('none')}
                             </p>
                         </div>
                     ) : (
                         <>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
-                                {comments.length} commentaire{comments.length > 1 ? 's' : ''}
+                                {t('count', { count: comments.length })}
                             </p>
                             {comments.map((comment) => (
                                 <div
@@ -138,7 +142,7 @@ export default function TeacherCourseCommentsModal({
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2 mb-1">
                                             <span className="font-semibold text-gray-900 dark:text-white text-sm">
-                                                {comment.userFullName || 'Participant inconnu'}
+                                                {comment.userFullName || t('unknown')}
                                             </span>
                                             <span className="text-xs text-gray-400 flex-shrink-0">
                                                 {formatDate(comment.createdAt)}
@@ -148,7 +152,7 @@ export default function TeacherCourseCommentsModal({
                                             {comment.content}
                                         </p>
                                         {comment.updatedAt && comment.updatedAt !== comment.createdAt && (
-                                            <p className="text-xs text-gray-400 mt-1 italic">modifié</p>
+                                            <p className="text-xs text-gray-400 mt-1 italic">{t('edited')}</p>
                                         )}
                                     </div>
                                 </div>
@@ -163,7 +167,7 @@ export default function TeacherCourseCommentsModal({
                         onClick={onClose}
                         className="px-6 py-2 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium text-sm"
                     >
-                        Fermer
+                        {t('close')}
                     </button>
                 </div>
             </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Check,
   ChevronRight,
@@ -12,6 +13,8 @@ import {
 } from 'lucide-react';
 
 export default function LegalMentionsPage() {
+  const t = useTranslations('pages.legal');
+  const gras = { strong: (c: React.ReactNode) => <strong>{c}</strong> };
   const [copied, setCopied] = useState(false);
 
   const copyEmail = async (email: string) => {
@@ -20,7 +23,7 @@ export default function LegalMentionsPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('Copiez cet e-mail :', email);
+      window.prompt(t('copyFallback'), email);
     }
   };
 
@@ -31,14 +34,14 @@ export default function LegalMentionsPage() {
   };
 
   const sections = [
-    { id: 'editeur', label: 'Éditeur' },
-    { id: 'equipe', label: 'Équipe' },
-    { id: 'hebergement', label: 'Hébergement' },
-    { id: 'propriete', label: 'Propriété' },
-    { id: 'donnees', label: 'Données' },
-    { id: 'responsabilite', label: 'Responsabilité' },
-    { id: 'contact', label: 'Contact' },
-    { id: 'droit', label: 'Droit applicable' },
+    { id: 'editeur', label: t('toc.publisher') },
+    { id: 'equipe', label: t('toc.team') },
+    { id: 'hebergement', label: t('toc.hosting') },
+    { id: 'propriete', label: t('toc.property') },
+    { id: 'donnees', label: t('toc.data') },
+    { id: 'responsabilite', label: t('toc.liability') },
+    { id: 'contact', label: t('toc.contact') },
+    { id: 'droit', label: t('toc.law') },
   ];
 
   return (
@@ -50,12 +53,12 @@ export default function LegalMentionsPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
-          <h1 className="mt-4 text-4xl font-bold text-transparent bg-gradient-to-r from-purple-700 to-purple-700 bg-clip-text md:text-5xl">
-            Mentions Légales
+          <h1 className="mt-4 text-4xl font-bold text-transparent bg-gradient-to-r from-purple-700 to-purple-700 bg-clip-text md:text-5xl dark:from-purple-300 dark:to-purple-300">
+            {t('title')}
           </h1>
-          <p className="mt-3 text-gray-600 dark:text-slate-300">Plateforme XCCM – ENSPY Yaoundé</p>
+          <p className="mt-3 text-gray-600 dark:text-slate-300">{t('subtitle')}</p>
           <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-            Mise à jour : <strong>13 novembre 2025</strong>
+            {t.rich('updated', gras)}
           </p>
         </header>
 
@@ -65,28 +68,19 @@ export default function LegalMentionsPage() {
             className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-purple-600 hover:text-purple-700 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-purple-500"
           >
             <Download className="h-5 w-5" />
-            Télécharger / Imprimer
+            {t('download')}
           </button>
         </div>
 
         <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">
-            À retenir
+            {t('keyPoints')}
           </h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
-              {
-                title: 'Projet académique',
-                desc: 'Prototype ENSPY destiné à un usage pédagogique.',
-              },
-              {
-                title: 'Open-source',
-                desc: 'Code publié à des fins éducatives (licence MIT).',
-              },
-              {
-                title: 'Données encadrées',
-                desc: 'Traitements conformes à la loi 2010/012.',
-              },
+              { title: t('points.academic.title'), desc: t('points.academic.desc') },
+              { title: t('points.openSource.title'), desc: t('points.openSource.desc') },
+              { title: t('points.data.title'), desc: t('points.data.desc') },
             ].map((item) => (
               <div
                 key={item.title}
@@ -109,13 +103,13 @@ export default function LegalMentionsPage() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200">
                   1
                 </span>
-                Éditeur du site
+                {t('publisher.title')}
               </h2>
               <div className="space-y-3 text-gray-700 dark:text-slate-300">
-                <p>Projet académique réalisé sous la direction de :</p>
+                <p>{t('publisher.lead')}</p>
                 <div className="rounded-xl border-l-4 border-purple-500 bg-gradient-to-r from-purple-50 to-purple-50 p-4 dark:from-purple-500/10 dark:to-purple-500/10">
-                  <strong className="block text-purple-800 dark:text-purple-200">École Nationale Supérieure Polytechnique</strong>
-                  <span className="text-sm">BP 8390 Yaoundé, Cameroun</span>
+                  <strong className="block text-purple-800 dark:text-purple-200">{t('publisher.school')}</strong>
+                  <span className="text-sm">{t('publisher.address')}</span>
                   <br />
                   <span className="flex items-center gap-1 text-sm">
                     <Phone className="h-3 w-3" /> (+237) 222 23 61 00
@@ -131,9 +125,9 @@ export default function LegalMentionsPage() {
                   </a>
                 </div>
                 <p className="mt-3">
-                  <strong>Responsable :</strong> Pr. Bernabe BATCHAKUI
+                  {t.rich('publisher.head', gras)}
                   <br />
-                  <span className="text-sm text-gray-600 dark:text-slate-400">Superviseur – Génie Informatique</span>
+                  <span className="text-sm text-gray-600 dark:text-slate-400">{t('publisher.headRole')}</span>
                   <br />
                   <button
                     onClick={() => copyEmail('bernabe.batchakui@enspy.ucac-icam.cm')}
@@ -154,10 +148,10 @@ export default function LegalMentionsPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                   2
                 </span>
-                Équipe de développement
+                {t('team.title')}
               </h2>
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                Étudiants 4ᵉ année – Génie Informatique (2025-2026)
+                {t('team.subtitle')}
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {[
@@ -197,7 +191,7 @@ export default function LegalMentionsPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                   3
                 </span>
-                Hébergement
+                {t('toc.hosting')}
               </h2>
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
                 <strong className="block text-emerald-800 dark:text-emerald-200">Vercel Inc.</strong>
@@ -215,7 +209,7 @@ export default function LegalMentionsPage() {
                 </a>
               </div>
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                Hébergement temporaire à des fins académiques.
+                {t('hosting.text')}
               </p>
             </section>
 
@@ -227,20 +221,20 @@ export default function LegalMentionsPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                   4
                 </span>
-                Propriété intellectuelle
+                {t('property.title')}
               </h2>
               <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
                 <li className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 rounded-full bg-purple-600" />
-                  Code source et concept de granules : propriété collective ENSPY + auteurs.
+                  {t('property.p1')}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 rounded-full bg-purple-600" />
-                  Publié sous <strong>licence MIT</strong> (éducation & recherche).
+                  {t.rich('property.p2', gras)}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 rounded-full bg-purple-600" />
-                  La propriété des contenus pédagogiques reste aux <strong>enseignants</strong>.
+                  {t.rich('property.p3', gras)}
                 </li>
               </ul>
             </section>
@@ -253,23 +247,23 @@ export default function LegalMentionsPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                   5
                 </span>
-                Protection des données
+                {t('data.title')}
               </h2>
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                Conforme à la <strong>Loi n° 2010/012</strong> (Cameroun).
+                {t.rich('data.law', gras)}
               </p>
               <div className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
                 {[
-                  { label: 'Collectées', value: 'email, rôle, compositions' },
-                  { label: 'Finalité', value: 'authentification, création de cours' },
-                  { label: 'Conservation', value: 'jusqu’à suppression' },
-                  { label: 'Droits', value: 'accès, suppression sur demande' },
+                  { label: t('data.collected.label'), value: t('data.collected.value') },
+                  { label: t('data.purpose.label'), value: t('data.purpose.value') },
+                  { label: t('data.retention.label'), value: t('data.retention.value') },
+                  { label: t('data.rights.label'), value: t('data.rights.value') },
                 ].map((item) => (
                   <div
                     key={item.label}
                     className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950"
                   >
-                    <strong className="text-slate-900 dark:text-white">{item.label} :</strong>{' '}
+                    <strong className="text-slate-900 dark:text-white">{t('data.labelSuffix', { label: item.label })}</strong>{' '}
                     <span className="text-slate-600 dark:text-slate-300">{item.value}</span>
                   </div>
                 ))}
@@ -284,10 +278,10 @@ export default function LegalMentionsPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                   6
                 </span>
-                Responsabilité
+                {t('toc.liability')}
               </h2>
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                Prototype académique. Aucune garantie de disponibilité ou de sécurité commerciale.
+                {t('liability.text')}
               </p>
             </section>
 
@@ -300,7 +294,7 @@ export default function LegalMentionsPage() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200">
                   7
                 </span>
-                Contact & Ressources
+                {t('contact.title')}
               </h2>
               <div className="space-y-3">
                 <button
@@ -338,10 +332,10 @@ export default function LegalMentionsPage() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-sm font-semibold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
                   8
                 </span>
-                Droit applicable
+                {t('toc.law')}
               </h2>
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                Droit camerounais. Tribunaux de Yaoundé compétents.
+                {t('law.text')}
               </p>
             </section>
           </div>
@@ -349,13 +343,13 @@ export default function LegalMentionsPage() {
           <aside className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
               <div className="rounded-2xl border border-purple-600 bg-slate-900 p-6 text-white shadow-md">
-                <h3 className="text-lg font-semibold">Prototype académique</h3>
-                <p className="mt-2 text-sm text-slate-200">Projet GIF4087-1 - ENSPY 2025</p>
+                <h3 className="text-lg font-semibold">{t('aside.prototype')}</h3>
+                <p className="mt-2 text-sm text-slate-200">{t('aside.project')}</p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <h3 className="text-sm font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">
-                  Navigation rapide
+                  {t('aside.toc')}
                 </h3>
                 <nav className="mt-4 space-y-2 text-sm">
                   {sections.map((item) => (
@@ -373,10 +367,10 @@ export default function LegalMentionsPage() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <h3 className="text-sm font-semibold uppercase tracking-wide text-purple-600 dark:text-purple-400">
-                  Contact rapide
+                  {t('aside.contact')}
                 </h3>
                 <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                  Pour toute demande officielle, contactez l&apos;équipe XCCM par e-mail.
+                  {t('aside.contactText')}
                 </p>
                 <button
                   onClick={() => copyEmail('xccm@enspy.cm')}

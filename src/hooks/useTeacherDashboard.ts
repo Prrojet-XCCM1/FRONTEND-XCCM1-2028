@@ -10,6 +10,7 @@ import { EnrollmentService } from '@/utils/enrollmentService';
 import { ExercicesService } from '@/lib/services/ExercicesService';
 import { EnseignantService } from '@/lib/services/EnseignantService';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import {
   DashboardCourseClass,
   DashboardExercisesStats,
@@ -29,6 +30,7 @@ export function parseId(id: number | string | undefined): number {
 }
 
 export function useTeacherDashboard() {
+  const tt = useTranslations('teacherDashboard.toasts');
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { isLoading: globalLoading, startLoading, stopLoading } = useLoading();
   const router = useRouter();
@@ -62,8 +64,8 @@ export function useTeacherDashboard() {
       if (response.success && response.data) {
         return response.data.map((course: any) => ({
           courseId: course.courseId || 0,
-          courseTitle: course.courseTitle || course.title || `Cours ${course.courseId}`,
-          courseCategory: course.courseCategory || course.category || 'Général',
+          courseTitle: course.courseTitle || course.title || tt('courseFallback', { id: course.courseId }),
+          courseCategory: course.courseCategory || course.category || tt('general'),
           totalEnrolled: course.totalEnrolled || course.totalStudents || 0,
           activeStudents: course.activeStudents || Math.floor((course.totalEnrolled || 0) * 0.85),
           completionRate: course.completionRate || 0,
@@ -162,8 +164,8 @@ export function useTeacherDashboard() {
 
           return {
             id: cls.id?.toString() || Math.random().toString(),
-            title: cls.name || 'Classe Sans titre',
-            class: cls.theme || 'Général',
+            title: cls.name || tt('untitledClass'),
+            class: cls.theme || tt('general'),
             participants: cls.participantCount ?? cls.studentCount ?? 0,
             likes: totalLikes,
             downloads: 0,
@@ -183,8 +185,8 @@ export function useTeacherDashboard() {
 
           return {
             id: course.id?.toString() || Math.random().toString(),
-            title: course.title || 'Cours sans titre',
-            class: course.category || 'Général',
+            title: course.title || tt('untitledCourse'),
+            class: course.category || tt('general'),
             participants: stat?.totalEnrolled || 0,
             likes: course.likeCount || 0,
             downloads: course.downloadCount || 0,
@@ -200,7 +202,7 @@ export function useTeacherDashboard() {
 
     } catch (error) {
       console.error('Erreur dashboard:', error);
-      setDashboardError('Impossible de charger les données du dashboard');
+      setDashboardError(tt('loadError'));
     } finally {
       setLoading(false);
     }
@@ -220,14 +222,14 @@ export function useTeacherDashboard() {
 
   const handleDeleteClass = async (classId: string) => {
     const classIdNum = parseId(classId);
-    if (classIdNum === 0) return toast.error('ID invalide');
+    if (classIdNum === 0) return toast.error(tt('invalidId'));
     try {
       startLoading();
       await ClassesDeCoursService.deleteClass(classIdNum);
-      toast.success('Classe supprimée');
+      toast.success(tt('classDeleted'));
       await loadDashboardData();
     } catch (error: unknown) {
-      toast.error(getApiErrorMessage(error, 'Erreur suppression'));
+      toast.error(getApiErrorMessage(error, tt('deleteError')));
     } finally {
       stopLoading();
     }
@@ -235,15 +237,15 @@ export function useTeacherDashboard() {
 
   const handleDeleteCourse = async (courseId: string) => {
     const courseIdNum = parseId(courseId);
-    if (courseIdNum === 0) return toast.error('ID invalide');
+    if (courseIdNum === 0) return toast.error(tt('invalidId'));
     try {
       startLoading();
       const { CourseControllerService } = await import('@/lib/services/CourseControllerService');
       await CourseControllerService.deleteCourse(courseIdNum);
-      toast.success('Cours supprimé');
+      toast.success(tt('courseDeleted'));
       await loadDashboardData();
     } catch (error: unknown) {
-      toast.error(getApiErrorMessage(error, 'Erreur suppression'));
+      toast.error(getApiErrorMessage(error, tt('deleteError')));
     } finally {
       stopLoading();
     }
@@ -254,10 +256,10 @@ export function useTeacherDashboard() {
     if (classIdNum === 0) return;
     try {
       await ClassesDeCoursService.changeStatus(classIdNum, status);
-      toast.success('Statut mis à jour');
+      toast.success(tt('statusUpdated'));
       await loadDashboardData();
     } catch (error: any) {
-      toast.error('Erreur statut');
+      toast.error(tt('statusError'));
     }
   };
 
@@ -267,15 +269,15 @@ export function useTeacherDashboard() {
     try {
       const { CourseControllerService } = await import('@/lib/services/CourseControllerService');
       await CourseControllerService.updateCourseStatus(courseIdNum, status);
-      toast.success('Statut du cours mis à jour');
+      toast.success(tt('courseStatusUpdated'));
       await loadDashboardData();
     } catch (error: any) {
-      toast.error('Erreur statut cours');
+      toast.error(tt('statusError'));
     }
   };
 
   const handleCreateCourseSubmit = async (data: any, mode: 'classes' | 'compositions') => {
-    if (!user) return toast.error('Connexion requise');
+    if (!user) return toast.error(tt('loginRequired'));
     setIsModalOpen(false);
     try {
       startLoading();
@@ -288,7 +290,7 @@ export function useTeacherDashboard() {
           coverImage: data.image
         });
         if (resp?.data?.id) {
-          toast.success('Classe créée');
+          toast.success(tt('classCreated'));
           await loadDashboardData();
         }
       } else {
@@ -300,12 +302,12 @@ export function useTeacherDashboard() {
           photoUrl: data.image
         });
         if (resp?.data?.id) {
-          toast.success('Cours créé');
+          toast.success(tt('courseCreated'));
           await loadDashboardData();
         }
       }
     } catch (err) {
-      toast.error('Erreur création');
+      toast.error(tt('createError'));
     } finally {
       stopLoading();
     }

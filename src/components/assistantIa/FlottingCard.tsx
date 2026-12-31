@@ -33,17 +33,13 @@ interface Message {
 }
 
 /** Accueil d'un visiteur ; une personne connectée est saluée par son prénom. */
-const ACCUEIL_VISITEUR: Message = {
-  role: 'assistant',
-  local: true,
-  content: 'Bonjour ! Je suis l\'assistant de XCCM. Je peux vous expliquer une notion de cours, ou vous guider sur la plateforme : créer un compte, trouver un cours, rejoindre une classe…',
-};
+const accueilVisiteur = (texte: string): Message => ({ role: 'assistant', local: true, content: texte });
 
 export default function AIChatWidget() {
   const t = useTranslations('chatbot');
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([ACCUEIL_VISITEUR]);
+  const [messages, setMessages] = useState<Message[]>(() => [accueilVisiteur(t('welcomeVisitor'))]);
   const [welcome, setWelcome] = useState<Message[]>(messages);
   /** Jeton lu à l'ouverture : sans lui, rien n'est enregistré. */
   const [token, setToken] = useState<string | null>(null);
@@ -110,8 +106,8 @@ export default function AIChatWidget() {
       setUserName('');
       setPhotoUrl('/images/pp.jpeg');
       setUserRole('student');
-      setWelcome([ACCUEIL_VISITEUR]);
-      setMessages([ACCUEIL_VISITEUR]);
+      setWelcome([accueilVisiteur(t('welcomeVisitor'))]);
+      setMessages([accueilVisiteur(t('welcomeVisitor'))]);
     }
 
     const userData = jeton ? localStorage.getItem('currentUser') : null;
@@ -130,7 +126,7 @@ export default function AIChatWidget() {
         const bienvenue: Message[] = [{
           role: 'assistant',
           local: true,
-          content: `Bonjour ${parsedUser.firstName || ''} ! Je suis votre assistant éducatif XCCM. Comment puis-je vous aider aujourd'hui ?`
+          content: t('welcomeUser', { name: parsedUser.firstName || '' })
         }];
         setWelcome(bienvenue);
         setMessages(bienvenue);
@@ -321,7 +317,7 @@ export default function AIChatWidget() {
         const newMessages = [...prev];
         newMessages[newMessages.length - 1] = {
           role: 'assistant',
-          content: answer || 'Désolé, je n\'ai pas pu générer de réponse.',
+          content: answer || t('noAnswer'),
           notSaved: Boolean(token) && !response.conversation_id,
         };
         return newMessages;
@@ -343,7 +339,7 @@ export default function AIChatWidget() {
           newMessages[newMessages.length - 1] = {
             role: 'assistant',
             local: true,
-            content: 'La réflexion a été arrêtée par l\'utilisateur.',
+            content: t('stopped'),
           };
         } else {
           // Le chatbot explique : session expirée, conversation supprimée ailleurs, assistant indisponible
@@ -351,7 +347,7 @@ export default function AIChatWidget() {
           newMessages[newMessages.length - 1] = {
             role: 'assistant',
             local: true,
-            content: explication || 'Désolé, une erreur est survenue lors de la communication avec l\'assistant. Veuillez réessayer.',
+            content: explication || t('error'),
           };
         }
         return newMessages;
@@ -429,7 +425,7 @@ export default function AIChatWidget() {
               <div className="overflow-hidden">
                 <h3 className="font-bold text-sm truncate"> XCCM AI</h3>
                 <p className="text-[10px] text-purple-100 opacity-80">
-                  {userName ? `En ligne pour ${userName}` : 'Assistant éducatif'}
+                  {userName ? t('onlineFor', { name: userName }) : t('assistant')}
                 </p>
               </div>
             </div>
@@ -459,7 +455,7 @@ export default function AIChatWidget() {
                 onClick={toggleFullscreen}
                 className="p-2 hover:bg-white/20 rounded-full transition-colors mr-2"
                 aria-pressed={isFullscreen}
-                title={isFullscreen ? 'Réduire' : 'Agrandir'}
+                title={isFullscreen ? t('reduce') : t('enlarge')}
               >
                 {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
               </button>
@@ -515,7 +511,7 @@ export default function AIChatWidget() {
                   {msg.loading || (isLoading && idx === messages.length - 1 && msg.role === 'assistant' && !msg.content) ? (
                     <div className="flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>L'assistant réfléchit...</span>
+                      <span>{t('thinking')}</span>
                     </div>
                   ) : (
                     <>
@@ -559,7 +555,7 @@ export default function AIChatWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                placeholder="Posez votre question ici..."
+                placeholder={t('placeholder')}
                 disabled={isLoading}
                 className="flex-1 p-3 bg-gray-50 dark:bg-gray-800 border border-purple-100 dark:border-gray-700 rounded-2xl focus:ring-2 focus:ring-purple-500 outline-none text-sm dark:text-white disabled:opacity-50"
               />
@@ -568,7 +564,7 @@ export default function AIChatWidget() {
                   type="button"
                   onClick={handleStop}
                   className="bg-red-500 text-white p-3 rounded-2xl shadow-lg active:scale-95 hover:bg-red-600 transition-colors flex items-center justify-center"
-                  title="Arrêter la réflexion"
+                  title={t('stop')}
                 >
                   <Square size={20} fill="currentColor" />
                 </button>

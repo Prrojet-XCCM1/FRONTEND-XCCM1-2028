@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'react-hot-toast';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   ArrowLeft,
   Download,
@@ -42,6 +43,8 @@ export default function ExerciseSubmissionsPage() {
   const params = useParams();
   const router = useRouter();
   const { user } = useAuth();
+  const t = useTranslations('teacherDashboard.exerciseSubmissions');
+  const locale = useLocale();
 
   const paramId = params?.courseId ? parseInt(params.courseId as string) : 0;
   const exerciseId = params?.exerciseId ? parseInt(params.exerciseId as string) : 0;
@@ -82,7 +85,7 @@ export default function ExerciseSubmissionsPage() {
 
   useEffect(() => {
     if (!user) {
-      toast.error('Veuillez vous connecter');
+      toast.error(t('loginRequired'));
       router.push('/login');
       return;
     }
@@ -99,16 +102,16 @@ export default function ExerciseSubmissionsPage() {
         <div className="text-center">
           <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
-            Paramètres invalides
+            {t('invalidParams')}
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            L'URL de la page est incorrecte.
+            {t('badUrl')}
           </p>
           <button
             onClick={() => router.push('/profdashboard/exercises')}
             className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
-            Retour aux exercices
+            {t('backToExercises')}
           </button>
         </div>
       </div>
@@ -136,18 +139,18 @@ export default function ExerciseSubmissionsPage() {
   };
 
   const handleBulkGrade = () => {
-    toast.loading('Préparation de la notation en masse...');
+    toast.loading(t('bulkPreparing'));
     setTimeout(() => {
       toast.dismiss();
-      toast.success('Interface de notation en masse prête');
+      toast.success(t('bulkReady'));
     }, 1500);
   };
 
   const handleExportSubmissions = (format: 'csv' | 'excel' = 'csv') => {
-    toast.loading(`Génération de l'export ${format}...`);
+    toast.loading(t('exporting', { format: format.toUpperCase() }));
     setTimeout(() => {
       toast.dismiss();
-      toast.success(`Export ${format} généré avec succès`);
+      toast.success(t('exported', { format: format.toUpperCase() }));
     }, 2000);
   };
 
@@ -158,7 +161,7 @@ export default function ExerciseSubmissionsPage() {
   const handleRefresh = () => {
     refetchExercise();
     refetchSubmissions();
-    toast.success('Données actualisées');
+    toast.success(t('refreshed'));
   };
 
   // Calcul des statistiques - TYPES CORRIGÉS
@@ -195,7 +198,7 @@ export default function ExerciseSubmissionsPage() {
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 pt-20 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-purple-600 animate-spin mx-auto mb-4" />
-          <p className="mt-4 text-gray-600 dark:text-gray-300">Chargement de l'exercice...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-300">{t('loadingExercise')}</p>
         </div>
       </div>
     );
@@ -203,7 +206,7 @@ export default function ExerciseSubmissionsPage() {
 
   // Gestion des erreurs
   if (!exerciseApiResponse?.success || !exerciseApiResponse.data) {
-    const errorMessage = exerciseApiResponse?.message || 'Exercice non trouvé';
+    const errorMessage = exerciseApiResponse?.message || t('notFound');
 
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 pt-20 flex items-center justify-center">
@@ -213,7 +216,7 @@ export default function ExerciseSubmissionsPage() {
             {errorMessage}
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            L'exercice demandé n'existe pas ou vous n'y avez pas accès.
+            {t('notFoundBody')}
           </p>
           <div className="flex gap-3 justify-center">
             <button
@@ -221,13 +224,13 @@ export default function ExerciseSubmissionsPage() {
               className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
               <ArrowLeft size={18} />
-              Réessayer
+              {t('retry')}
             </button>
             <button
               onClick={() => router.push(`/profdashboard/exercises/${paramId}`)}
               className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
             >
-              Retour à la classe
+              {t('backToClass')}
             </button>
           </div>
         </div>
@@ -252,21 +255,21 @@ export default function ExerciseSubmissionsPage() {
               href="/profdashboard"
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              Dashboard
+              {t('breadcrumbDashboard')}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <Link
               href="/profdashboard/exercises"
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              Exercices
+              {t('breadcrumbExercises')}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <Link
               href={`/profdashboard/exercises/${paramId}`}
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              {classInfo?.name || `Classe #${paramId}`}
+              {classInfo?.name || t('classFallback', { id: paramId })}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <Link
@@ -277,7 +280,7 @@ export default function ExerciseSubmissionsPage() {
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <span className="text-gray-800 dark:text-gray-200 font-medium">
-              Soumissions
+              {t('breadcrumbSubmissions')}
             </span>
           </div>
 
@@ -287,7 +290,7 @@ export default function ExerciseSubmissionsPage() {
               className="flex items-center gap-2 text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
             >
               <ArrowLeft size={20} />
-              Retour à l'exercice
+              {t('backToExercise')}
             </button>
 
             <div className="flex gap-3">
@@ -297,7 +300,7 @@ export default function ExerciseSubmissionsPage() {
                 className="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center gap-2"
               >
                 <RefreshCw size={18} className={isLoadingSubmissions ? 'animate-spin' : ''} />
-                Actualiser
+                {t('refresh')}
               </button>
 
               <button
@@ -305,7 +308,7 @@ export default function ExerciseSubmissionsPage() {
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
               >
                 <Download size={18} />
-                Exporter
+                {t('export')}
               </button>
             </div>
           </div>
@@ -330,14 +333,14 @@ export default function ExerciseSubmissionsPage() {
                         ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
                         : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
                       }`}>
-                      {exercise.status === 'PUBLISHED' ? 'Publié' :
-                        exercise.status === 'DRAFT' ? 'Brouillon' : 'Fermé'}
+                      {exercise.status === 'PUBLISHED' ? t('status.published') :
+                        exercise.status === 'DRAFT' ? t('status.draft') : t('status.closed')}
                     </span>
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                      {exercise.maxScore} points
+                      {t('points', { count: exercise.maxScore })}
                     </span>
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
-                      {exercise.questions?.length || 0} questions
+                      {t('questions', { count: exercise.questions?.length || 0 })}
                     </span>
                   </div>
                 </div>
@@ -353,7 +356,7 @@ export default function ExerciseSubmissionsPage() {
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
                   <span>
-                    Créé le {new Date(exercise.createdAt).toLocaleDateString('fr-FR')}
+                    {t('createdOn', { date: new Date(exercise.createdAt).toLocaleDateString(locale) })}
                   </span>
                 </div>
 
@@ -361,7 +364,7 @@ export default function ExerciseSubmissionsPage() {
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4" />
                     <span>
-                      Échéance : {new Date(exercise.dueDate).toLocaleDateString('fr-FR')}
+                      {t('dueDate', { date: new Date(exercise.dueDate).toLocaleDateString(locale) })}
                     </span>
                   </div>
                 )}
@@ -369,7 +372,7 @@ export default function ExerciseSubmissionsPage() {
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   <span>
-                    {stats.total} soumission{stats.total !== 1 ? 's' : ''}
+                    {t('submissionCount', { count: stats.total })}
                   </span>
                 </div>
               </div>
@@ -380,7 +383,7 @@ export default function ExerciseSubmissionsPage() {
               <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10 rounded-xl p-5">
                 <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                  Actions rapides
+                  {t('quickActions')}
                 </h3>
                 <div className="space-y-3">
                   <button
@@ -388,7 +391,7 @@ export default function ExerciseSubmissionsPage() {
                     className="w-full px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
                   >
                     <CheckCircle size={18} />
-                    Notation en masse
+                    {t('bulkGrade')}
                   </button>
 
                   <button
@@ -396,18 +399,18 @@ export default function ExerciseSubmissionsPage() {
                     className="w-full px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
                   >
                     <Edit size={18} />
-                    Modifier l'exercice
+                    {t('editExercise')}
                   </button>
 
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(window.location.href);
-                      toast.success('Lien copié dans le presse-papier');
+                      toast.success(t('linkCopied'));
                     }}
                     className="w-full px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors flex items-center justify-center gap-2"
                   >
                     <Share2 size={18} />
-                    Partager cette page
+                    {t('sharePage')}
                   </button>
                 </div>
               </div>
@@ -423,7 +426,7 @@ export default function ExerciseSubmissionsPage() {
                 <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   {stats.total}
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Soumissions totales</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">{t('statTotal')}</div>
               </div>
               <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
                 <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -437,7 +440,7 @@ export default function ExerciseSubmissionsPage() {
                 <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   {stats.ungraded}
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">À corriger</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">{t('statToGrade')}</div>
               </div>
               <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg">
                 <Clock className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
@@ -451,7 +454,7 @@ export default function ExerciseSubmissionsPage() {
                 <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   {stats.averageScore}/{exercise.maxScore}
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Score moyen</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">{t('statAverage')}</div>
               </div>
               <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
                 <Award className="w-6 h-6 text-green-600 dark:text-green-400" />
@@ -465,7 +468,7 @@ export default function ExerciseSubmissionsPage() {
                 <div className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   {stats.completionRate}%
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Taux de participation</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">{t('statParticipation')}</div>
               </div>
               <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
                 <BarChart3 className="w-6 h-6 text-purple-600 dark:text-purple-400" />
@@ -482,7 +485,7 @@ export default function ExerciseSubmissionsPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
-                  placeholder="Rechercher un étudiant..."
+                  placeholder={t('searchStudent')}
                   value={filter.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700"
@@ -498,9 +501,9 @@ export default function ExerciseSubmissionsPage() {
                   onChange={(e) => handleFilterChange('graded', e.target.value)}
                   className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700"
                 >
-                  <option value="all">Toutes les soumissions</option>
-                  <option value="graded">Notées seulement</option>
-                  <option value="ungraded">À noter seulement</option>
+                  <option value="all">{t('filterAll')}</option>
+                  <option value="graded">{t('filterGraded')}</option>
+                  <option value="ungraded">{t('filterUngraded')}</option>
                 </select>
               </div>
 
@@ -510,13 +513,15 @@ export default function ExerciseSubmissionsPage() {
                   onChange={(e) => handleFilterChange('sortBy', e.target.value)}
                   className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700"
                 >
-                  <option value="submittedAt">Date de soumission</option>
-                  <option value="studentName">Nom étudiant</option>
-                  <option value="score">Score</option>
+                  <option value="submittedAt">{t('sortDate')}</option>
+                  <option value="studentName">{t('sortName')}</option>
+                  <option value="score">{t('sortScore')}</option>
                 </select>
 
                 <button
                   onClick={() => handleFilterChange('sortOrder', filter.sortOrder === 'asc' ? 'desc' : 'asc')}
+                  title={t('sortOrder')}
+                  aria-label={t('sortOrder')}
                   className="p-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
                   {filter.sortOrder === 'asc' ? '↑' : '↓'}
@@ -532,7 +537,7 @@ export default function ExerciseSubmissionsPage() {
                 })}
                 className="px-4 py-2.5 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100"
               >
-                Réinitialiser
+                {t('reset')}
               </button>
             </div>
           </div>
@@ -543,7 +548,7 @@ export default function ExerciseSubmissionsPage() {
           <div className="p-6 border-b border-gray-100 dark:border-gray-700">
             <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-3">
               <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-              Soumissions des étudiants
+              {t('tableTitle')}
               <span className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-full">
                 {stats.total}
               </span>
@@ -554,7 +559,7 @@ export default function ExerciseSubmissionsPage() {
             {isLoadingSubmissions ? (
               <div className="text-center py-12">
                 <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-                <p className="mt-4 text-gray-600 dark:text-gray-300">Chargement des soumissions...</p>
+                <p className="mt-4 text-gray-600 dark:text-gray-300">{t('loadingSubmissions')}</p>
               </div>
             ) : submissions.length > 0 ? (
               <SubmissionsTable
@@ -569,10 +574,10 @@ export default function ExerciseSubmissionsPage() {
                   <FileText className="w-10 h-10 text-gray-400 dark:text-gray-500" />
                 </div>
                 <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Aucune soumission trouvée
+                  {t('none')}
                 </h3>
                 <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto mb-6">
-                  Aucun étudiant n'a encore soumis cet exercice.
+                  {t('noneBody')}
                 </p>
                 <div className="flex gap-3 justify-center">
                   <button
@@ -580,13 +585,13 @@ export default function ExerciseSubmissionsPage() {
                     className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                   >
                     <RefreshCw size={18} />
-                    Actualiser
+                    {t('refresh')}
                   </button>
                   <button
                     onClick={() => router.push(`/profdashboard/exercises/${paramId}/view/${exerciseId}`)}
                     className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
-                    Retour à l'exercice
+                    {t('backToExercise')}
                   </button>
                 </div>
               </div>
@@ -600,8 +605,8 @@ export default function ExerciseSubmissionsPage() {
             href={`/profdashboard/classes/${paramId}`}
             className="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all"
           >
-            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Retour à la classe</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Revenir à la page principale de la classe</p>
+            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">{t('backToClass')}</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{t('backToClassDesc')}</p>
           </Link>
 
           <button
@@ -610,17 +615,17 @@ export default function ExerciseSubmissionsPage() {
           >
             <div className="flex items-center gap-3 mb-2">
               <Printer className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h3 className="font-semibold text-gray-800 dark:text-gray-200">Imprimer les résultats</h3>
+              <h3 className="font-semibold text-gray-800 dark:text-gray-200">{t('print')}</h3>
             </div>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Générer un PDF des scores</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{t('printDesc')}</p>
           </button>
 
           <Link
             href={`/profdashboard/exercises/${paramId}/create`}
             className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 p-5 rounded-xl border border-blue-100 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all"
           >
-            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Créer un nouvel exercice</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Pour la même classe</p>
+            <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">{t('newExercise')}</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{t('newExerciseDesc')}</p>
           </Link>
         </div>
       </div>
@@ -640,7 +645,7 @@ export default function ExerciseSubmissionsPage() {
                 setShowGradingModal(false);
                 setSelectedSubmission(null);
                 refetchSubmissions();
-                toast.success('Soumission notée avec succès');
+                toast.success(t('graded'));
               }}
             />
           </div>

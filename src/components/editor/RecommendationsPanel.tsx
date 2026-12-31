@@ -5,6 +5,7 @@ import { Sparkles, Search, Loader2 } from 'lucide-react';
 import { CourseControllerService } from '@/lib/services/CourseControllerService';
 import { Course } from '@/types/editor.types';
 import StructureDeCours from './StructureDeCours';
+import { useTranslations } from 'next-intl';
 
 interface Recommendation {
     id: number;
@@ -28,6 +29,7 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
     courseId,
     onClose,
 }) => {
+    const t = useTranslations('editor.recommendations');
     const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [hasFetched, setHasFetched] = useState(false);
@@ -67,7 +69,7 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
     const mappedCourses: Course[] = recommendations.map((rec) => ({
         id: rec.id,
         title: rec.title,
-        category: rec.description || 'Recommandé',
+        category: rec.description || t('recommended'),
         image: '/images/courses/default.jpg',
         views: 0,
         likes: 0,
@@ -90,7 +92,7 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
                 <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3 bg-purple-50 dark:bg-purple-900/20">
                     <div className="flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                        <h2 className="text-sm font-bold text-purple-900 dark:text-purple-100 uppercase tracking-wider">Recommandations IA</h2>
+                        <h2 className="text-sm font-bold text-purple-900 dark:text-purple-100 uppercase tracking-wider">{t('title')}</h2>
                     </div>
                     <Loader2 className="h-4 w-4 animate-spin text-purple-600" />
                 </div>
@@ -118,13 +120,13 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
                 <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3 bg-purple-50 dark:bg-purple-900/20">
                     <div className="flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                        <h2 className="text-sm font-bold text-purple-900 dark:text-purple-100 uppercase tracking-wider">Recommandations IA</h2>
+                        <h2 className="text-sm font-bold text-purple-900 dark:text-purple-100 uppercase tracking-wider">{t('title')}</h2>
                     </div>
                     {isLoading && <Loader2 className="h-4 w-4 animate-spin text-purple-600" />}
                 </div>
                 <div className="flex-1 flex flex-col items-center justify-center text-center space-y-2 p-6 opacity-50">
                     <Search className="h-8 w-8 text-gray-400" />
-                    <p className="text-xs text-gray-500">Modifiez le titre ou la description pour voir des recommandations basées sur votre contenu actuel.</p>
+                    <p className="text-xs text-gray-500">{t('empty')}</p>
                 </div>
             </div>
         );
@@ -137,7 +139,7 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
             onClose={() => onClose?.()}
             externalCourses={mappedCourses}
             similarityById={similarityById}
-            title="Recommandations IA"
+            title={t('title')}
         />
     );
 };

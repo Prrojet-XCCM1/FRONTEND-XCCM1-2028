@@ -5,7 +5,8 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import { NodeViewContent, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
-import { APPARENCES, COULEURS, LIBELLES, NIVEAU_SUIVANT, Niveau, elementNeuf } from './niveaux';
+import { useTranslations } from 'next-intl';
+import { APPARENCES, COULEURS, NIVEAU_SUIVANT, Niveau, elementNeuf } from './niveaux';
 
 type Conteneur = Exclude<Niveau, 'notion'>;
 
@@ -25,7 +26,8 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
   const niveau = node.type.name as Conteneur;
   const couleur = COULEURS[niveau];
   const apparence = APPARENCES[niveau];
-  const libelle = LIBELLES[niveau].toLowerCase();
+  const t = useTranslations('editor.niveauVue');
+  const tNiv = useTranslations('editor.niveaux');
   const suivant = NIVEAU_SUIVANT[niveau];
 
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -43,7 +45,7 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
   const remplir = () => {
     const pos = typeof getPos === 'function' ? getPos() : undefined;
     if (pos === undefined || !suivant) return;
-    editor.chain().focus().insertContentAt(pos + 1, elementNeuf(suivant)).run();
+    editor.chain().focus().insertContentAt(pos + 1, elementNeuf(suivant, undefined, (n) => tNiv(n))).run();
   };
 
   const bouton: React.CSSProperties = {
@@ -99,7 +101,7 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
           className="select-none text-[10px] font-bold uppercase tracking-wider"
           style={{ color: couleur }}
         >
-          {LIBELLES[niveau]}
+          {tNiv(niveau)}
         </span>
         <textarea
           ref={titleRef}
@@ -116,11 +118,13 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
             fontSize: `${apparence.taille}px`,
             fontWeight: 'bold',
             lineHeight: '1.3',
-            color: apparence.titre,
+            // La couleur vient de .titre-niveau (globals.css) : plus claire en mode sombre
+            ['--titre-clair' as string]: apparence.titre,
+            ['--titre-sombre' as string]: apparence.titreSombre,
             margin: 0,
           }}
-          className={`node-${niveau}-input placeholder-gray-400`}
-          placeholder={`Titre ${niveau === 'partie' ? 'de la' : niveau === 'section' ? 'de la' : 'du'} ${libelle}...`}
+          className={`node-${niveau}-input titre-niveau placeholder-gray-400`}
+          placeholder={t(`titre.${niveau}`)}
         />
         <textarea
           ref={introRef}
@@ -136,11 +140,11 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
             ...zoneTexte,
             fontSize: '17px',
             lineHeight: '1.6',
-            color: '#1F2937',
             margin: '10px 0 0 0',
             fontFamily: 'inherit',
           }}
-          placeholder={`Introduction ${niveau === 'partie' || niveau === 'section' ? 'de la' : 'du'} ${libelle}...`}
+          className="text-gray-800 dark:text-gray-200 placeholder-gray-400"
+          placeholder={t(`intro.${niveau}`)}
         />
       </div>
 
@@ -159,9 +163,9 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
               style={bouton}
               onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
               onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.7')}
-              title={`Ajouter un ${LIBELLES[suivant].toLowerCase()} dans cet élément`}
+              title={t(`ajouter.${suivant}`)}
             >
-              ＋ {LIBELLES[suivant]}
+              ＋ {tNiv(suivant)}
             </button>
           )}
           <button
@@ -174,9 +178,9 @@ export default function NiveauNodeView({ node, updateAttributes, editor, getPos 
             style={bouton}
             onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
             onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.7')}
-            title={`Ajouter un exercice dans cet élément`}
+            title={t('ajouterExercice')}
           >
-            ＋ Exercice
+            ＋ {tNiv('exercice')}
           </button>
         </div>
       )}

@@ -46,12 +46,24 @@
       "hide": "Le cacher",
       "hidden": "L'assistant ne voit pas le cours.",
       "show": "Le lui montrer"
-    }
+    },
+    "welcomeVisitor": "Bonjour ! Je suis l'assistant de XCCM. Je peux vous expliquer une notion de cours, ou vous guider sur la plateforme : créer un compte, trouver un cours, rejoindre une classe…",
+    "welcomeUser": "Bonjour {name} ! Je suis votre assistant éducatif XCCM. Comment puis-je vous aider aujourd'hui ?",
+    "noAnswer": "Désolé, je n'ai pas pu générer de réponse.",
+    "stopped": "La réflexion a été arrêtée par l'utilisateur.",
+    "error": "Désolé, une erreur est survenue lors de la communication avec l'assistant. Veuillez réessayer.",
+    "onlineFor": "En ligne pour {name}",
+    "assistant": "Assistant éducatif",
+    "reduce": "Réduire",
+    "enlarge": "Agrandir",
+    "thinking": "L'assistant réfléchit...",
+    "placeholder": "Posez votre question ici...",
+    "stop": "Arrêter la réflexion"
   },
   "languageSwitcher": {
     "label": "Choisir la langue",
     "languages": {
-      "fr": "Francais",
+      "fr": "Français",
       "en": "English"
     }
   },
@@ -227,14 +239,14 @@
     "mainMenu": "Menu principal",
     "loading": "Chargement...",
     "roles": {
-      "student": "Etudiant",
+      "student": "Étudiant",
       "teacher": "Enseignant"
     },
     "student": {
       "home": "Accueil",
       "profile": "Mon profil",
       "courses": "Mes cours",
-      "deadlines": "Echeances",
+      "deadlines": "Échéances",
       "classes": "Mes classes",
       "notifications": "Notifications"
     },
@@ -253,29 +265,29 @@
   "adminSidebar": {
     "administrator": "Administrateur",
     "overview": "Vue d'ensemble",
-    "students": "Etudiants",
+    "students": "Étudiants",
     "teachers": "Enseignants",
     "courses": "Cours",
     "enrollments": "Inscriptions",
     "administrators": "Administrateurs",
-    "logout": "Deconnexion",
+    "logout": "Déconnexion",
     "menu": "Menu",
     "closeMenu": "Fermer le menu"
   },
   "navbar": {
     "home": "Accueil",
-    "library": "Bibliotheque",
-    "edit": "Editer",
+    "library": "Bibliothèque",
+    "edit": "Éditer",
     "help": "Aide",
     "notebook": "Notebooks",
     "enableLightMode": "Activer le mode clair",
     "enableDarkMode": "Activer le mode sombre",
     "lightMode": "Mode clair",
     "darkMode": "Mode sombre",
-    "student": "Etudiant",
+    "student": "Étudiant",
     "teacher": "Enseignant",
     "myAccount": "Mon Espace",
-    "logout": "Deconnexion",
+    "logout": "Déconnexion",
     "login": "Connexion",
     "register": "Inscription"
   },
@@ -342,12 +354,12 @@
     }
   },
   "footer": {
-    "platform": "Plateforme pedagogique",
-    "description": "Plateforme de creation et de partage de contenu pedagogique. Innovez dans l'education avec nos outils modernes.",
+    "platform": "Plateforme pédagogique",
+    "description": "Plateforme de création et de partage de contenu pédagogique. Innovez dans l'éducation avec nos outils modernes.",
     "services": "Services",
-    "courseCreation": "Creation de cours",
+    "courseCreation": "Création de cours",
     "collaborativeSpaces": "Espaces collaboratifs",
-    "contentLibrary": "Bibliotheque de contenu",
+    "contentLibrary": "Bibliothèque de contenu",
     "pricing": "Tarification",
     "company": "Entreprise",
     "about": "A propos",
@@ -356,16 +368,17 @@
     "blogAndGuides": "Blog et guides",
     "technicalSupport": "Support technique",
     "newsletterTitle": "Restez informe",
-    "newsletterDescription": "Inscrivez-vous pour recevoir nos dernieres actualites, conseils pedagogiques et ressources exclusives.",
-    "allRightsReserved": "Tous droits reserves.",
-    "legalNotices": "Mentions legales",
-    "privacyPolicy": "Politique de confidentialite",
+    "newsletterDescription": "Inscrivez-vous pour recevoir nos dernières actualités, conseils pédagogiques et ressources exclusives.",
+    "allRightsReserved": "Tous droits réservés.",
+    "legalNotices": "Mentions légales",
+    "privacyPolicy": "Politique de confidentialité",
     "termsOfUse": "Conditions d'utilisation",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "addressCity": "Yaoundé, Cameroun"
   },
   "newsletter": {
     "defaultTitle": "Abonnez-vous a notre newsletter",
-    "defaultDescription": "Recevez les dernieres nouvelles, mises a jour et offres speciales directement dans votre boite de reception.",
+    "defaultDescription": "Recevez les dernières nouvelles, mises à jour et offres spéciales directement dans votre boîte de réception.",
     "aria": {
       "email": "Adresse email pour la newsletter"
     },
@@ -375,19 +388,19 @@
     },
     "actions": {
       "subscribeShort": "S'abonner",
-      "subscribe": "S'abonner a la newsletter",
+      "subscribe": "S'abonner à la newsletter",
       "subscribing": "Inscription en cours..."
     },
     "messages": {
       "invalidEmail": "Veuillez entrer une adresse email valide.",
-      "success": "Vous etes maintenant inscrit a notre newsletter.",
-      "unexpectedError": "Une erreur inattendue est survenue. Veuillez reessayer.",
-      "alreadySubscribed": "Cette adresse email est deja inscrite a notre newsletter.",
+      "success": "Vous êtes maintenant inscrit à notre newsletter.",
+      "unexpectedError": "Une erreur inattendue est survenue. Veuillez réessayer.",
+      "alreadySubscribed": "Cette adresse e-mail est déjà inscrite à notre newsletter.",
       "invalidFormat": "Adresse email invalide ou format incorrect.",
-      "tooManyAttempts": "Trop de tentatives. Veuillez patienter quelques minutes avant de reessayer.",
-      "serviceUnavailable": "Service temporairement indisponible. Veuillez reessayer plus tard.",
-      "offline": "Vous semblez etre hors ligne. Verifiez votre connexion internet.",
-      "confirmationHint": "Consultez votre boite de reception pour confirmer votre inscription."
+      "tooManyAttempts": "Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.",
+      "serviceUnavailable": "Service temporairement indisponible. Veuillez réessayer plus tard.",
+      "offline": "Vous semblez être hors ligne. Vérifiez votre connexion internet.",
+      "confirmationHint": "Consultez votre boîte de réception pour confirmer votre inscription."
     },
     "privacyNote": {
       "text1": "🔒 En vous abonnant, vous acceptez de recevoir nos newsletters contenant des actualités, des conseils pédagogiques et des offres spéciales.",
@@ -399,7 +412,11 @@
   "common": {
     "confirm": "Confirmer",
     "cancel": "Annuler",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "routeLoading": {
+      "title": "Chargement de votre contenu",
+      "wait": "Veuillez patienter un instant..."
+    }
   },
   "contact": {
     "validation": {
@@ -408,17 +425,17 @@
       "emailInvalid": "Veuillez entrer une adresse email valide",
       "subjectRequired": "Le sujet est requis",
       "messageRequired": "Le message est requis",
-      "messageTooShort": "Le message doit contenir au moins 10 caracteres"
+      "messageTooShort": "Le message doit contenir au moins 10 caractères"
     },
     "messages": {
-      "success": "Message envoye avec succes. Notre equipe vous repondra dans les 24 a 48 heures.",
-      "unexpectedError": "Une erreur inattendue est survenue. Veuillez reessayer.",
-      "invalidData": "Donnees invalides. Verifiez les informations saisies.",
+      "success": "Message envoyé avec succès. Notre équipe vous répondra dans les 24 à 48 heures.",
+      "unexpectedError": "Une erreur inattendue est survenue. Veuillez réessayer.",
+      "invalidData": "Données invalides. Vérifiez les informations saisies.",
       "validationError": "Certains champs contiennent des erreurs de validation.",
-      "tooManyAttempts": "Trop de tentatives. Veuillez patienter quelques minutes avant de reessayer.",
-      "serviceUnavailable": "Service temporairement indisponible. Notre equipe technique a ete notifiee.",
-      "offline": "Vous semblez etre hors ligne. Verifiez votre connexion internet.",
-      "replyHint": "Nous vous repondrons a l'adresse"
+      "tooManyAttempts": "Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.",
+      "serviceUnavailable": "Service temporairement indisponible. Notre équipe technique a été notifiée.",
+      "offline": "Vous semblez être hors ligne. Vérifiez votre connexion internet.",
+      "replyHint": "Nous vous répondrons à l'adresse"
     },
     "fields": {
       "fullName": "Nom complet *",
@@ -431,7 +448,7 @@
       "email": "Votre email",
       "emailExample": "exemple@email.com",
       "subject": "Sujet de votre message",
-      "message": "Decrivez votre demande en detail...",
+      "message": "Décrivez votre demande en détail...",
       "messageShort": "Votre message"
     },
     "actions": {
@@ -443,49 +460,49 @@
     "alternativeTitle": "Autres moyens de nous contacter",
     "privacy": {
       "prefix": "En soumettant ce formulaire, vous acceptez notre",
-      "link": "politique de confidentialite",
-      "suffix": "Vos donnees sont securisees et ne seront jamais partagees avec des tiers."
+      "link": "politique de confidentialité",
+      "suffix": "Vos données sont sécurisées et ne seront jamais partagées avec des tiers."
     }
   },
   "home": {
     "teacherFallback": "Enseignant",
     "hero": {
-      "titleStart": "Creez vos cours",
+      "titleStart": "Créez vos cours",
       "titleAccent": "facilement et partagez",
       "titleEnd": "vos connaissances",
-      "description": "Notre plateforme vous permet de creer, organiser et partager vos contenus pedagogiques de maniere intuitive.",
-      "demo": "Voir demo",
+      "description": "Notre plateforme vous permet de créer, organiser et partager vos contenus pédagogiques de manière intuitive.",
+      "demo": "Voir la démo",
       "register": "S'inscrire"
     },
     "features": {
-      "title": "Une nouvelle facon de creer du contenu pedagogique",
-      "subtitle": "Decouvrez les fonctionnalites qui revolutionnent la creation de cours en ligne",
+      "title": "Une nouvelle façon de créer du contenu pédagogique",
+      "subtitle": "Découvrez les fonctionnalités qui révolutionnent la création de cours en ligne",
       "items": {
         "editor": {
-          "title": "Editeur intuitif",
-          "description": "Creez du contenu avec notre editeur WYSIWYG moderne. Mise en forme avancee, insertion d'images et de tableaux en quelques clics."
+          "title": "Éditeur intuitif",
+          "description": "Créez du contenu avec notre éditeur WYSIWYG moderne. Mise en forme avancée, insertion d'images et de tableaux en quelques clics."
         },
         "modular": {
           "title": "Contenu modulaire",
-          "description": "Structurez vos cours en granules reutilisables. Assemblez et reorganisez votre contenu comme des blocs de construction."
+          "description": "Structurez vos cours en granules réutilisables. Assemblez et réorganisez votre contenu comme des blocs de construction."
         },
         "collaboration": {
           "title": "Collaboration",
-          "description": "Travaillez en equipe sur vos cours. Partagez vos granules et collaborez avec d'autres enseignants."
+          "description": "Travaillez en équipe sur vos cours. Partagez vos granules et collaborez avec d'autres enseignants."
         }
       }
     },
     "specialOffers": {
-      "title": "Offres speciales",
-      "defaultDescription": "Cours de qualite",
+      "title": "Offres spéciales",
+      "defaultDescription": "Cours de qualité",
       "views": "{count} vues",
       "viewMore": "Voir plus"
     },
     "testimonials": {
-      "title": "Temoignages et avis",
+      "title": "Témoignages et avis",
       "comment": "Commenter",
-      "shareTitle": "Partagez votre experience",
-      "placeholder": "Ecrivez votre commentaire ici...",
+      "shareTitle": "Partagez votre expérience",
+      "placeholder": "Écrivez votre commentaire ici...",
       "publish": "Publier"
     }
   },
@@ -527,7 +544,7 @@
       "passwordPlaceholder": "Votre mot de passe",
       "showPassword": "Afficher le mot de passe",
       "hidePassword": "Masquer le mot de passe",
-      "forgotPassword": "Mot de passe oublie ?",
+      "forgotPassword": "Mot de passe oublié ?",
       "orWithEmail": "ou avec email",
       "continueWithGoogle": "Continuer avec Google",
       "continueWithGithub": "Continuer avec GitHub",
@@ -541,28 +558,29 @@
         "passwordRequired": "Le mot de passe est requis"
       },
       "messages": {
-        "success": "Connexion reussie !",
-        "unexpected": "Une erreur est survenue. Veuillez reessayer.",
+        "success": "Connexion réussie !",
+        "unexpected": "Une erreur est survenue. Veuillez réessayer.",
         "invalidCredentials": "Email ou mot de passe incorrect",
-        "forbidden": "Acces refuse",
-        "serverError": "Erreur serveur. Veuillez reessayer plus tard."
-      }
+        "forbidden": "Accès refusé",
+        "serverError": "Erreur serveur. Veuillez réessayer plus tard."
+      },
+      "orContinueWith": "ou continuer avec"
     },
     "register": {
       "showPassword": "Afficher le mot de passe",
       "hidePassword": "Masquer le mot de passe",
-      "alreadyHaveAccount": "Vous avez deja un compte ?",
+      "alreadyHaveAccount": "Vous avez déjà un compte ?",
       "login": "Connectez-vous",
       "roles": {
-        "student": "Etudiant",
+        "student": "Étudiant",
         "teacher": "Enseignant"
       },
       "step1": {
-        "title": "Creez votre compte",
+        "title": "Créez votre compte",
         "next": "Suivant"
       },
       "step2": {
-        "title": "Completez votre profil",
+        "title": "Complétez votre profil",
         "back": "Retour",
         "submit": "S'inscrire",
         "submitting": "Inscription en cours..."
@@ -579,16 +597,16 @@
         "email": "Votre adresse email",
         "password": "Votre mot de passe",
         "confirmPassword": "Confirmez votre mot de passe",
-        "grade": "Selectionnez votre grade",
-        "customGrade": "Precisez votre grade",
-        "customSubject": "Ajouter une matiere personnalisee",
-        "firstName": "Prenom",
+        "grade": "Sélectionnez votre grade",
+        "customGrade": "Précisez votre grade",
+        "customSubject": "Ajouter une matière personnalisée",
+        "firstName": "Prénom",
         "lastName": "Nom",
         "photo": "Ajouter une photo de profil",
         "city": "Ville",
-        "university": "Universite",
-        "specialization": "Specialisation",
-        "subjects": "Selectionnez vos matieres"
+        "university": "Université",
+        "specialization": "Spécialisation",
+        "subjects": "Sélectionnez vos matières"
       },
       "validation": {
         "emailRequired": "L'email est requis",
@@ -597,16 +615,57 @@
         "confirmPasswordRequired": "Veuillez confirmer votre mot de passe",
         "passwordMismatch": "Les mots de passe ne correspondent pas",
         "required": "Champ obligatoire",
-        "gradeRequired": "Veuillez selectionner votre grade"
+        "gradeRequired": "Veuillez sélectionner votre grade"
       },
       "messages": {
-        "photoSuccess": "Photo telechargee avec succes",
-        "success": "Inscription reussie !",
+        "photoSuccess": "Photo téléchargée avec succès",
+        "success": "Inscription réussie !",
         "unexpected": "Une erreur est survenue lors de l'inscription.",
-        "invalidData": "Donnees invalides. Veuillez verifier vos informations.",
-        "emailInUse": "Cet email est deja utilise.",
-        "serverError": "Erreur serveur. Veuillez reessayer plus tard."
-      }
+        "invalidData": "Données invalides. Veuillez vérifier vos informations.",
+        "emailInUse": "Cet e-mail est déjà utilisé.",
+        "serverError": "Erreur serveur. Veuillez réessayer plus tard."
+      },
+      "orSignUpWith": "ou s'inscrire avec",
+      "continueWithGoogle": "Continuer avec Google",
+      "continueWithGithub": "Continuer avec GitHub"
+    },
+    "forgotPassword": {
+      "invalidEmail": "Veuillez entrer une adresse e-mail valide.",
+      "sentToast": "E-mail de réinitialisation envoyé !",
+      "backToLogin": "Retour à la connexion",
+      "title": "Mot de passe oublié",
+      "intro": "Entrez votre adresse e-mail et nous vous enverrons un lien de réinitialisation.",
+      "sentTitle": "E-mail envoyé !",
+      "sentBody": "Si un compte existe pour <strong>{email}</strong>, vous recevrez un lien de réinitialisation dans quelques minutes.",
+      "checkSpam": "Vérifiez aussi vos spams.",
+      "emailPlaceholder": "Votre adresse e-mail",
+      "sending": "Envoi en cours...",
+      "send": "Envoyer le lien de réinitialisation"
+    },
+    "resetPassword": {
+      "passwordRequired": "Le mot de passe est requis.",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "missingToken": "Lien de réinitialisation incomplet : le jeton est absent.",
+      "successToast": "Mot de passe réinitialisé !",
+      "invalidLink": "Lien invalide ou expiré.",
+      "title": "Nouveau mot de passe",
+      "intro": "Choisissez un nouveau mot de passe sécurisé.",
+      "doneTitle": "Mot de passe mis à jour !",
+      "redirecting": "Redirection vers la connexion...",
+      "newPlaceholder": "Nouveau mot de passe",
+      "confirmPlaceholder": "Confirmer le mot de passe",
+      "saving": "Enregistrement...",
+      "submit": "Réinitialiser le mot de passe",
+      "backToLogin": "Retour à la connexion",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe"
+    },
+    "oauthCallback": {
+      "missingToken": "Jeton manquant dans la réponse OAuth.",
+      "error": "Erreur lors de la connexion OAuth. Veuillez réessayer.",
+      "failed": "Échec de la connexion",
+      "backToLogin": "Retour à la connexion",
+      "loading": "Connexion en cours..."
     }
   },
   "editor": {
@@ -630,7 +689,11 @@
       "publish": "Publier",
       "hideToc": "Masquer la table des matières",
       "showToc": "Afficher la table des matières",
-      "createFirstBeforeLabel": "Créer un cours d'abord pour"
+      "createFirstBeforeLabel": "Créer un cours d'abord pour",
+      "newCourseTitle": "Créer un nouveau cours",
+      "newCourse": "Nouveau cours",
+      "generateWithAi": "Générer avec l'IA",
+      "createFirstFor": "Créez d'abord un cours pour ouvrir « {panel} »"
     },
     "confirm": {
       "publishTitle": "Publier le cours",
@@ -673,7 +736,21 @@
     "properties": {
       "panelTitle": "Propriétés",
       "description": "Paramètres avancés",
-      "hint": "Configuration du cours"
+      "hint": "Configuration du cours",
+      "rows": {
+        "id": "Identifiant",
+        "notSaved": "— (non enregistré)",
+        "title": "Titre",
+        "category": "Catégorie",
+        "elements": "Éléments (plan)",
+        "words": "Mots",
+        "characters": "Caractères",
+        "reading": "Lecture estimée",
+        "minutes": "~{count} min",
+        "saving": "Enregistrement",
+        "perElement": "Élément par élément",
+        "wholeCourse": "Cours entier (serveur PostgreSQL)"
+      }
     },
     "actionMenu": {
       "types": {
@@ -756,7 +833,11 @@
         "optimalStructureAdvice": "Alternez concepts théoriques et exercices pour maximiser la rétention.",
         "engagementName": "Engagement",
         "engagementAdvice": "Gardez vos paragraphes courts (< 300 mots) pour une lecture fluide."
-      }
+      },
+      "untitled": "Sans titre",
+      "unknownAuthor": "Auteur inconnu",
+      "decompositionTimeout": "Le service de décomposition a mis trop de temps à répondre.",
+      "decompositionUnavailable": "Service de décomposition indisponible."
     },
     "exercises": {
       "panelTitle": "Gestion des exercices",
@@ -784,7 +865,8 @@
       "deadline": "Échéance",
       "deadlineNone": "Non définie",
       "edit": "Modifier",
-      "delete": "Supprimer"
+      "delete": "Supprimer",
+      "publishNotice": "Les étudiants voient un exercice nouveau ou modifié après la prochaine publication du cours. Une suppression se voit tout de suite."
     },
     "gradingPanel": {
       "panelTitle": "Correction des exercices",
@@ -798,7 +880,11 @@
       "grade": "Noter",
       "submissions": "soumissions",
       "average": "Moyenne",
-      "notGraded": "Pas encore noté"
+      "notGraded": "Pas encore noté",
+      "scorePlaceholder": "Note",
+      "defaultComment": "Bon travail",
+      "submissionCount": "{count, plural, =0 {aucune soumission} one {# soumission} other {# soumissions}}",
+      "averageValue": "Moyenne : {score}/{max}"
     },
     "toast": {
       "editorNotLoaded": "L'éditeur n'est pas encore chargé.",
@@ -819,7 +905,21 @@
       "gradeError": "Échec de la notation",
       "courseInit": "Nouveau cours initialisé !",
       "createBeforeExercise": "Créez ou chargez un cours avant de créer un exercice.",
-      "notAuthor": "Vous n'êtes pas l'auteur de ce cours, mais vous pouvez le modifier en tant que collaborateur."
+      "notAuthor": "Vous n'êtes pas l'auteur de ce cours, mais vous pouvez le modifier en tant que collaborateur.",
+      "syncError": "Enregistrement : {message}",
+      "courseLoaded": "Cours « {title} » chargé",
+      "courseNotFound": "Cours introuvable ou accès non autorisé.",
+      "courseLoadError": "Impossible de charger le cours demandé.",
+      "dueDateNotKept": "La date limite n'est pas gardée : ce cours n'est dans aucune classe. Ajoutez-le à une classe pour fixer une date.",
+      "metaError": "Les informations du cours n'ont pas pu être enregistrées",
+      "generated": "Cours « {title} » généré et enregistré",
+      "elementsAdded": "{count, plural, one {Élément ajouté au cours} other {# éléments ajoutés au cours}}",
+      "noCreatedId": "Impossible de récupérer l'identifiant du cours créé.",
+      "serverCommunication": "Erreur de communication avec le serveur.",
+      "importing": "Importation du cours...",
+      "imported": "Cours importé avec succès",
+      "importError": "Erreur lors de l'importation",
+      "elementRemoved": "Cet élément a été retiré du cours entre-temps : le cours est rechargé."
     },
     "bibliotheque": {
       "title": "Importer des connaissances",
@@ -854,7 +954,18 @@
       "documents": "Documents",
       "document": "Document",
       "elements": "{count, plural, one {# élément} other {# éléments}}",
-      "emptyDocuments": "Aucun document importé de XCSM pour l'instant."
+      "emptyDocuments": "Aucun document importé de XCSM pour l'instant.",
+      "officialOnly": "La bibliothèque s'utilise dans la version officielle du cours",
+      "adding": "Ajout au cours…",
+      "addError": "Ajout impossible : {message}",
+      "detached": "Ce cours a maintenant sa propre copie de cet élément",
+      "detachError": "Détachement impossible : {message}",
+      "visibilityChanged": {
+        "PRIVE": "Élément privé",
+        "ETABLISSEMENT": "Élément visible par les enseignants de l'établissement",
+        "PUBLIC": "Élément public"
+      },
+      "visibilityError": "Visibilité inchangée : {message}"
     },
     "history": {
       "title": "Historique",
@@ -933,7 +1044,13 @@
       "helpOfficialReadOnly": "Vous lisez la version officielle. Pour proposer des changements, créez une branche ou ouvrez une des vôtres.",
       "helpReadOnly": "Vous lisez ce cours sans pouvoir le modifier.",
       "openRequest": "Demande de fusion n° {id}",
-      "requestMerge": "Demander la fusion"
+      "requestMerge": "Demander la fusion",
+      "openError": "Impossible d'ouvrir cette version : {message}",
+      "created": "Branche « {name} » créée",
+      "createError": "Branche non créée : {message}",
+      "deleted": "Branche « {name} » supprimée",
+      "deleteError": "Branche non supprimée : {message}",
+      "saved": "Branche enregistrée"
     },
     "aiReview": {
       "banner": "{count, plural, =0 {Tout est relu.} one {Ce cours a été produit par l'IA : # élément est à relire et à valider avant la publication.} other {Ce cours a été produit par l'IA : # éléments sont à relire et à valider avant la publication.}}",
@@ -948,6 +1065,278 @@
       "blockedTitle": "Publication impossible",
       "blockedMessage": "{count, plural, =0 {} one {1 élément produit par l'IA n'a pas encore été validé. Relisez-le, puis validez-le depuis le menu de la table des matières ou le bandeau en haut du cours.} other {# éléments produits par l'IA n'ont pas encore été validés. Relisez-les, puis validez-les depuis le menu de la table des matières ou le bandeau en haut du cours.}}",
       "close": "Fermer"
+    },
+    "errorWithMessage": "{error} : {message}",
+    "syncState": {
+      "enregistre": "Enregistré",
+      "modifie": "Modifications…",
+      "enregistrement": "Enregistrement…",
+      "erreur": "Non enregistré",
+      "hint": "Le texte s'enregistre seul, élément par élément"
+    },
+    "publishState": {
+      "jamais": {
+        "label": "Brouillon",
+        "title": "Pas encore publié : les étudiants ne voient pas ce cours"
+      },
+      "retire": {
+        "label": "Retiré",
+        "title": "Remis en brouillon : les étudiants ne voient plus ce cours"
+      },
+      "aJour": {
+        "label": "En ligne",
+        "title": "Les étudiants lisent exactement ce brouillon"
+      },
+      "aPublier": {
+        "label": "À publier",
+        "title": "Des changements ne sont pas encore publiés : les étudiants lisent la version précédente"
+      }
+    },
+    "publishDetails": {
+      "first": "Première publication : les étudiants inscrits pourront lire tout le cours.",
+      "unpublished": "Le cours a été retiré : il redevient visible des étudiants.",
+      "upToDate": "Aucun changement depuis la version {number} : les étudiants lisent déjà ce brouillon.",
+      "changes": "Ce que les étudiants verront changer :"
+    },
+    "conflict": {
+      "title": "Élément modifié ailleurs",
+      "message": "« {title} » a été enregistré par quelqu'un d'autre depuis que vous l'avez ouvert. Gardez votre version pour remplacer la sienne, ou prenez la sienne à la place de la vôtre.",
+      "keepMine": "Garder ma version",
+      "takeTheirs": "Prendre l'autre version"
+    },
+    "niveaux": {
+      "partie": "Partie",
+      "chapitre": "Chapitre",
+      "section": "Section",
+      "paragraphe": "Paragraphe",
+      "notion": "Notion",
+      "exercice": "Exercice"
+    },
+    "mainToolbar": {
+      "normalText": "Texte normal",
+      "fontFamily": "Police",
+      "defaultFont": "Police par défaut",
+      "bold": "Gras (Ctrl + B)",
+      "italic": "Italique (Ctrl + I)",
+      "underline": "Souligné (Ctrl + U)",
+      "strike": "Barré (Ctrl + Maj + X)",
+      "clearFormatting": "Effacer la mise en forme",
+      "textColor": "Couleur du texte",
+      "highlightColor": "Couleur de surlignage",
+      "insertImage": "Insérer une image",
+      "insertEquation": "Insérer une équation",
+      "equation": "Équation",
+      "quickExercise": "Créer un exercice rapide",
+      "exercise": "Exercice",
+      "insertLink": "Insérer un lien",
+      "removeLink": "Retirer le lien",
+      "alignLeft": "Aligner à gauche",
+      "alignCenter": "Centrer",
+      "alignRight": "Aligner à droite",
+      "alignJustify": "Justifier",
+      "bulletList": "Liste à puces",
+      "numberedList": "Liste numérotée",
+      "blockquote": "Citation",
+      "codeBlock": "Bloc de code",
+      "horizontalRule": "Ligne horizontale",
+      "indent": "Augmenter le retrait (Tab)",
+      "outdent": "Diminuer le retrait (Maj + Tab)",
+      "undo": "Annuler (Ctrl + Z)",
+      "redo": "Rétablir (Ctrl + Maj + Z)",
+      "editorName": "Éditeur XCCM",
+      "a4Layout": "Format A4",
+      "resetZoom": "Réinitialiser le zoom (100 %)",
+      "cancel": "Annuler",
+      "insert": "Insérer",
+      "cannotGoHere": "Un élément « {type} » ne peut pas aller ici",
+      "zoomOut": "Dézoomer",
+      "zoomIn": "Zoomer",
+      "untitled": "Sans titre"
+    },
+    "niveauVue": {
+      "titre": {
+        "partie": "Titre de la partie...",
+        "chapitre": "Titre du chapitre...",
+        "section": "Titre de la section...",
+        "paragraphe": "Titre du paragraphe..."
+      },
+      "intro": {
+        "partie": "Introduction de la partie...",
+        "chapitre": "Introduction du chapitre...",
+        "section": "Introduction de la section...",
+        "paragraphe": "Introduction du paragraphe..."
+      },
+      "ajouter": {
+        "chapitre": "Ajouter un chapitre dans cet élément",
+        "section": "Ajouter une section dans cet élément",
+        "paragraphe": "Ajouter un paragraphe dans cet élément",
+        "notion": "Ajouter une notion dans cet élément"
+      },
+      "ajouterExercice": "Ajouter un exercice dans cet élément"
+    },
+    "exerciceVue": {
+      "success": "Bravo ! Exercice réussi !",
+      "tryHarder": "Continuez vos efforts, vous pouvez faire mieux !",
+      "badge": "Exercice d'application",
+      "titlePlaceholder": "Titre de l'exercice...",
+      "defaultTitle": "Application",
+      "validate": "Valider l'exercice",
+      "score": "Score : {score} %"
+    },
+    "collabInvite": {
+      "thisTeacher": "cet enseignant",
+      "onlyAuthorInvite": "Seul l'auteur du cours peut inviter d'autres enseignants pour l'instant.",
+      "saveFirst": "Veuillez enregistrer le cours avant d'inviter des collaborateurs",
+      "noTeacherFound": "Aucun enseignant trouvé sur la plateforme avec ces informations",
+      "invitationSent": "Invitation envoyée avec succès à {name}",
+      "invitationError": "Erreur lors de l'envoi de l'invitation",
+      "onlyAuthorShare": "Seul l'auteur du cours peut partager un lien d'invitation.",
+      "onlyAuthorRegenerate": "Seul l'auteur du cours peut régénérer un lien d'invitation.",
+      "onlyAuthorRevoke": "Seul l'auteur du cours peut révoquer un lien d'invitation.",
+      "revokeConfirm": "Révoquer le lien invalidera l'accès actuel. Continuer ?",
+      "title": "Travail collaboratif",
+      "newCourse": "Nouveau cours",
+      "close": "Fermer",
+      "live": "En direct (connexion temps réel active)",
+      "offline": "Déconnecté / hors ligne",
+      "inviteLink": "Lien d'invitation",
+      "linkAuthorOnly": "Lien réservé à l'auteur du cours",
+      "generating": "Génération en cours…",
+      "noLink": "Aucun lien généré",
+      "copyLink": "Copier le lien",
+      "copied": "Copié !",
+      "copy": "Copier",
+      "shareHint": "Partagez ce lien avec les personnes que vous souhaitez inviter à co-éditer ce cours. Toute personne possédant ce lien pourra rejoindre la session.",
+      "linkAuthorOnlyHint": "Le lien d'invitation est réservé à l'auteur du cours.",
+      "generateNew": "Générer un nouveau lien",
+      "newLink": "Nouveau lien",
+      "revokeCurrent": "Révoquer le lien actuel",
+      "revoke": "Révoquer",
+      "onlyAuthorInviteNow": "Seul l'auteur du cours peut inviter d'autres enseignants pour le moment.",
+      "inviteCoEditor": "Inviter un co-éditeur",
+      "invitePlaceholder": "Saisissez un nom d'utilisateur ou un e-mail...",
+      "sendInviteTitle": "Envoyer l'invitation sur la plateforme XCCM",
+      "invite": "Inviter",
+      "activeCollaborators": "Collaborateurs actifs",
+      "nobodyYet": "Personne n'a encore rejoint la session",
+      "shareAbove": "Partagez le lien ci-dessus pour inviter des collaborateurs",
+      "you": " (vous)",
+      "liveDot": "En direct"
+    },
+    "aiGenerate": {
+      "disciplines": {
+        "general": "Général",
+        "computer_science": "Informatique",
+        "mathematics": "Mathématiques",
+        "physics": "Physique",
+        "life_sciences": "Sciences de la vie",
+        "databases": "Bases de données",
+        "artificial_intelligence": "Intelligence artificielle"
+      },
+      "missingNotions": "Notions à rédiger",
+      "missingExercises": "Chapitres où il manque des exercices",
+      "title": "Générer un cours avec l'IA",
+      "close": "Fermer",
+      "description": "Description du cours",
+      "descriptionPlaceholder": "Ex. : un cours d'introduction à la programmation orientée objet en Java pour des étudiants de L2 informatique, couvrant les classes, l'héritage, le polymorphisme et les interfaces...",
+      "discipline": "Discipline",
+      "level": "Niveau",
+      "language": "Langue",
+      "french": "Français",
+      "english": "Anglais",
+      "exercisesPerChapter": "Exercices / chapitre",
+      "generate": "Générer le cours",
+      "generating": "Génération en cours...",
+      "inProgress": "En cours...",
+      "background": "Continuer en arrière-plan",
+      "error": "Erreur de génération",
+      "retry": "Réessayer",
+      "success": "Cours généré avec succès !",
+      "partial": "Cours généré, mais il manque des parties",
+      "partialHint": "Vous pouvez insérer le cours et le compléter vous-même, ou recommencer.",
+      "resultTitle": "Titre",
+      "objectives": "Objectifs",
+      "generatedIn": "Généré en {seconds} s avec {agents} agents IA",
+      "restart": "Recommencer",
+      "saving": "Enregistrement...",
+      "insertAndSave": "Insérer et enregistrer"
+    },
+    "collaboratorsPanel": {
+      "loadError": "Impossible de charger les collaborateurs.",
+      "title": "Collaborateurs",
+      "close": "Fermer",
+      "saveFirst": "Enregistrez le cours pour gérer ses collaborateurs.",
+      "owner": "Propriétaire",
+      "you": "Vous",
+      "editors": "Éditeurs",
+      "none": "Aucun collaborateur pour l'instant.",
+      "inviteHint": "Invitez un enseignant pour co-éditer ce cours.",
+      "noName": "Sans nom",
+      "invite": "Inviter un collaborateur"
+    },
+    "sharedWarning": {
+      "usedIn": "Utilisé dans {count} de vos cours",
+      "shared": "Élément partagé",
+      "authorBody": "« {title} » est aussi dans {others, plural, one {un autre de vos cours} other {# autres de vos cours}}. Vos changements, ici et dans ce qu'il contient, s'y verront aussi. Vous pouvez plutôt donner à ce cours sa propre copie : les autres cours ne changeront pas.",
+      "collabBody": "« {title} » est aussi dans {others, plural, one {un autre cours} other {# autres cours}} de l'auteur. Vos changements ne touchent que ce cours : il reçoit sa propre copie de l'élément.",
+      "copyForThis": "Copie pour ce cours",
+      "changeEverywhere": "Modifier dans les {count} cours",
+      "understood": "Compris"
+    },
+    "collabButton": {
+      "manage": "Session collaborative active — gérer",
+      "invite": "Inviter des collaborateurs",
+      "collaboration": "Collaboration",
+      "inviteShort": "Inviter"
+    },
+    "defaults": {
+      "newCourse": "Nouveau cours",
+      "untitled": "Sans titre",
+      "untitledCourse": "Cours sans titre",
+      "description": "Description du cours",
+      "aiTitle": "Cours généré par IA",
+      "aiDescription": "Cours généré avec l'IA"
+    },
+    "math": {
+      "tabs": {
+        "templates": "Structures",
+        "greek": "Grec",
+        "symbols": "Symboles"
+      },
+      "templates": {
+        "fraction": "Fraction",
+        "power": "Puissance",
+        "subscript": "Indice",
+        "root": "Racine",
+        "sum": "Somme",
+        "integral": "Intégrale",
+        "limit": "Limite",
+        "vector": "Vecteur",
+        "log": "Log",
+        "matrix": "Matrice"
+      },
+      "title": "Assistant équation",
+      "placeholder": "Syntaxe LaTeX...",
+      "usage": "Usage",
+      "enterToApply": "Entrée pour valider",
+      "cancel": "Annuler",
+      "apply": "Appliquer"
+    },
+    "collabLocks": {
+      "someone": "Un collaborateur",
+      "editing": "{name} modifie cet élément",
+      "editedBy": "Modifié par {name}"
+    },
+    "recommendations": {
+      "recommended": "Recommandé",
+      "title": "Recommandations IA",
+      "empty": "Modifiez le titre ou la description pour voir des recommandations basées sur votre contenu actuel."
+    },
+    "collabSession": {
+      "joined": "{name} a rejoint la session",
+      "error": "Erreur de collaboration : {message}",
+      "notAllowed": "Action non autorisée",
+      "unexpected": "Erreur inattendue lors de la collaboration."
     }
   },
   "pdfPreview": {
@@ -1112,7 +1501,10 @@
       "gradeSaved": "Notation enregistrée",
       "gradeError": "Erreur",
       "point": "point",
-      "points": "points"
+      "points": "points",
+      "code": "Code",
+      "qcm": "QCM",
+      "text": "Texte"
     },
     "table": {
       "student": "Étudiant",
@@ -1146,25 +1538,25 @@
   },
   "pages": {
     "demo": {
-      "titlePrefix": "Decouvrez la puissance de",
-      "description": "Voyez comment notre solution peut transformer votre experience d'enseignement et d'apprentissage en quelques minutes.",
-      "teacherDemo": "Demo enseignant",
-      "studentDemo": "Demo etudiant",
-      "teacherVideoTitle": "Demonstration XCCM - Enseignant",
-      "studentVideoTitle": "Demonstration XCCM - Etudiant",
-      "perspective": "Decouvrez XCCM du point de vue de l'enseignant et de l'etudiant",
+      "titlePrefix": "Découvrez la puissance de",
+      "description": "Voyez comment notre solution peut transformer votre expérience d'enseignement et d'apprentissage en quelques minutes.",
+      "teacherDemo": "Démo enseignant",
+      "studentDemo": "Démo étudiant",
+      "teacherVideoTitle": "Démonstration XCCM - Enseignant",
+      "studentVideoTitle": "Démonstration XCCM - Étudiant",
+      "perspective": "Découvrez XCCM du point de vue de l'enseignant et de l'étudiant",
       "features": {
         "interface": {
           "title": "Interface intuitive",
-          "description": "Prise en main immediate sans formation technique requise."
+          "description": "Prise en main immédiate sans formation technique requise."
         },
         "analytics": {
-          "title": "Analyses detaillees",
-          "description": "Suivez la progression de vos etudiants en temps reel."
+          "title": "Analyses détaillées",
+          "description": "Suivez la progression de vos étudiants en temps réel."
         },
         "customization": {
           "title": "Personnalisation",
-          "description": "Adaptez la plateforme a votre image et vos besoins."
+          "description": "Adaptez la plateforme à votre image et à vos besoins."
         }
       }
     },
@@ -1242,58 +1634,58 @@
       "validationRequired": "Veuillez remplir tous les champs obligatoires",
       "helpItems": {
         "login": {
-          "title": "Probleme de connexion",
-          "solution": "Verifiez vos identifiants, effacez le cache du navigateur, ou utilisez la fonction 'mot de passe oublie'. Si le probleme persiste, contactez le support."
+          "title": "Problème de connexion",
+          "solution": "Vérifiez vos identifiants, effacez le cache du navigateur, ou utilisez la fonction « Mot de passe oublié ». Si le problème persiste, contactez le support."
         },
         "password": {
-          "title": "Mot de passe oublie",
-          "solution": "Cliquez sur 'Mot de passe oublie' sur la page de connexion. Suivez les instructions envoyees a votre email pour reinitialiser votre mot de passe."
+          "title": "Mot de passe oublié",
+          "solution": "Cliquez sur « Mot de passe oublié » sur la page de connexion. Suivez les instructions envoyées à votre adresse e-mail pour réinitialiser votre mot de passe."
         },
         "customer": {
           "title": "Service client",
-          "solution": "Notre equipe est disponible 24/7. Contactez-nous par chat en direct ou envoyez un email a support@xccm.com pour une assistance rapide."
+          "solution": "Écrivez-nous avec le formulaire de contact en bas de cette page, ou passez par la page Support. Nous vous répondrons par e-mail."
         },
         "account": {
-          "title": "Changer de compte",
-          "solution": "Accedez aux parametres du compte, selectionnez 'Changer de compte' et suivez les etapes pour basculer vers un autre profil."
+          "title": "Changer de rôle",
+          "solution": "Un compte correspond à un rôle (étudiant ou enseignant). Pour changer de rôle, faites la demande auprès de l'administration XCCM, ou créez un autre compte avec une autre adresse e-mail."
         },
         "firstDoc": {
-          "title": "Creer mon premier document",
-          "solution": "Cliquez sur le bouton '+' dans votre tableau de bord, choisissez un modele ou commencez avec une page blanche."
+          "title": "Créer mon premier document",
+          "solution": "Depuis votre tableau de bord enseignant, ouvrez l'éditeur : vous pouvez créer un cours vide, le générer avec l'IA ou reprendre un cours existant."
         },
         "share": {
           "title": "Partager ma composition",
-          "solution": "Ouvrez votre composition, cliquez sur 'Partager' en haut a droite, et choisissez votre methode de partage preferee."
+          "solution": "Dans l'éditeur, cliquez sur « Inviter » pour ajouter des collaborateurs. Publiez le cours pour le rendre visible dans la bibliothèque."
         },
         "renew": {
-          "title": "Renouveler mon abonnement",
-          "solution": "Allez dans 'Parametres → Abonnement', selectionnez votre plan et suivez les instructions de paiement."
+          "title": "Abonnement et paiement",
+          "solution": "XCCM est un prototype académique gratuit : il n'y a ni abonnement ni paiement."
         },
         "tutorial": {
           "title": "Tuto global",
-          "solution": "Explorez notre guide complet etape par etape. Accedez a 'Aide → Tutoriels' pour des videos et guides detailles."
+          "solution": "Chaque espace propose une visite guidée : cliquez sur le bouton d'aide pour la lancer. La FAQ et cette page répondent aux questions courantes."
         }
       },
       "faqItems": {
         "pwd": {
-          "question": "Comment reinitialiser mon mot de passe ?",
-          "answer": "Cliquez sur 'Mot de passe oublie' sur la page de connexion. Vous recevrez un email avec des instructions."
+          "question": "Comment réinitialiser mon mot de passe ?",
+          "answer": "Cliquez sur « Mot de passe oublié » sur la page de connexion. Vous recevrez un e-mail avec des instructions."
         },
         "support": {
           "question": "Comment contacter le support client ?",
-          "answer": "Notre equipe est disponible 24/7. Vous pouvez nous contacter par chat en direct ou par email."
+          "answer": "Utilisez le formulaire de contact de cette page ou la page Support. Nous répondons par e-mail."
         },
         "email": {
           "question": "Puis-je changer mon adresse email ?",
-          "answer": "Oui, vous pouvez changer votre adresse email dans les parametres de votre compte."
+          "answer": "Votre adresse e-mail sert d'identifiant. Pour la changer, contactez l'administration XCCM."
         },
         "docs": {
-          "question": "Comment acceder a mes documents ?",
-          "answer": "Connectez-vous a votre compte et accedez a votre tableau de bord pour voir vos documents."
+          "question": "Comment accéder à mes documents ?",
+          "answer": "Connectez-vous à votre compte et ouvrez votre tableau de bord pour voir vos documents."
         },
         "fees": {
-          "question": "Y a-t-il des frais de retard pour les abonnements ?",
-          "answer": "Oui, des frais peuvent s'appliquer si vous ne renouvelez pas votre abonnement a temps."
+          "question": "Y a-t-il des frais ?",
+          "answer": "Non. XCCM est un prototype gratuit, sans abonnement."
         }
       },
       "stats": {
@@ -1311,69 +1703,69 @@
         },
         "features": {
           "value": "200+",
-          "label": "Fonctionnalites"
+          "label": "Fonctionnalités"
         }
       },
       "headerTitle": "Centre d'aide de XCCM",
-      "headerDescription": "Votre satisfaction est notre engagement : des solutions simples et rapides a portee de main... Contactez-nous !",
+      "headerDescription": "Votre satisfaction est notre engagement : des solutions simples et rapides à portée de main... Contactez-nous !",
       "searchPlaceholder": "Rechercher une solution...",
       "startTyping": "Commencez a taper pour rechercher un sujet...",
-      "resultsFor": "Resultats pour",
-      "noResults": "Aucun resultat trouve pour",
+      "resultsFor": "Résultats pour",
+      "noResults": "Aucun résultat trouvé pour",
       "moreQuestions": "Plus de questions",
       "faqTitle": "Foire aux questions (FAQ)",
       "contactTitle": "Contactez notre support",
-      "contactDescription": "Notre equipe est la pour vous aider. Envoyez-nous votre message et nous vous repondrons rapidement.",
+      "contactDescription": "Notre équipe est là pour vous aider. Envoyez-nous votre message et nous vous répondrons rapidement.",
       "imageAlt": "Support client",
       "feedbackThanksTitle": "Merci pour votre feedback !",
-      "feedbackThanksDescription": "Votre avis nous est precieux pour ameliorer nos services.",
+      "feedbackThanksDescription": "Votre avis nous est précieux pour améliorer nos services.",
       "feedbackAgain": "Soumettre un autre feedback",
-      "contactSuccess": "Votre message a ete envoye avec succes ! Nous vous repondrons dans les plus brefs delais.",
-      "contactError": "Une erreur est survenue lors de l'envoi du message. Veuillez reessayer.",
-      "invalidFields": "Veuillez verifier les informations saisies. Certains champs sont invalides.",
-      "tooManyAttempts": "Trop de tentatives. Veuillez patienter quelques minutes avant de reessayer.",
-      "unavailable": "Service temporairement indisponible. Veuillez reessayer plus tard."
+      "contactSuccess": "Votre message a été envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.",
+      "contactError": "Une erreur est survenue lors de l'envoi du message. Veuillez réessayer.",
+      "invalidFields": "Veuillez vérifier les informations saisies. Certains champs sont invalides.",
+      "tooManyAttempts": "Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.",
+      "unavailable": "Service temporairement indisponible. Veuillez réessayer plus tard."
     },
     "faq": {
       "categories": {
-        "general": "General",
+        "general": "Général",
         "comptes": "Comptes",
         "contenus": "Contenus",
         "export": "Export",
-        "securite": "Securite"
+        "securite": "Sécurité"
       },
       "sections": {
         "general": {
-          "title": "Questions generales",
+          "title": "Questions générales",
           "items": {
             "0": {
               "q": "A quoi sert XCCM ?",
-              "a": "XCCM est une plateforme academique pour creer, structurer et partager des contenus pedagogiques sous forme de granules."
+              "a": "XCCM est une plateforme académique pour créer, structurer et partager des contenus pédagogiques sous forme de granules."
             },
             "1": {
               "q": "Qui peut utiliser la plateforme ?",
-              "a": "Les enseignants et etudiants de l'ENSPY. L'acces est reserve au cadre academique."
+              "a": "Les enseignants et étudiants de l'ENSPY. L'accès est réservé au cadre académique."
             },
             "2": {
               "q": "La plateforme est-elle gratuite ?",
-              "a": "Oui. XCCM est un prototype developpe pour un usage pedagogique."
+              "a": "Oui. XCCM est un prototype développé pour un usage pédagogique."
             }
           }
         },
         "comptes": {
-          "title": "Comptes & acces",
+          "title": "Comptes & accès",
           "items": {
             "0": {
-              "q": "Comment creer un compte ?",
-              "a": "Contactez l'equipe XCCM ou votre responsable pedagogique pour activer votre compte."
+              "q": "Comment créer un compte ?",
+              "a": "Contactez l'équipe XCCM ou votre responsable pédagogique pour activer votre compte."
             },
             "1": {
-              "q": "J ai oublie mon mot de passe, que faire ?",
-              "a": "Utilisez le formulaire de recuperation ou contactez l'equipe support."
+              "q": "J'ai oublié mon mot de passe, que faire ?",
+              "a": "Utilisez le formulaire de récupération ou contactez l'équipe support."
             },
             "2": {
-              "q": "Puis-je changer mon role ?",
-              "a": "Oui, sur demande aupres de l'administration XCCM."
+              "q": "Puis-je changer mon rôle ?",
+              "a": "Oui, sur demande auprès de l'administration XCCM."
             }
           }
         },
@@ -1381,16 +1773,16 @@
           "title": "Contenus & granules",
           "items": {
             "0": {
-              "q": "Qu est-ce qu un granule ?",
-              "a": "Un granule est un module de connaissance (definition, exemple, exercice, ressource)."
+              "q": "Qu'est-ce qu'un granule ?",
+              "a": "Un granule est un module de connaissance (définition, exemple, exercice, ressource)."
             },
             "1": {
               "q": "Puis-je dupliquer un granule ?",
               "a": "Oui, pour gagner du temps et adapter vos cours."
             },
             "2": {
-              "q": "Les etudiants peuvent-ils modifier un cours ?",
-              "a": "Non. Les etudiants ont un acces en lecture."
+              "q": "Les étudiants peuvent-ils modifier un cours ?",
+              "a": "Non. Les étudiants ont un accès en lecture."
             }
           }
         },
@@ -1403,95 +1795,95 @@
             },
             "1": {
               "q": "Pourquoi mon export est incomplet ?",
-              "a": "Verifiez que tous les granules sont publies et associes au bon module."
+              "a": "Vérifiez que tous les granules sont publiés et associés au bon module."
             },
             "2": {
               "q": "Puis-je personnaliser le format ?",
-              "a": "Oui, via les options d export dans la page du cours."
+              "a": "Oui, via les options d'export dans la page du cours."
             }
           }
         },
         "securite": {
-          "title": "Securite & confidentialite",
+          "title": "Sécurité & confidentialité",
           "items": {
             "0": {
-              "q": "Mes donnees sont-elles protegees ?",
-              "a": "Oui, les mots de passe sont hashes et les acces controles."
+              "q": "Mes données sont-elles protégées ?",
+              "a": "Oui, les mots de passe sont chiffrés (hachés) et les accès contrôlés."
             },
             "1": {
               "q": "Mes contenus sont-ils publics ?",
               "a": "Non, ils sont accessibles uniquement aux utilisateurs autorises."
             },
             "2": {
-              "q": "Comment signaler un probleme ?",
-              "a": "Utilisez la page support ou contactez l'equipe XCCM."
+              "q": "Comment signaler un problème ?",
+              "a": "Utilisez la page support ou contactez l'équipe XCCM."
             }
           }
         }
       },
-      "title": "Questions frequentes",
-      "subtitle": "Trouvez rapidement les reponses sur l usage de XCCM.",
+      "title": "Questions fréquentes",
+      "subtitle": "Trouvez rapidement les réponses sur l'usage de XCCM.",
       "searchPlaceholder": "Rechercher une question...",
-      "results": "Resultats",
+      "results": "Résultats",
       "highlightsTitle": "A retenir",
       "highlights": {
         "support": {
-          "title": "Support academique",
-          "desc": "Equipe XCCM disponible pour les enseignants et etudiants."
+          "title": "Support académique",
+          "desc": "Équipe XCCM disponible pour les enseignants et étudiants."
         },
         "guides": {
           "title": "Guides de prise en main",
-          "desc": "Des ressources pour creer vos premiers granules."
+          "desc": "Des ressources pour créer vos premiers granules."
         },
         "securite": {
-          "title": "Securite",
-          "desc": "Donnees protegees et acces controles."
+          "title": "Sécurité",
+          "desc": "Données protégées et accès contrôlés."
         }
       },
-      "noResults": "Aucun resultat. Essayez un autre mot-cle ou consultez les categories.",
-      "helpTitle": "Besoin d aide ?",
-      "helpDescription": "Contactez l equipe XCCM pour un accompagnement personnalise.",
+      "noResults": "Aucun résultat. Essayez un autre mot-clé ou consultez les catégories.",
+      "helpTitle": "Besoin d'aide ?",
+      "helpDescription": "Contactez l'équipe XCCM pour un accompagnement personnalisé.",
       "contactSupport": "Contacter le support",
-      "categoriesTitle": "Categories",
+      "categoriesTitle": "Catégories",
       "guidesTitle": "Guides utiles",
       "guides": {
-        "0": "Bien demarrer avec XCCM",
-        "1": "Modeles de granules",
+        "0": "Bien démarrer avec XCCM",
+        "1": "Modèles de granules",
         "2": "Checklist de publication"
       }
     },
     "enrollment": {
       "loading": "Chargement...",
       "teacherRestricted": "Enseignants ne peuvent pas s'inscrire",
-      "loginRequired": "Connectez-vous en tant qu'etudiant",
+      "loginRequired": "Connectez-vous en tant qu'étudiant",
       "teacher": "Enseignant",
       "login": "Se connecter",
       "pending": "En attente de validation",
-      "completed": "{progress}% complete",
-      "unenroll": "Se desinscrire",
+      "completed": "{progress}% terminé",
+      "unenroll": "Se désinscrire",
       "enroll": "S'inscrire"
     },
     "course": {
       "by": "Par",
       "views": "vues",
       "likes": "likes",
-      "downloads": "telechargements",
-      "addedToFavorites": "Cours ajoute a vos favoris !",
+      "downloads": "téléchargements",
+      "addedToFavorites": "Cours ajouté à vos favoris !",
       "cannotLike": "Impossible d'aimer ce cours",
-      "congratulations": "Felicitations ! Exercice reussi.",
-      "tryAgain": "Veuillez reessayer pour atteindre au moins 70%.",
+      "congratulations": "Félicitations ! Exercice réussi.",
+      "tryAgain": "Veuillez réessayer pour atteindre au moins 70 %.",
       "loginForCert": "Veuillez vous connecter pour obtenir un certificat.",
-      "certGeneration": "Generation de votre certificat...",
-      "studentStr": "Etudiant XCCM",
-      "certSuccess": "Certificat genere avec succes !",
-      "certFail": "Echec de la generation du certificat.",
+      "certGeneration": "Génération de votre certificat...",
+      "studentStr": "Étudiant XCCM",
+      "certSuccess": "Certificat généré avec succès !",
+      "certFail": "Échec de la génération du certificat.",
       "errorOccurred": "Une erreur est survenue.",
-      "preparationTitle": "Ce cours est en cours de preparation",
-      "preparationDesc": "Le contenu de ce cours n'est pas encore disponible. Notre equipe pedagogique travaille activement a sa creation pour vous offrir la meilleure experience d'apprentissage possible.",
+      "preparationTitle": "Ce cours est en cours de préparation",
+      "preparationDesc": "Le contenu de ce cours n'est pas encore disponible. Notre équipe pédagogique travaille activement à sa création pour vous offrir la meilleure expérience d'apprentissage possible.",
       "whatToDo": "Que faire en attendant ?",
-      "waitItem1": "Explorez d'autres cours disponibles dans la bibliotheque",
-      "waitItem2": "Revenez plus tard pour decouvrir le nouveau contenu",
-      "waitItem3": "Inscrivez-vous pour etre notifie de sa publication",
+      "waitItem1": "Explorez d'autres cours disponibles dans la bibliothèque",
+      "waitItem2": "Revenez plus tard pour découvrir le nouveau contenu",
+      "waitItem3": "Inscrivez-vous pour être notifié de sa publication",
       "sidebar": {
         "summary": "SOMMAIRE",
         "search": "Rechercher...",
@@ -1503,36 +1895,36 @@
         "untitledParagraph": "Paragraphe sans titre",
         "closeSummary": "Fermer le sommaire"
       },
-      "backToLibrary": "Retour a la bibliotheque",
+      "backToLibrary": "Retour à la bibliothèque",
       "unavailableTitle": "Titre non disponible",
       "unavailableContent": "Contenu non disponible",
       "notions": "Notions",
       "exerciseLabel": "Exercice : {title}",
       "applicationTitle": "Application",
-      "yourAnswer": "Votre reponse...",
-      "validateAnswers": "Valider mes reponses",
-      "resultLabel": "Resultat : {score}%",
-      "excellent": "Excellent ! Vous maitrisez cette notion. Vous pouvez passer a la suite.",
-      "fearNot": "N'ayez crainte ! Relisez le cours et essayez a nouveau pour atteindre les 70% requis.",
-      "previous": "Precedent",
+      "yourAnswer": "Votre réponse...",
+      "validateAnswers": "Valider mes réponses",
+      "resultLabel": "Résultat : {score} %",
+      "excellent": "Excellent ! Vous maîtrisez cette notion. Vous pouvez passer à la suite.",
+      "fearNot": "N'ayez crainte ! Relisez le cours et essayez à nouveau pour atteindre les 70 % requis.",
+      "previous": "Précédent",
       "continue": "Continuer",
-      "toExercise": "Passer a l'exercice",
+      "toExercise": "Passer à l'exercice",
       "next": "Suivant",
       "conclusionTitle": "Conclusion du cours",
       "defaultConclusion": "Merci d'avoir suivi ce cours!",
-      "courseOverview": "Apercu du cours",
+      "courseOverview": "Aperçu du cours",
       "descriptionTitle": "Description",
       "coursePlan": "Plan du cours",
-      "noObjectives": "Aucun objectif d'apprentissage n'a ete defini pour ce cours.",
-      "rateCourse": "Evaluez ce cours",
+      "noObjectives": "Aucun objectif d'apprentissage n'a été défini pour ce cours.",
+      "rateCourse": "Évaluez ce cours",
       "rateLabel": "Notez ce cours (sur 5) :",
       "feedbackLabel": "Votre feedback :",
       "feedbackPlaceholder": "Qu'avez-vous pense de ce cours ?",
-      "submitRating": "Soumettre l'evaluation",
-      "thanksFeedback": "Merci pour votre evaluation !",
-      "generating": "Generation...",
+      "submitRating": "Soumettre l'évaluation",
+      "thanksFeedback": "Merci pour votre évaluation !",
+      "generating": "Génération...",
       "getCert": "Obtenir votre certification",
-      "downloadCourse": "Telecharger le cours",
+      "downloadCourse": "Télécharger le cours",
       "progressLabel": "Progrès",
       "finish": "Finir",
       "reviewTitle": "Avis",
@@ -1542,7 +1934,15 @@
       "enrollToDownload": "Vous devez être inscrit pour télécharger ce cours.",
       "pendingEnrollment": "Votre inscription est en attente de validation.",
       "requiredPercent": "70% requis.",
-      "openSummary": "Sommaire"
+      "openSummary": "Sommaire",
+      "downloadToast": {
+        "pdfGenerating": "Génération du PDF en cours…",
+        "pdfDone": "PDF téléchargé",
+        "pdfFailed": "Échec de la génération du PDF",
+        "wordGenerating": "Génération du document Word en cours…",
+        "wordDone": "Document Word téléchargé",
+        "wordFailed": "Échec de la génération du document"
+      }
     },
     "pricing": {
       "title": "Tarifs adaptés",
@@ -1726,7 +2126,60 @@
       "successToast": "Votre message a été envoyé ! Notre équipe vous répondra dans les 24 heures.",
       "startTyping": "Commencez à taper...",
       "noResults": "Aucun résultat pour",
-      "resultsFor": "Résultats pour"
+      "resultsFor": "Résultats pour",
+      "demoTickets": {
+        "t1": "Problème de connexion à l'éditeur",
+        "t2": "Question sur l'export PDF",
+        "t3": "Demande de fonctionnalité",
+        "todayAt": "Aujourd'hui, {time}",
+        "yesterdayAt": "Hier, {time}"
+      },
+      "priority": {
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "urgent": "Urgente"
+      },
+      "ticketStatus": {
+        "open": "Ouvert",
+        "in-progress": "En cours",
+        "resolved": "Résolu",
+        "closed": "Fermé"
+      },
+      "faqItems": {
+        "faq-1": {
+          "question": "Comment créer mon premier cours sur la plateforme ?",
+          "answer": "Pour créer votre premier cours : 1) connectez-vous à votre compte ; 2) cliquez sur « Créer un cours » dans votre tableau de bord ; 3) donnez un titre à votre cours ; 4) utilisez l'éditeur visuel pour ajouter du contenu ; 5) organisez votre cours en chapitres et sections ; 6) publiez votre cours quand il est prêt. Vous pouvez également importer des documents existants (PDF, Word, PowerPoint)."
+        },
+        "faq-2": {
+          "question": "Comment fonctionne l'éditeur de contenu ?",
+          "answer": "Notre éditeur montre le cours tel qu'il sera lu : glissez-déposez des éléments (texte, images, vidéos), mettez en forme avec la barre d'outils, écrivez des équations mathématiques (LaTeX), insérez des quiz interactifs et prévisualisez en temps réel. L'éditeur enregistre automatiquement votre travail."
+        },
+        "faq-3": {
+          "question": "Comment collaborer avec d'autres enseignants ?",
+          "answer": "Invitez vos collègues par e-mail sur un cours ou un projet. Chacun peut travailler dans sa propre branche, puis demander la fusion de ses changements ; l'historique des versions garde la trace de chaque modification. Vous pouvez aussi réutiliser des éléments de la bibliothèque partagée."
+        },
+        "faq-4": {
+          "question": "Quels formats d'export sont disponibles ?",
+          "answer": "Un cours peut être téléchargé en PDF (mise en page soignée, table des matières, tableaux et formules) et en Word (DOCX, modifiable)."
+        },
+        "faq-5": {
+          "question": "Comment réinitialiser mon mot de passe ?",
+          "answer": "Si vous avez oublié votre mot de passe : 1) cliquez sur « Mot de passe oublié » sur la page de connexion ; 2) entrez votre adresse e-mail ; 3) suivez le lien reçu par e-mail ; 4) créez un nouveau mot de passe (8 caractères minimum, avec une majuscule, un chiffre et un caractère spécial). Si vous ne recevez pas l'e-mail, vérifiez vos courriers indésirables ou contactez-nous. Une fois connecté, vous pouvez aussi changer votre mot de passe depuis votre profil."
+        },
+        "faq-6": {
+          "question": "Comment gérer les abonnements et les paiements ?",
+          "answer": "XCCM est aujourd'hui un prototype académique gratuit : aucun paiement n'est demandé."
+        },
+        "faq-7": {
+          "question": "La plateforme est-elle accessible sur mobile ?",
+          "answer": "Oui, le site s'adapte aux téléphones et aux tablettes. Certaines fonctions avancées de l'éditeur sont plus confortables sur un ordinateur."
+        },
+        "faq-8": {
+          "question": "Comment signaler un problème technique ?",
+          "answer": "Pour signaler un problème : 1) utilisez le formulaire de contact de cette page ; 2) décrivez le problème en détail, avec les étapes pour le reproduire ; 3) ajoutez des captures d'écran si possible ; 4) indiquez votre navigateur et votre système d'exploitation."
+        }
+      }
     },
     "presse": {
       "title": "Presse",
@@ -1738,10 +2191,10 @@
       "toRemember": {
         "official": {
           "title": "Message officiel",
-          "desc": "Des contenus valides par l equipe de projet."
+          "desc": "Des contenus validés par l'équipe de projet."
         },
         "media": {
-          "title": "Materiel media",
+          "title": "Matériel média",
           "desc": "Ressources pour faciliter la communication."
         },
         "directContacts": {
@@ -1749,12 +2202,12 @@
           "desc": "Interlocuteurs pour interviews et communiques."
         }
       },
-      "recentReleasesTitle": "Communiques recents",
+      "recentReleasesTitle": "Communiqués récents",
       "highlights": [
         {
           "title": "Communique de lancement",
           "date": "13 novembre 2025",
-          "desc": "Presentation officielle de XCCM a l'ENSPY Yaounde."
+          "desc": "Présentation officielle de XCCM à l'ENSPY Yaoundé."
         },
         {
           "title": "Partenariats academiques",
@@ -1775,23 +2228,23 @@
         },
         {
           "title": "Kit media",
-          "desc": "Logos, captures d ecran, charte graphique."
+          "desc": "Logos, captures d'écran, charte graphique."
         },
         {
-          "title": "Presentation projet",
+          "title": "Présentation du projet",
           "desc": "Slides officielles et feuille de route."
         }
       ],
-      "download": "Telecharger",
-      "keyFiguresTitle": "Chiffres cles",
+      "download": "Télécharger",
+      "keyFiguresTitle": "Chiffres clés",
       "keyFigures": {
         "courses": "Cours pilotes",
         "granules": "Granules publies",
         "contributors": "Contributeurs"
       },
       "mediaBriefTitle": "Brief media",
-      "mediaBriefDesc": "Recuperer les logos, elements de langage et visuels officiels.",
-      "downloadKit": "Telecharger le kit",
+      "mediaBriefDesc": "Récupérer les logos, éléments de langage et visuels officiels.",
+      "downloadKit": "Télécharger le kit",
       "pressContactsTitle": "Contacts presse",
       "contacts": [
         {
@@ -1806,8 +2259,8 @@
         }
       ],
       "officialRequestsTitle": "Demandes officielles",
-      "officialRequestsDesc": "Pour une interview ou un dossier special, contactez l equipe communication.",
-      "contactTeam": "Contacter l equipe"
+      "officialRequestsDesc": "Pour une interview ou un dossier spécial, contactez l'équipe communication.",
+      "contactTeam": "Contacter l'équipe"
     },
     "coursePage": {
       "loginRequiredTitle": "Connexion Requise",
@@ -1818,6 +2271,417 @@
       "courseNotFound": "Cours non trouvé",
       "retry": "Réessayer",
       "invalidCourseData": "Données du cours invalides"
+    },
+    "spaceColl": {
+      "hero": {
+        "title": "Espaces collaboratifs",
+        "highlight": "entre enseignants",
+        "subtitle": "Collaborez, échangez des ressources pédagogiques et travaillez ensemble pour enrichir vos pratiques d'enseignement."
+      },
+      "tabs": {
+        "spaces": "Espaces de travail",
+        "discussions": "Discussions",
+        "resources": "Ressources partagées"
+      },
+      "online": "Collaborateurs en ligne",
+      "cta": {
+        "title": "Créez votre propre espace collaboratif",
+        "text": "Réunissez vos collègues autour d'un projet pédagogique commun",
+        "button": "Créer un espace"
+      },
+      "allSpaces": "Tous les espaces",
+      "mySpaces": "Mes espaces",
+      "private": "Privé",
+      "members": "{count, plural, one {# membre} other {# membres}}",
+      "resourcesCount": "{count, plural, one {# ressource} other {# ressources}}",
+      "adminBy": "Administré par",
+      "join": "Rejoindre",
+      "recentDiscussions": "Discussions récentes",
+      "reply": "Répondre",
+      "share": "Partager",
+      "yourAvatar": "Votre avatar",
+      "messagePlaceholder": "Partagez vos idées, posez une question ou démarrez une nouvelle discussion...",
+      "post": "Publier",
+      "shareResource": "Partager une ressource",
+      "by": "Par {name}",
+      "downloads": "{count, plural, one {# téléchargement} other {# téléchargements}}",
+      "filter": {
+        "title": "Filtrer par type",
+        "all": "Tous",
+        "courses": "Cours",
+        "documents": "Documents",
+        "presentations": "Présentations",
+        "videos": "Vidéos"
+      },
+      "stats": {
+        "title": "Statistiques de collaboration",
+        "resources": "Ressources partagées",
+        "spaces": "Espaces actifs",
+        "messages": "Messages échangés",
+        "collaborators": "Collaborateurs actifs"
+      },
+      "demo": {
+        "roles": {
+          "math": "Prof de mathématiques",
+          "physics": "Prof de physique",
+          "biology": "Prof de SVT",
+          "computer": "Prof d'informatique",
+          "french": "Prof de français"
+        },
+        "resources": {
+          "r1": "Cours sur les équations différentielles",
+          "r2": "Présentation : mécanique quantique",
+          "r3": "Fiches de révision : biologie cellulaire",
+          "r4": "Tutoriel Python avancé"
+        },
+        "messages": {
+          "m1": "Bonjour à tous ! J'ai partagé un nouveau cours sur les équations différentielles. N'hésitez pas à me faire vos retours.",
+          "m2": "Excellent travail Marie ! J'ai particulièrement aimé la section sur les applications pratiques.",
+          "m3": "Je cherche des ressources pour enseigner l'intelligence artificielle au lycée. Des suggestions ?",
+          "m4": "J'ai quelques liens intéressants. Je te les envoie en message privé."
+        },
+        "time": {
+          "twoHoursAgo": "Il y a 2 heures",
+          "oneHourAgo": "Il y a 1 heure",
+          "yesterdayAt": "Hier, {time}",
+          "todayAt": "Aujourd'hui, {time}"
+        },
+        "spaces": {
+          "s1": {
+            "title": "Sciences mathématiques avancées",
+            "description": "Espace dédié aux professeurs de mathématiques pour partager des ressources et collaborer sur des projets pédagogiques.",
+            "tag1": "Mathématiques",
+            "tag2": "Université",
+            "tag3": "Recherche"
+          },
+          "s2": {
+            "title": "Physique et sciences expérimentales",
+            "description": "Collaboration entre enseignants de physique pour développer des expériences de laboratoire innovantes.",
+            "tag1": "Physique",
+            "tag2": "Laboratoire",
+            "tag3": "Expérimentation"
+          },
+          "s3": {
+            "title": "Projet interdisciplinaire STEM",
+            "description": "Groupe de travail sur l'intégration des technologies dans l'enseignement des sciences.",
+            "tag1": "Interdisciplinaire",
+            "tag2": "Technologie",
+            "tag3": "Innovation"
+          }
+        }
+      }
+    },
+    "privacy": {
+      "copyFallback": "Copiez cet e-mail :",
+      "toc": {
+        "intro": "Introduction",
+        "data": "Données collectées",
+        "purposes": "Finalités",
+        "retention": "Conservation",
+        "rights": "Vos droits",
+        "security": "Sécurité",
+        "contact": "Contact"
+      },
+      "badge": "Politique de confidentialité",
+      "title": "Protection des données",
+      "subtitle": "XCCM - Plateforme académique ENSPY",
+      "effective": "En vigueur le 13 novembre 2025",
+      "law": "Loi n° 2010/012",
+      "download": "Télécharger / Imprimer",
+      "copyEmail": "Copier l'e-mail du DPO",
+      "keyPoints": "À retenir",
+      "points": {
+        "academic": {
+          "title": "Usage académique",
+          "desc": "Plateforme expérimentale, sans finalité commerciale."
+        },
+        "minimal": {
+          "title": "Données minimisées",
+          "desc": "Collecte strictement nécessaire au fonctionnement."
+        },
+        "transparency": {
+          "title": "Transparence",
+          "desc": "Aucune vente ni partage des données."
+        }
+      },
+      "intro1": "XCCM est une <strong>plateforme académique open source</strong> développée par les étudiants de <strong>4ᵉ année de Génie informatique</strong> à l'<strong>ENSPY Yaoundé</strong> sous la supervision du <strong>Pr Bernabe BATCHAKUI</strong>.",
+      "intro2": "Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons vos données dans le respect de la <strong>loi n° 2010/012 du 21 décembre 2010</strong> relative à la cybersécurité et à la cybercriminalité au Cameroun.",
+      "noSale": "Aucune donnée n'est vendue, partagée ou utilisée à des fins commerciales.",
+      "data": {
+        "ids": {
+          "title": "Identifiants",
+          "i1": "E-mail institutionnel",
+          "i2": "Rôle (étudiant ou enseignant)",
+          "i3": "Nom et prénom"
+        },
+        "content": {
+          "title": "Contenus pédagogiques",
+          "i1": "Cours créés",
+          "i2": "Granules",
+          "i3": "Compositions"
+        },
+        "tech": {
+          "title": "Données techniques",
+          "i1": "Horodatage",
+          "i2": "Adresse IP (anonymisée)",
+          "i3": "Navigateur"
+        }
+      },
+      "passwords": "<strong>Important :</strong> aucun mot de passe n'est stocké en clair. Ils sont hachés avec <code>bcrypt</code>.",
+      "purposes": {
+        "title": "Finalités du traitement",
+        "p1": "Authentification sécurisée des utilisateurs",
+        "p2": "Création et partage de contenus pédagogiques",
+        "p3": "Collaboration entre enseignants",
+        "p4": "Statistiques d'usage anonymisées (recherche académique)",
+        "p5": "Amélioration continue du prototype",
+        "legitimate": "LÉGITIME"
+      },
+      "retention": {
+        "title": "Durée de conservation",
+        "account": {
+          "duration": "Jusqu'à suppression",
+          "type": "Compte utilisateur"
+        },
+        "logs": {
+          "duration": "6 mois",
+          "type": "Journaux techniques"
+        },
+        "content": {
+          "duration": "Illimitée",
+          "type": "Contenus pédagogiques"
+        }
+      },
+      "rights": {
+        "title": "Vos droits (loi 2010/012)",
+        "access": {
+          "title": "Accès",
+          "desc": "Consulter vos données"
+        },
+        "rectify": {
+          "title": "Rectification",
+          "desc": "Corriger une erreur"
+        },
+        "erase": {
+          "title": "Suppression",
+          "desc": "Effacer votre compte"
+        },
+        "object": {
+          "title": "Opposition",
+          "desc": "Refuser un traitement"
+        },
+        "howTo": "Envoyez un e-mail à <strong>xccm@enspy.cm</strong>"
+      },
+      "security": {
+        "title": "Mesures de sécurité",
+        "m1": "Chiffrement TLS 1.3 en transit",
+        "m2": "Hachage bcrypt des mots de passe",
+        "m3": "Anonymisation des IP",
+        "m4": "Aucun cookie tiers",
+        "m5": "Code audité publiquement sur GitHub"
+      },
+      "contact": {
+        "title": "Contactez-nous",
+        "dpo": "Délégué à la protection des données",
+        "request": "Pour toute demande liée aux données personnelles, merci d'indiquer votre nom, votre rôle (étudiant ou enseignant) et l'objet de la demande."
+      },
+      "update": {
+        "title": "Mise à jour de cette politique",
+        "text": "Dernière révision : <strong>13 novembre 2025</strong>. Nous vous informerons par e-mail en cas de modification substantielle."
+      },
+      "aside": {
+        "prototype": "Prototype ENSPY",
+        "noCommercial": "Aucune donnée commerciale",
+        "toc": "Sommaire",
+        "lawTitle": "Conforme à la loi",
+        "lawName": "Cybersécurité et cybercriminalité",
+        "country": "République du Cameroun",
+        "deleteTitle": "Suppression de compte",
+        "deleteText": "Demande de suppression via {email}."
+      }
+    },
+    "legal": {
+      "copyFallback": "Copiez cet e-mail :",
+      "toc": {
+        "publisher": "Éditeur",
+        "team": "Équipe",
+        "hosting": "Hébergement",
+        "property": "Propriété",
+        "data": "Données",
+        "liability": "Responsabilité",
+        "contact": "Contact",
+        "law": "Droit applicable"
+      },
+      "title": "Mentions légales",
+      "subtitle": "Plateforme XCCM – ENSPY Yaoundé",
+      "updated": "Mise à jour : <strong>13 novembre 2025</strong>",
+      "download": "Télécharger / Imprimer",
+      "keyPoints": "À retenir",
+      "points": {
+        "academic": {
+          "title": "Projet académique",
+          "desc": "Prototype ENSPY destiné à un usage pédagogique."
+        },
+        "openSource": {
+          "title": "Open source",
+          "desc": "Code publié à des fins éducatives (licence MIT)."
+        },
+        "data": {
+          "title": "Données encadrées",
+          "desc": "Traitements conformes à la loi 2010/012."
+        }
+      },
+      "publisher": {
+        "title": "Éditeur du site",
+        "lead": "Projet académique réalisé sous la direction de :",
+        "school": "École nationale supérieure polytechnique",
+        "address": "BP 8390 Yaoundé, Cameroun",
+        "head": "<strong>Responsable :</strong> Pr Bernabe BATCHAKUI",
+        "headRole": "Superviseur – Génie informatique"
+      },
+      "team": {
+        "title": "Équipe de développement",
+        "subtitle": "Étudiants de 4ᵉ année – Génie informatique (2025-2026)"
+      },
+      "hosting": {
+        "text": "Hébergement temporaire à des fins académiques."
+      },
+      "property": {
+        "title": "Propriété intellectuelle",
+        "p1": "Code source et concept de granules : propriété collective de l’ENSPY et des auteurs.",
+        "p2": "Publié sous <strong>licence MIT</strong> (éducation et recherche).",
+        "p3": "La propriété des contenus pédagogiques reste aux <strong>enseignants</strong>."
+      },
+      "data": {
+        "title": "Protection des données",
+        "law": "Conforme à la <strong>loi n° 2010/012</strong> (Cameroun).",
+        "collected": {
+          "label": "Collectées",
+          "value": "e-mail, rôle, compositions"
+        },
+        "purpose": {
+          "label": "Finalité",
+          "value": "authentification, création de cours"
+        },
+        "retention": {
+          "label": "Conservation",
+          "value": "jusqu'à suppression"
+        },
+        "rights": {
+          "label": "Droits",
+          "value": "accès, suppression sur demande"
+        },
+        "labelSuffix": "{label} :"
+      },
+      "liability": {
+        "text": "Prototype académique. Aucune garantie de disponibilité ou de sécurité commerciale."
+      },
+      "contact": {
+        "title": "Contact et ressources"
+      },
+      "law": {
+        "text": "Droit camerounais. Tribunaux de Yaoundé compétents."
+      },
+      "aside": {
+        "prototype": "Prototype académique",
+        "project": "Projet GIF4087-1 - ENSPY 2025",
+        "toc": "Navigation rapide",
+        "contact": "Contact rapide",
+        "contactText": "Pour toute demande officielle, contactez l'équipe XCCM par e-mail."
+      }
+    },
+    "careers": {
+      "badge": "Carrières",
+      "title": "Rejoignez l'équipe XCCM",
+      "subtitle": "Contribuez à une plateforme pédagogique ouverte, modulaire et collaborative.",
+      "applyNow": "Postuler maintenant",
+      "discover": "Découvrir le projet",
+      "keyPoints": "À retenir",
+      "benefits": {
+        "b1": {
+          "title": "Impact académique",
+          "desc": "Vos contributions améliorent la qualité des contenus pédagogiques."
+        },
+        "b2": {
+          "title": "Mentorat",
+          "desc": "Encadrement par des enseignants et experts du domaine."
+        },
+        "b3": {
+          "title": "Apprentissage continu",
+          "desc": "Technologies modernes, bonnes pratiques et retours du terrain."
+        }
+      },
+      "openingsTitle": "Offres ouvertes",
+      "openings": {
+        "o1": {
+          "title": "Designer UX/UI",
+          "team": "Design",
+          "type": "Stage",
+          "location": "Yaoundé / hybride",
+          "summary": "Améliorer l'expérience des enseignants et des étudiants sur XCCM."
+        },
+        "o2": {
+          "title": "Développeur frontend",
+          "team": "Ingénierie",
+          "type": "Stage",
+          "location": "Yaoundé",
+          "summary": "Construire des interfaces modernes avec Next.js et Tailwind."
+        },
+        "o3": {
+          "title": "Coordinateur de contenu",
+          "team": "Pédagogie",
+          "type": "Temps partiel",
+          "location": "En ligne",
+          "summary": "Structurer les granules et accompagner les enseignants."
+        }
+      },
+      "apply": "Postuler",
+      "daily": {
+        "title": "Notre quotidien",
+        "text": "Une équipe pluridisciplinaire, une approche agile et une forte proximité avec les enseignants pour tester rapidement les nouvelles idées.",
+        "i1": {
+          "alt": "Atelier de travail",
+          "label": "Ateliers"
+        },
+        "i2": {
+          "alt": "Session pédagogique",
+          "label": "Pédagogie"
+        },
+        "i3": {
+          "alt": "Collaboration",
+          "label": "Collaboration"
+        }
+      },
+      "processTitle": "Processus de recrutement",
+      "process": {
+        "p1": "Candidature en ligne",
+        "p2": "Échange rapide",
+        "p3": "Mini cas pratique",
+        "p4": "Intégration chez XCCM"
+      },
+      "form": {
+        "title": "Candidature rapide",
+        "text": "Quelques informations pour démarrer. Nous revenons vers vous rapidement.",
+        "name": "Nom complet",
+        "email": "Adresse e-mail",
+        "role": "Rôle visé",
+        "location": "Localisation",
+        "message": "Message ou lien vers votre CV ou portfolio",
+        "submit": "Envoyer la candidature",
+        "sent": "Message envoyé. Merci pour votre candidature."
+      },
+      "aside": {
+        "team": "Équipe XCCM",
+        "teamText": "Rejoignez un collectif motivé par l'innovation pédagogique.",
+        "talk": "Parler à l'équipe",
+        "profiles": "Profils recherchés",
+        "profile1": "Design UX",
+        "profile2": "Développement frontend",
+        "profile3": "Pédagogie",
+        "culture": "Culture d'équipe",
+        "cultureText": "Autonomie, retours rapides et partage des bonnes pratiques.",
+        "more": "En savoir plus"
+      }
     }
   },
   "studentCourses": {
@@ -1964,7 +2828,8 @@
       "item1": "Une fois l'exercice commencé, vous devrez aller jusqu'au bout pour que vos réponses soient enregistrées.",
       "item2": "Assurez-vous d'avoir une connexion stable avant de lancer le chronomètre.",
       "item3": "Toute tentative de sortie de la page pourrait invalider votre session."
-    }
+    },
+    "studentDefault": "Étudiant"
   },
   "studentExercises": {
     "title": "Mes exercices",
@@ -2014,7 +2879,43 @@
     "showing": "Affichage de {count} exercice(s) sur {total}",
     "averageScore": "Score moyen",
     "openDeadlines": "échéances ouvertes",
-    "closedDeadlines": "échéances fermées"
+    "closedDeadlines": "échéances fermées",
+    "error": {
+      "loadError": "Impossible de charger vos exercices"
+    },
+    "page": {
+      "categoryFallback": "Formation",
+      "unknownAuthor": "Inconnu",
+      "enrollmentsError": "Impossible de charger vos inscriptions",
+      "fetchError": "Impossible de récupérer les exercices",
+      "courseFallback": "Cours #{id}",
+      "loadError": "Erreur de chargement des exercices",
+      "errorWithMessage": "Erreur : {message}",
+      "refreshed": "✅ Données actualisées",
+      "refreshError": "❌ Erreur lors de l'actualisation",
+      "unknownStatus": "Inconnu",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "noDate": "Non définie",
+      "invalidDate": "Date invalide",
+      "submissionsError": "Erreur de chargement des soumissions",
+      "loading": "Chargement de vos exercices...",
+      "unauthorized": "Accès non autorisé",
+      "mustLogin": "Vous devez être connecté pour accéder à cette page.",
+      "login": "Se connecter",
+      "subtitle": "Suivez votre progression sur {total, plural, one {# exercice} other {# exercices}}",
+      "subtitleCourses": " dans {count, plural, one {# cours approuvé} other {# cours approuvés}}",
+      "noneAvailable": "Aucun exercice disponible",
+      "noneInCourses": "Aucun exercice n'est disponible dans vos cours approuvés.",
+      "noDescription": "Aucune description",
+      "points": "{count} points",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "pending": "En attente",
+      "continue": "Continuer",
+      "showing": "Affichage de <b>{count}</b> {count, plural, one {exercice} other {exercices}} sur <b>{total}</b>",
+      "averageScore": "Score moyen :",
+      "deadlines": "<g>{open}</g> échéances ouvertes • <r>{closed}</r> échéances fermées",
+      "statsAfterGrading": "Les statistiques sont disponibles après notation"
+    }
   },
   "studentProfile": {
     "title": "Mon Profil Étudiant",
@@ -2033,7 +2934,7 @@
       "passable": "Passable",
       "poor": "Faible"
     },
-    "studentId": "No. Étudiant",
+    "studentId": "N° étudiant",
     "firstNamePlaceholder": "Prénom",
     "lastNamePlaceholder": "Nom",
     "specialization": "Spécialisation",
@@ -2109,7 +3010,10 @@
     "retry": "Réessayer",
     "downloadSuccess": "Soumission téléchargée",
     "questionLabel": "Question {id}",
-    "exerciseLabel": "Exercice"
+    "exerciseLabel": "Exercice",
+    "notAvailable": "Non disponible",
+    "invalidDate": "Date invalide",
+    "answerId": "ID : {id}"
   },
   "studentDashboard": {
     "welcome": "Bienvenue {name} !",
@@ -2152,7 +3056,13 @@
       "title": "Actions rapides",
       "viewAll": "Voir tous les exercices",
       "startExercise": "Commencer un exercice"
-    }
+    },
+    "errors": {
+      "loadData": "Erreur lors du chargement des données",
+      "loadEnrollments": "Impossible de charger vos inscriptions",
+      "loadExercises": "Impossible de charger les exercices en attente"
+    },
+    "defaultLevel": "Étudiant"
   },
   "adminDashboard": {
     "profile": {
@@ -2275,8 +3185,45 @@
         "registrationDate": "Inscrit le"
       },
       "placeholders": {
-        "email": "admin@exemple.com"
-      }
+        "email": "admin@exemple.com",
+        "firstName": "Jean",
+        "lastName": "Dupont"
+      },
+      "errors": {
+        "noResponse": "Aucune réponse du serveur",
+        "cannotConnect": "Impossible de se connecter au serveur",
+        "server": "Erreur serveur : {status} - {data}",
+        "noReply": "Pas de réponse du serveur. Vérifiez votre connexion.",
+        "generic": "Erreur : {message}",
+        "loadFailed": "Impossible de charger les administrateurs",
+        "deleteFailed": "Erreur lors de la suppression",
+        "mismatch": "Les mots de passe ne correspondent pas",
+        "createFailed": "Erreur lors de la création"
+      },
+      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet administrateur ?",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "deleted": "Administrateur supprimé avec succès",
+      "created": "Administrateur ajouté avec succès",
+      "title": "Administrateurs",
+      "loading": "Chargement...",
+      "count": "{count, plural, one {# administrateur} other {# administrateurs}}",
+      "add": "Ajouter",
+      "searchPlaceholder": "Rechercher un administrateur...",
+      "colName": "Nom",
+      "colEmail": "E-mail",
+      "colActions": "Actions",
+      "loadingList": "Chargement des administrateurs...",
+      "loadError": "Erreur de chargement",
+      "retry": "Réessayer",
+      "noneInSystem": "Aucun administrateur trouvé dans le système",
+      "noMatch": "Aucun résultat correspondant à votre recherche",
+      "createFirst": "Créez votre premier administrateur",
+      "create": "Créer un administrateur",
+      "close": "Fermer",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "initializing": "Initialisation des administrateurs..."
     },
     "teachers": {
       "title": "Gestion des Enseignants",
@@ -2372,6 +3319,76 @@
         "deleteSuccess": "Cours supprimé avec succès",
         "deleteError": "Erreur lors de la suppression sur le serveur"
       }
+    },
+    "overview": {
+      "users": "Utilisateurs",
+      "totalUsers": "Utilisateurs au total",
+      "totalStudents": "Étudiants",
+      "totalTeachers": "Enseignants",
+      "courses": "Cours",
+      "totalCourses": "Cours au total",
+      "activeCourses": "Cours actifs",
+      "activeSub": "Publiés et disponibles",
+      "drafts": "Brouillons",
+      "draftsSub": "En cours de création",
+      "archived": "Archivés",
+      "archivedSub": "Non disponibles",
+      "enrollments": "Inscriptions",
+      "totalEnrollments": "Inscriptions au total",
+      "pending": "En attente",
+      "pendingSub": "À valider",
+      "approved": "Approuvées",
+      "approvedSub": "Validées",
+      "rejected": "Rejetées",
+      "rejectedSub": "Refusées",
+      "quickActions": "Actions rapides",
+      "addStudent": "Ajouter un étudiant",
+      "addTeacher": "Ajouter un enseignant",
+      "helpTitle": "Besoin d'aide ?",
+      "helpBody": "En tant qu'administrateur, vous avez accès à tous les outils de gestion des utilisateurs et des cours. Vous pouvez supprimer des comptes, modérer le contenu et consulter les statistiques en temps réel.",
+      "guide": "Consulter le guide"
+    },
+    "enrollments": {
+      "fetchError": "Erreur lors de la récupération des inscriptions",
+      "approveConfirm": "Approuver cette inscription ?",
+      "rejectConfirm": "Rejeter cette inscription ?",
+      "cancel": "Annuler",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "approved": "Inscription approuvée",
+      "approveError": "Erreur lors de l'approbation",
+      "rejected": "Inscription rejetée",
+      "rejectError": "Erreur lors du rejet",
+      "status": {
+        "PENDING": "En attente",
+        "APPROVED": "Approuvée",
+        "REJECTED": "Rejetée"
+      },
+      "title": "Gestion des inscriptions",
+      "subtitle": "Gérer les demandes d'inscription aux cours.",
+      "statTotal": "Inscriptions au total",
+      "statTotalSub": "Toutes les demandes",
+      "statPending": "En attente",
+      "statPendingSub": "À valider",
+      "statApproved": "Approuvées",
+      "statApprovedSub": "Validées",
+      "statRejected": "Rejetées",
+      "statRejectedSub": "Refusées",
+      "searchPlaceholder": "Rechercher un étudiant ou un cours...",
+      "filter": {
+        "ALL": "Toutes",
+        "PENDING": "En attente",
+        "APPROVED": "Approuvées",
+        "REJECTED": "Rejetées"
+      },
+      "none": "Aucune inscription trouvée",
+      "colStudent": "Étudiant",
+      "colCourse": "Cours",
+      "colDate": "Date",
+      "colStatus": "Statut",
+      "unknownStudent": "Étudiant inconnu",
+      "unknownCourse": "Cours inconnu",
+      "notAvailable": "N/D"
     }
   },
   "teacherDashboard": {
@@ -2417,7 +3434,7 @@
       "compositions": "Cours",
       "classesDescription": "Consultez et scindez vos cours en créant différentes classes.",
       "whatIsAClassTitle": "Qu'est-ce qu'une classe ?",
-      "whatIsAClassDescription": "Une classe est un groupe d'etudiants rattache a un ou plusieurs cours. Elle vous permet d'organiser vos enseignements, suivre les inscriptions et gerer les exercices par promotion.",
+      "whatIsAClassDescription": "Une classe est un groupe d'étudiants rattaché à un ou plusieurs cours. Elle vous permet d'organiser vos enseignements, suivre les inscriptions et gérer les exercices par promotion.",
       "compositionsDescription": "Gérez vos cours et supports de cours structurés.",
       "myClassesTitle": "Mes Classes de Cours",
       "myCompositionsTitle": "Mes Cours",
@@ -2571,7 +3588,26 @@
       "closed": "Fermée",
       "archived": "Archivée",
       "draft": "Brouillon",
-      "totalSummary": "Total : {count} {type} • {exercises} exercices • {students} étudiants"
+      "totalSummary": "Total : {count} {type} • {exercises} exercices • {students} étudiants",
+      "courseStatus": {
+        "open": "Publié",
+        "closed": "Brouillon",
+        "archived": "Archivé"
+      },
+      "deleteCourseTitle": "Supprimer le cours",
+      "deleteCourseMessage": "Voulez-vous vraiment supprimer ce cours ? Cette action est irréversible.",
+      "defaultTitle": "Mes classes de cours",
+      "create": "Créer",
+      "participantsLabel": "{count, plural, one {participant} other {participants}}",
+      "statusLabel": "Statut",
+      "assignToClass": "Affecter à une classe",
+      "viewComments": "Voir les commentaires des participants",
+      "classForum": "Forum de la classe",
+      "total": "Total : {count, plural, one {# {kind}} other {# {kinds}}} • {exercises, plural, one {# exercice} other {# exercices}} • {students, plural, one {# étudiant} other {# étudiants}}",
+      "kindCourse": "cours",
+      "kindCourses": "cours",
+      "kindClass": "classe",
+      "kindClasses": "classes"
     },
     "profileCard": {
       "title": "Profil de l'enseignant",
@@ -2958,7 +3994,304 @@
         "movedFrom": "venu de « {title} »",
         "movedTo": "déplacé dans « {title} »"
       }
-    }
+    },
+    "exerciseUpdate": {
+      "validation": {
+        "titleRequired": "Le titre est requis",
+        "addQuestion": "Ajoutez au moins une question",
+        "textRequired": "Question {number} : l'énoncé est requis",
+        "pointsPositive": "Question {number} : les points doivent être positifs",
+        "twoOptions": "Question {number} : au moins 2 options sont requises",
+        "optionEmpty": "Question {number} : l'option {option} ne peut pas être vide",
+        "totalTooHigh": "Le total des points ({total}) dépasse le score maximum ({max})",
+        "maxScoreWarning": "Attention : changer le score maximum affectera les notes existantes"
+      },
+      "toast": {
+        "atLeastOneQuestion": "Un exercice doit avoir au moins une question",
+        "atLeastTwoOptions": "Une question à choix multiple doit avoir au moins 2 options",
+        "missingData": "Données d'exercice manquantes",
+        "fixErrors": "Veuillez corriger les erreurs avant de sauvegarder",
+        "updated": "Exercice mis à jour",
+        "updateError": "Erreur lors de la mise à jour",
+        "saveError": "Erreur : {message}",
+        "unknownSaveError": "erreur inconnue lors de la sauvegarde",
+        "reset": "Modifications réinitialisées"
+      },
+      "confirmCancel": "Vous avez des modifications non enregistrées. Voulez-vous vraiment annuler ?",
+      "notSet": "Non définie",
+      "invalidDate": "Date invalide",
+      "types": {
+        "text": "Texte libre",
+        "multipleChoice": "Choix multiple",
+        "code": "Code"
+      },
+      "loading": "Chargement de l'exercice...",
+      "notFoundTitle": "Exercice non trouvé",
+      "notFoundDescription": "L'exercice demandé n'existe pas ou vous n'y avez pas accès.",
+      "retry": "Réessayer",
+      "backToClass": "Retour à la classe",
+      "breadcrumbs": {
+        "dashboard": "Tableau de bord",
+        "exercises": "Exercices",
+        "edit": "Édition"
+      },
+      "classFallback": "Classe n° {id}",
+      "backToExercise": "Retour à l'exercice",
+      "reset": "Réinitialiser",
+      "preview": "Aperçu",
+      "editingBadge": "Édition d'exercice",
+      "title": "Modifier l'exercice",
+      "statusPublished": "Publié",
+      "statusClosed": "Fermé",
+      "status": "Statut",
+      "dueDate": "Échéance",
+      "submissions": "Soumissions",
+      "submissionCount": "{count, plural, =0 {aucune soumission} one {# soumission} other {# soumissions}}",
+      "gradedWarningTitle": "⚠️ Attention : exercice déjà noté",
+      "gradedWarningText": "Cet exercice a déjà été soumis par {count, plural, one {# étudiant} other {# étudiants}}. Les modifications peuvent affecter les notes existantes : soyez prudent.",
+      "validationErrors": "Erreurs de validation ({count})",
+      "validationOk": "✅ Validation réussie",
+      "validationOkText": "Toutes les validations sont passées. Vous pouvez sauvegarder vos modifications.",
+      "editorTitle": "Éditeur d'exercice",
+      "editorSubtitle": "Modifiez le contenu de votre exercice",
+      "pointsRatio": "{total}/{max} points",
+      "unsaved": "Modifications non sauvegardées",
+      "generalInfo": "Informations générales",
+      "fields": {
+        "title": "Titre de l'exercice *",
+        "titlePlaceholder": "Ex. : Introduction à la programmation",
+        "maxScore": "Score maximum *",
+        "description": "Description",
+        "descriptionPlaceholder": "Décrivez l'objectif de l'exercice...",
+        "dueDate": "Date d'échéance (optionnelle)",
+        "questionText": "Énoncé de la question *",
+        "questionPlaceholder": "Posez votre question ici...",
+        "questionType": "Type de question",
+        "options": "Options de réponse *",
+        "correctAnswer": "Réponse correcte (optionnelle)",
+        "correctAnswerPlaceholder": "Sélectionnez la réponse correcte",
+        "explanation": "Explication (optionnelle)",
+        "explanationPlaceholder": "Expliquez la réponse ou donnez des indices..."
+      },
+      "questionsTitle": "Questions ({count})",
+      "questionsSubtitle": "Organisez et configurez les questions de l'exercice",
+      "addQuestion": "Ajouter une question",
+      "noQuestions": "Aucune question",
+      "noQuestionsHint": "Commencez par ajouter votre première question",
+      "pointsLabel": "Points :",
+      "deleteQuestion": "Supprimer la question",
+      "addOption": "+ Ajouter une option",
+      "deleteOption": "Supprimer l'option",
+      "addNewQuestion": "Ajouter une nouvelle question",
+      "cancel": "Annuler",
+      "saving": "Enregistrement...",
+      "save": "Enregistrer les modifications",
+      "notes": {
+        "title": "Notes importantes",
+        "realtimeTitle": "Validation en temps réel",
+        "realtimeBadge": "Automatique",
+        "realtimeText": "Les erreurs sont détectées automatiquement. Le bouton d'enregistrement s'active uniquement lorsque toutes les validations sont passées.",
+        "gradedTitle": "Exercices déjà notés",
+        "gradedBadge": "Attention",
+        "gradedText": "Si cet exercice a déjà été noté, modifiez les questions avec précaution pour ne pas invalider les scores existants.",
+        "publishTitle": "Publication automatique",
+        "publishBadge": "Immédiat",
+        "publishText": "Tous les exercices sont automatiquement publiés. Les modifications prennent effet immédiatement après enregistrement."
+      },
+      "createdOn": "Créé le :",
+      "updatedOn": "Modifié le :",
+      "id": "ID : {id}"
+    },
+    "classExercises": {
+      "classFallback": "Classe #{id}",
+      "loading": "Chargement...",
+      "loginRequired": "Veuillez vous connecter",
+      "classNotFound": "Classe non trouvée",
+      "badUrl": "L'adresse de la page est incorrecte.",
+      "backToDashboard": "Retour au tableau de bord",
+      "classLoadError": "Impossible de charger les informations de la classe",
+      "exercisesLoadError": "Impossible de charger les exercices",
+      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer l'exercice « {title} » ?",
+      "deleted": "✅ Exercice supprimé avec succès",
+      "deleteError": "❌ Erreur lors de la suppression",
+      "duplicating": "Duplication en cours...",
+      "duplicated": "✅ Exercice dupliqué avec succès",
+      "duplicateError": "❌ Erreur lors de la duplication",
+      "noDate": "Non définie",
+      "invalidDate": "Date invalide",
+      "status": {
+        "unknown": "Inconnu",
+        "published": "Publié",
+        "draft": "Brouillon",
+        "closed": "Fermé",
+        "archived": "Archivé"
+      },
+      "loadingClass": "Chargement des informations de la classe...",
+      "breadcrumbDashboard": "Tableau de bord",
+      "breadcrumbExercises": "Exercices",
+      "noDescription": "Aucune description.",
+      "createdOn": "Créée le {date}",
+      "statTotal": "Exercices au total",
+      "statStudents": "Étudiants",
+      "statCourses": "Cours liés",
+      "statAverage": "Moyenne globale",
+      "searchPlaceholder": "Rechercher un exercice...",
+      "filterAll": "Tous les statuts",
+      "filterPublished": "Publiés",
+      "filterDraft": "Brouillons",
+      "filterClosed": "Fermés / archivés",
+      "resetFilters": "Réinitialiser les filtres",
+      "listTitle": "Exercices de la classe",
+      "listCount": "{count, plural, one {# exercice trouvé} other {# exercices trouvés}} provenant de {courses} cours.",
+      "addCourseFirst": "Ajoutez d'abord un cours à cette classe",
+      "createExercise": "Créer un exercice",
+      "createIn": "Créer un exercice dans {title}",
+      "newExercise": "Nouvel exercice",
+      "loadingExercises": "Chargement des exercices...",
+      "none": "Aucun exercice trouvé",
+      "noneNoCourse": "Ajoutez d'abord un cours à cette classe pour pouvoir y attacher des exercices.",
+      "noneYet": "Aucun exercice n'a été créé dans les cours de cette classe.",
+      "dueDate": "Échéance : {date}",
+      "points": "{count} points",
+      "submissions": "{count, plural, one {# soumission} other {# soumissions}}",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "duplicate": "Dupliquer",
+      "view": "Voir",
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    },
+    "exerciseSubmissions": {
+      "loginRequired": "Veuillez vous connecter",
+      "invalidParams": "Paramètres invalides",
+      "badUrl": "L'adresse de la page est incorrecte.",
+      "backToExercises": "Retour aux exercices",
+      "bulkPreparing": "Préparation de la notation en masse...",
+      "bulkReady": "Interface de notation en masse prête",
+      "exporting": "Génération de l'export {format}...",
+      "exported": "Export {format} généré avec succès",
+      "refreshed": "Données actualisées",
+      "loadingExercise": "Chargement de l'exercice...",
+      "notFound": "Exercice non trouvé",
+      "notFoundBody": "L'exercice demandé n'existe pas ou vous n'y avez pas accès.",
+      "retry": "Réessayer",
+      "backToClass": "Retour à la classe",
+      "breadcrumbDashboard": "Tableau de bord",
+      "breadcrumbExercises": "Exercices",
+      "classFallback": "Classe #{id}",
+      "breadcrumbSubmissions": "Soumissions",
+      "backToExercise": "Retour à l'exercice",
+      "refresh": "Actualiser",
+      "export": "Exporter",
+      "status": {
+        "published": "Publié",
+        "draft": "Brouillon",
+        "closed": "Fermé"
+      },
+      "points": "{count} points",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "createdOn": "Créé le {date}",
+      "dueDate": "Échéance : {date}",
+      "submissionCount": "{count, plural, one {# soumission} other {# soumissions}}",
+      "quickActions": "Actions rapides",
+      "bulkGrade": "Notation en masse",
+      "editExercise": "Modifier l'exercice",
+      "linkCopied": "Lien copié dans le presse-papiers",
+      "sharePage": "Partager cette page",
+      "statTotal": "Soumissions totales",
+      "statToGrade": "À corriger",
+      "statAverage": "Score moyen",
+      "statParticipation": "Taux de participation",
+      "searchStudent": "Rechercher un étudiant...",
+      "filterAll": "Toutes les soumissions",
+      "filterGraded": "Notées seulement",
+      "filterUngraded": "À noter seulement",
+      "sortDate": "Date de soumission",
+      "sortName": "Nom de l'étudiant",
+      "sortScore": "Score",
+      "sortOrder": "Inverser le tri",
+      "reset": "Réinitialiser",
+      "tableTitle": "Soumissions des étudiants",
+      "loadingSubmissions": "Chargement des soumissions...",
+      "none": "Aucune soumission trouvée",
+      "noneBody": "Aucun étudiant n'a encore soumis cet exercice.",
+      "backToClassDesc": "Revenir à la page principale de la classe",
+      "print": "Imprimer les résultats",
+      "printDesc": "Générer un PDF des scores",
+      "newExercise": "Créer un nouvel exercice",
+      "newExerciseDesc": "Pour la même classe",
+      "graded": "Soumission notée avec succès"
+    },
+    "profileDefaults": {
+      "notSpecified": "Non spécifiée",
+      "grade": "Enseignant",
+      "certification": "Enseignement"
+    },
+    "toasts": {
+      "untitledClass": "Classe sans titre",
+      "untitledCourse": "Cours sans titre",
+      "general": "Général",
+      "loadError": "Impossible de charger les données du tableau de bord",
+      "invalidId": "Identifiant invalide",
+      "classDeleted": "Classe supprimée",
+      "courseDeleted": "Cours supprimé",
+      "deleteError": "Erreur lors de la suppression",
+      "statusUpdated": "Statut mis à jour",
+      "statusError": "Erreur lors du changement de statut",
+      "courseStatusUpdated": "Statut du cours mis à jour",
+      "loginRequired": "Connexion requise",
+      "classCreated": "Classe créée",
+      "courseCreated": "Cours créé",
+      "createError": "Erreur lors de la création",
+      "courseFallback": "Cours {id}",
+      "invitationsError": "Impossible de charger vos invitations de collaboration."
+    },
+    "manageClassCourses": {
+      "loadError": "Erreur lors du chargement des cours",
+      "added": "Cours ajouté à la classe",
+      "addError": "Impossible d'ajouter le cours à la classe",
+      "removed": "Cours retiré de la classe",
+      "removeError": "Impossible de retirer ce cours",
+      "title": "Gestion des cours de la classe",
+      "close": "Fermer",
+      "className": "Classe : {name}",
+      "assigned": "Cours dans cette classe ({count})",
+      "noneAssigned": "Aucun cours n'a été ajouté à cette classe pour le moment.",
+      "published": "Publié",
+      "draft": "Brouillon",
+      "remove": "Retirer",
+      "add": "Ajouter",
+      "available": "Cours disponibles ({count})",
+      "noCourses": "Vous n'avez créé aucun cours. Veuillez en créer un d'abord.",
+      "allAssigned": "Tous vos cours sont déjà dans cette classe."
+    },
+    "assignToClass": {
+      "classFallback": "Classe #{id}",
+      "loadError": "Impossible de charger les classes",
+      "removed": "Cours retiré de « {name} »",
+      "assigned": "Cours affecté à « {name} »",
+      "error": "Erreur lors de l'opération",
+      "title": "Affecter à une classe",
+      "close": "Fermer",
+      "course": "Cours : <b>{title}</b>",
+      "noClass": "Vous n'avez pas encore créé de classe. Créez d'abord une classe dans l'onglet « Classes ».",
+      "alreadyAssigned": "Déjà affecté",
+      "remove": "Retirer",
+      "assign": "Affecter"
+    },
+    "courseComments": {
+      "loadError": "Impossible de charger les commentaires.",
+      "title": "Commentaires des participants",
+      "close": "Fermer",
+      "none": "Aucun commentaire pour ce cours.",
+      "count": "{count, plural, one {# commentaire} other {# commentaires}}",
+      "unknown": "Participant inconnu",
+      "edited": "modifié"
+    },
+    "pendingList": {
+      "studentFallback": "Étudiant #{id}",
+      "courseFallback": "Cours #{id}"
+    },
+    "errorLabel": "Erreur :"
   },
   "teacherProfile": {
     "notFoundTitle": "Enseignant non trouvé",
@@ -3107,5 +4440,344 @@
     "loadError": "Impossible de lire cette invitation. Réessayez plus tard.",
     "acceptError": "L'invitation n'a pas pu être acceptée.",
     "home": "Retour à l'accueil"
+  },
+  "blog": {
+    "badge": "Blog et guides",
+    "title": "Ressources pour enseigner autrement",
+    "subtitle": "Des articles, guides et listes de contrôle pour créer des contenus pédagogiques clairs et réutilisables avec XCCM.",
+    "stats": {
+      "articles": "{count} articles publiés",
+      "contributors": "{count} enseignants contributeurs",
+      "updated": "Dernière mise à jour : {date}"
+    },
+    "keyPoints": "À retenir",
+    "points": {
+      "guides": {
+        "title": "Guides opérationnels",
+        "desc": "Des pas-à-pas pour chaque étape de création de contenu."
+      },
+      "examples": {
+        "title": "Exemples concrets",
+        "desc": "Modèles réutilisables issus des cours ENSPY."
+      },
+      "watch": {
+        "title": "Veille pédagogique",
+        "desc": "Bonnes pratiques pour structurer, évaluer et publier."
+      }
+    },
+    "featured": "Article à la une",
+    "readTime": "{count} min",
+    "teamAuthor": "Équipe XCCM",
+    "readGuide": "Lire le guide",
+    "latest": "Derniers articles",
+    "seeAll": "Voir tout",
+    "read": "Lire",
+    "teachers": {
+      "title": "Espace enseignants",
+      "text": "Accédez aux guides rapides et à la bibliothèque de modèles.",
+      "button": "Explorer les ressources"
+    },
+    "categoriesTitle": "Catégories",
+    "categories": {
+      "guides": "Guides pratiques",
+      "pedagogy": "Pédagogie",
+      "export": "Export et formats",
+      "collaboration": "Collaboration",
+      "methodology": "Méthodologie"
+    },
+    "newsletter": {
+      "title": "Newsletter pédagogique",
+      "description": "Recevez un résumé mensuel des nouveaux guides et cas d'usage directement dans votre boîte mail."
+    },
+    "recommended": {
+      "title": "Guides recommandés",
+      "r1": "Exemples de granules par niveau",
+      "r2": "Liste de contrôle qualité des contenus",
+      "r3": "Optimiser un export PDF",
+      "r4": "Faire collaborer les étudiants",
+      "r5": "Rendre son cours accessible"
+    },
+    "figures": {
+      "title": "En chiffres",
+      "readers": "Lecteurs mensuels",
+      "courses": "Cours créés",
+      "granules": "Granules publiés",
+      "satisfaction": "Taux de satisfaction"
+    },
+    "cta": {
+      "title": "Prêt à créer votre premier cours ?",
+      "text": "Rejoignez notre communauté d'enseignants innovants et commencez à créer des contenus pédagogiques interactifs dès aujourd'hui.",
+      "editor": "Essayer l'éditeur",
+      "guides": "Voir tous les guides"
+    },
+    "back": "Retour aux guides",
+    "articles": {
+      "structurer-un-cours": {
+        "tag": "Guide",
+        "title": "Structurer un cours en granules pédagogiques",
+        "excerpt": "Un guide pratique pour transformer un contenu dense en modules clairs, réutilisables et faciles à partager.",
+        "s1": {
+          "title": "Pourquoi découper en granules",
+          "body": "Le découpage facilite la réutilisation, la mise à jour et la collaboration entre enseignants."
+        },
+        "s2": {
+          "title": "Structurer par objectifs",
+          "body": "Chaque granule doit répondre à un objectif pédagogique précis (définition, exemple, exercice)."
+        },
+        "s3": {
+          "title": "Valider la progression",
+          "body": "Organisez les granules en séquences courtes pour garantir une progression logique."
+        }
+      },
+      "bien-demarrer-xccm1": {
+        "tag": "Tutoriel",
+        "title": "Bien démarrer avec XCCM",
+        "excerpt": "Les bonnes pratiques pour créer vos premiers granules.",
+        "s1": {
+          "title": "Créer votre premier cours",
+          "body": "Commencez par définir le plan général et les premiers granules essentiels."
+        },
+        "s2": {
+          "title": "Organiser les ressources",
+          "body": "Ajoutez des exemples, exercices et documents pour enrichir chaque granule."
+        },
+        "s3": {
+          "title": "Publier efficacement",
+          "body": "Vérifiez les métadonnées et lancez un export pour validation."
+        }
+      },
+      "modeles-de-granules": {
+        "tag": "Guide",
+        "title": "Modèles de granules pour un cours de programmation",
+        "excerpt": "Exemples concrets pour structurer définitions, exemples et exercices.",
+        "s1": {
+          "title": "Granule définition",
+          "body": "Un format court avec un terme, une définition et un exemple minimal."
+        },
+        "s2": {
+          "title": "Granule exercice",
+          "body": "Des exercices progressifs avec objectifs et correction."
+        },
+        "s3": {
+          "title": "Granule ressource",
+          "body": "Liens, vidéos ou documents associés au sujet."
+        }
+      },
+      "collaborer-enseignants": {
+        "tag": "Collaboration",
+        "title": "Collaborer entre enseignants sur XCCM",
+        "excerpt": "Synchroniser vos contenus et versionner les ressources pédagogiques.",
+        "s1": {
+          "title": "Partage et rôles",
+          "body": "Définissez les rôles pour valider les contributions avant publication."
+        },
+        "s2": {
+          "title": "Versionner les granules",
+          "body": "Gardez l'historique des changements pour chaque module."
+        },
+        "s3": {
+          "title": "Aligner les pratiques",
+          "body": "Mettez en place un guide commun pour assurer la cohérence."
+        }
+      },
+      "checklist-publication": {
+        "tag": "Liste de contrôle",
+        "title": "Publier un cours : liste de contrôle rapide",
+        "excerpt": "Les étapes essentielles avant la mise en ligne.",
+        "s1": {
+          "title": "Vérifier les objectifs",
+          "body": "Assurez-vous que chaque granule correspond à un objectif clair."
+        },
+        "s2": {
+          "title": "Relire les contenus",
+          "body": "Contrôlez l'orthographe, les exemples et les liens."
+        },
+        "s3": {
+          "title": "Tester l'export",
+          "body": "Générez un PDF pour valider la mise en page."
+        }
+      },
+      "choisir-format-export": {
+        "tag": "Ressources",
+        "title": "Choisir le format d'export (PDF, Word, Web)",
+        "excerpt": "Conseils pour adapter vos ressources aux besoins des étudiants.",
+        "s1": {
+          "title": "PDF pour la lecture",
+          "body": "Idéal pour la diffusion rapide et la consultation hors ligne."
+        },
+        "s2": {
+          "title": "Word pour modifier",
+          "body": "Utile pour les corrections ou réutilisations locales."
+        },
+        "s3": {
+          "title": "Web pour interagir",
+          "body": "Pratique pour naviguer entre granules et ressources."
+        }
+      },
+      "evaluer-comprehension": {
+        "tag": "Pédagogie",
+        "title": "Évaluer la compréhension avec des granules",
+        "excerpt": "Idées d'exercices courts et progressifs pour mesurer les acquis.",
+        "s1": {
+          "title": "Micro-évaluations",
+          "body": "Intégrez des questions rapides après chaque granule."
+        },
+        "s2": {
+          "title": "Autoévaluation",
+          "body": "Proposez des corrigés pour permettre l'autocorrection."
+        },
+        "s3": {
+          "title": "Suivi des progrès",
+          "body": "Analysez les résultats pour adapter le cours."
+        }
+      }
+    }
+  },
+  "adminLogin": {
+    "emailRequired": "L'e-mail est requis",
+    "emailInvalid": "L'e-mail n'est pas valide",
+    "passwordRequired": "Le mot de passe est requis",
+    "success": "Connexion administrateur réussie !",
+    "genericError": "Une erreur est survenue. Veuillez réessayer.",
+    "badCredentials": "E-mail ou mot de passe incorrect",
+    "forbidden": "Accès refusé",
+    "serverError": "Erreur interne du serveur (500)",
+    "title": "Espace administrateur",
+    "subtitle": "Gérez votre plateforme en toute sécurité",
+    "emailPlaceholder": "E-mail administrateur",
+    "passwordPlaceholder": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "submitting": "Connexion en cours...",
+    "submit": "Se connecter",
+    "hint": "Un compte administrateur est créé par un autre administrateur, depuis la page Administrateurs."
+  },
+  "exerciseToasts": {
+    "fetched": "Exercice récupéré avec succès",
+    "notFound": "Exercice non trouvé",
+    "fetchError": "Erreur lors de la récupération",
+    "idRequired": "ID d'exercice requis",
+    "sourceIdRequired": "ID d'exercice source requis",
+    "updated": "✅ Exercice mis à jour avec succès",
+    "updateError": "Erreur lors de la mise à jour",
+    "deleted": "✅ Exercice supprimé avec succès",
+    "deleteError": "Erreur lors de la suppression",
+    "published": "✅ Exercice publié avec succès",
+    "publishError": "Erreur lors de la publication",
+    "closed": "✅ Exercice fermé avec succès",
+    "closeError": "Erreur lors de la fermeture",
+    "archived": "✅ Exercice archivé avec succès",
+    "archiveError": "Erreur lors de l'archivage",
+    "duplicated": "✅ Exercice dupliqué avec succès",
+    "duplicateError": "Erreur lors de la duplication",
+    "created": "✅ Exercice créé avec succès",
+    "createError": "Erreur lors de la création",
+    "submissionsFetched": "Soumissions récupérées avec succès",
+    "submissionsError": "Erreur lors de la récupération des soumissions",
+    "graded": "✅ Soumission notée avec succès",
+    "gradeError": "Erreur lors de la notation",
+    "statsError": "Erreur lors de la récupération des statistiques",
+    "submissionNotFound": "Soumission non trouvée",
+    "submissionError": "Erreur lors de la récupération de la soumission",
+    "checkError": "Erreur de vérification",
+    "submitted": "✅ Exercice soumis avec succès",
+    "submitError": "Erreur lors de la soumission",
+    "alreadyPublished": "✅ L'exercice est publié (tous les exercices sont publiés par défaut)",
+    "info": "❌ Message d'information : {message}",
+    "exercisesError": "Erreur lors de la récupération des exercices",
+    "unknown": "Erreur inconnue",
+    "deadlinePassed": "La date d'échéance est dépassée",
+    "alreadySubmitted": "Vous avez déjà soumis cet exercice"
+  },
+  "courseComments": {
+    "added": "Commentaire ajouté",
+    "addError": "Échec de l'ajout du commentaire",
+    "replyAdded": "Réponse ajoutée",
+    "replyError": "Échec de l'ajout de la réponse",
+    "confirmDelete": "Voulez-vous vraiment supprimer ce commentaire ?",
+    "deleted": "Commentaire supprimé",
+    "deleteError": "Échec de la suppression",
+    "updated": "Commentaire modifié",
+    "updateError": "Échec de la modification",
+    "unknownUser": "Utilisateur inconnu",
+    "edited": "modifié",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "replyPlaceholder": "Écrire une réponse...",
+    "title": "Commentaires ({count})",
+    "addPlaceholder": "Ajouter un commentaire...",
+    "loginPrompt": "Connectez-vous pour participer à la discussion.",
+    "empty": "Soyez le premier à commenter ce cours !"
+  },
+  "smartNotes": {
+    "notesFor": "Notes pour : {title}",
+    "docTitle": "Mes notes de cours",
+    "docCourse": "Cours : {title}",
+    "cleared": "Notes effacées",
+    "clearTitle": "Effacer les notes",
+    "clearMessage": "Voulez-vous vraiment effacer toutes vos notes pour ce cours ? Cette action est irréversible.",
+    "clearAll": "Effacer tout",
+    "notepad": "Bloc-notes",
+    "title": "Mes réflexions",
+    "downloadText": "Télécharger en texte",
+    "placeholder": "Vos idées, sources, rappels...",
+    "autoSaved": "Auto-sauvé à {time}"
+  },
+  "calendar": {
+    "today": "Aujourd'hui",
+    "manage": "Gérer vos événements",
+    "newEvent": "Nouvel événement...",
+    "noEvents": "Aucun événement pour ce jour.",
+    "disable": "Désactiver",
+    "enable": "Activer",
+    "close": "Fermer"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Oups ! Cette page n'existe pas ou n'est pas encore disponible.",
+    "backHome": "Retour à l'accueil",
+    "rights": "Tous droits réservés."
+  },
+  "aiGeneration": {
+    "httpError": "Erreur HTTP {status}",
+    "inProgress": "Génération en cours...",
+    "done": "Cours généré en {seconds} s",
+    "incomplete": "La génération est terminée mais le résultat est incomplet.",
+    "failed": "La génération IA a échoué.",
+    "connectionError": "Erreur de connexion",
+    "queued": "Tâche de génération créée.",
+    "resume": "Reprise du suivi de la génération en cours...",
+    "notifier": {
+      "success": "Cours généré avec succès",
+      "successHint": "Cliquez pour voir et insérer le cours",
+      "failure": "Échec de la génération IA",
+      "failureHint": "Cliquez pour voir les détails",
+      "running": "Génération IA en cours",
+      "view": "Voir"
+    },
+    "continuesInBackground": "La génération continue en arrière-plan. Vous pouvez revenir dans l'éditeur à tout moment."
+  },
+  "imageUploader": {
+    "placeholder": "Cliquez ou glissez une image ici",
+    "invalidFile": "Fichier invalide",
+    "notSaved": "L'image n'a pas été enregistrée",
+    "uploading": "Envoi en cours...",
+    "formats": "JPG, PNG, WEBP, GIF, AVIF (5 Mo au plus)",
+    "ready": "Image prête",
+    "saved": "Image enregistrée",
+    "errors": {
+      "format": "Format non accepté : JPEG, PNG, WebP, GIF ou AVIF",
+      "tooBig": "L'image est trop grosse : 5 Mo au plus",
+      "notSaved": "L'image n'a pas été enregistrée",
+      "unreadable": "L'image n'a pas pu être lue"
+    }
+  },
+  "courseLoading": {
+    "libraryNetwork": "Impossible de charger la bibliothèque. Vérifiez votre connexion internet ou réessayez plus tard.",
+    "coursesError": "Impossible de charger les cours depuis le serveur.",
+    "notFound": "Cours introuvable",
+    "courseError": "Impossible de charger le cours"
   }
 }

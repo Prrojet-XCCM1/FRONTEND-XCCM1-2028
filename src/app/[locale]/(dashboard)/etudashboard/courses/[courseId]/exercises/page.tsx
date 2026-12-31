@@ -18,7 +18,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface User {
   id: string;
@@ -42,6 +42,8 @@ interface CourseInfo {
 
 export default function CourseExercisesPage() {
   const t = useTranslations('courseExercises');
+  const locale = useLocale();
+  const tCommon = useTranslations('common');
   const params = useParams();
   const router = useRouter();
   const courseId = parseInt(params?.courseId as string);
@@ -331,7 +333,7 @@ export default function CourseExercisesPage() {
                     onClick={() => refetch()}
                     className="mt-3 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                   >
-                    {t('common.retry')}
+                    {tCommon('retry')}
                   </button>
                 </div>
               </div>
@@ -401,7 +403,7 @@ export default function CourseExercisesPage() {
                             <div className={`flex items-center gap-2 ${isDue ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
                               <Calendar className="w-4 h-4" />
                               <span>
-                                {isDue ? t('dueDate.passed') : t('dueDate.label')}: {new Date(exercise.dueDate).toLocaleDateString('fr-FR')}
+                                {isDue ? t('dueDate.passed') : t('dueDate.label')}: {new Date(exercise.dueDate).toLocaleDateString(locale)}
                               </span>
                             </div>
                           )}

@@ -216,7 +216,19 @@ export const sendRequest = async (
 
     onCancel(() => controller.abort());
 
-    return await fetch(url, request);
+    try {
+        return await fetch(url, request);
+    } catch (e) {
+        // Serveur injoignable : le navigateur dit « Failed to fetch », en anglais, que la page affiche telle quelle.
+        // Une TypeError reste une TypeError (les pages la reconnaissent comme une erreur réseau), dans la langue de la page.
+        if (e instanceof TypeError) {
+            const anglais = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+            throw new TypeError(anglais
+                ? 'The server cannot be reached. Check your connection and try again.'
+                : 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.');
+        }
+        throw e;
+    }
 };
 
 export const getResponseHeader = (response: Response, responseHeader?: string): string | undefined => {

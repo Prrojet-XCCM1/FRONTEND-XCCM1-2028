@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import './tiptap-editor.css';
 
 import React, { useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useEditor, EditorContent, useEditorState } from '@tiptap/react';
 import Color from '@tiptap/extension-color';
 import TextStyle from '@tiptap/extension-text-style';
@@ -91,12 +92,6 @@ const fontOptions = [
   { value: 'Verdana', label: 'Verdana' },
   { value: 'Trebuchet MS', label: 'Trebuchet MS' },
   { value: 'Comic Sans MS', label: 'Comic Sans MS' },
-];
-
-const headingOptions = [
-  { value: 'paragraph', label: 'Normal Text', color: '#000000' },
-  // Les six niveaux du cours, du plus haut au plus bas
-  ...ELEMENTS.map(type => ({ value: type, label: LIBELLES[type], color: COULEURS[type] })),
 ];
 
 const nodeTypeFrench: Record<string, string> = {
@@ -251,6 +246,13 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
   children,
   onDepotBibliotheque,
 }, ref) => {
+  const t = useTranslations('editor.mainToolbar');
+  const tNiv = useTranslations('editor.niveaux');
+  const headingOptions = [
+    { value: 'paragraph', label: t('normalText'), color: '#000000' },
+    // Les six niveaux du cours, du plus haut au plus bas
+    ...ELEMENTS.map(type => ({ value: type, label: tNiv(type), color: COULEURS[type] })),
+  ];
   const [zoom, setZoom] = useState(100);
   // L'éditeur est créé une fois : le dépôt lit toujours la dernière fonction reçue
   const depotRef = useRef(onDepotBibliotheque);
@@ -443,11 +445,11 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
           return fin === null;
         });
         const position = fin ?? editor.state.doc.content.size;
-        const node = editor.state.schema.nodeFromJSON(elementNeuf(type));
+        const node = editor.state.schema.nodeFromJSON(elementNeuf(type, undefined, (n) => tNiv(n)));
         try {
           editor.view.dispatch(editor.state.tr.insert(position, node).scrollIntoView());
         } catch {
-          toast.error(`Un élément ${LIBELLES[type].toLowerCase()} ne peut pas aller ici`);
+          toast.error(t('cannotGoHere', { type: tNiv(type).toLowerCase() }));
         }
         return;
       }
@@ -684,12 +686,12 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
     }
 
     if (!finalAttrs.title && type !== 'heading') {
-      finalAttrs.title = nodeTypeFrench[type] || 'Sans titre';
+      finalAttrs.title = type in LIBELLES ? tNiv(type as TypeElement) : (nodeTypeFrench[type] || t('untitled'));
     }
 
     // Un élément neuf est rempli jusqu'à la notion, pour qu'on puisse y écrire tout de suite
     const node = (ELEMENTS as readonly string[]).includes(type)
-      ? schema.nodeFromJSON({ ...elementNeuf(type as TypeElement, finalAttrs.title), attrs: finalAttrs })
+      ? schema.nodeFromJSON({ ...elementNeuf(type as TypeElement, finalAttrs.title, (n) => tNiv(n)), attrs: finalAttrs })
       : nodeType.createAndFill(finalAttrs);
     if (!node) return;
 
@@ -929,7 +931,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
           const parsedVal = !isNaN(Number(val)) ? parseInt(val) : val;
           handleChange(parsedVal);
         }}
-        className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm"
+        className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm dark:text-gray-100!"
         style={{ color: currentOption.color }}
       >
         {headingOptions.map(option => (
@@ -937,6 +939,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
             key={option.value}
             value={option.value}
             style={{ color: option.color }}
+            className="dark:text-gray-100!"
           >
             {option.label}
           </option>
@@ -958,9 +961,9 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
           }
         }}
         className="px-3 py-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm w-32"
-        title="Font Family"
+        title={t('fontFamily')}
       >
-        <option value="">Default Font</option>
+        <option value="">{t('defaultFont')}</option>
         {fontOptions.map(option => (
           <option key={option.value} value={option.value} style={{ fontFamily: option.value }}>
             {option.label}
@@ -985,7 +988,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
             {/* Text Formatting */}
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleBold().run()}
-              title="Bold (Ctrl + B)"
+              title={t('bold')}
               isActive={editorState?.isBold}
             >
               <strong>B</strong>
@@ -993,7 +996,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleItalic().run()}
-              title="Italic (Ctrl + I)"
+              title={t('italic')}
               isActive={editorState?.isItalic}
             >
               <em>I</em>
@@ -1001,7 +1004,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleUnderline().run()}
-              title="Underline (Ctrl + U)"
+              title={t('underline')}
               isActive={editorState?.isUnderline}
             >
               <FaUnderline />
@@ -1009,7 +1012,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleStrike().run()}
-              title="Strikethrough (Ctrl + Shift + X)"
+              title={t('strike')}
               isActive={editorState?.isStrike}
             >
               <FaStrikethrough />
@@ -1017,7 +1020,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().clearNodes().unsetAllMarks().run()}
-              title="Clear Formatting"
+              title={t('clearFormatting')}
               isActive={false}
             >
               <FaRemoveFormat />
@@ -1027,7 +1030,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             {/* Text Color */}
             <div className="flex items-center">
-              <label className="cursor-pointer p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded flex items-center justify-center text-gray-700 dark:text-gray-300" title="Text Color">
+              <label className="cursor-pointer p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded flex items-center justify-center text-gray-700 dark:text-gray-300" title={t('textColor')}>
                 <FaFont className="mr-1" />
                 <input
                   type="color"
@@ -1041,7 +1044,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             {/* Highlight Color */}
             <div className="flex items-center">
-              <label className="cursor-pointer p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded flex items-center justify-center text-gray-700 dark:text-gray-300" title="Highlight Color">
+              <label className="cursor-pointer p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded flex items-center justify-center text-gray-700 dark:text-gray-300" title={t('highlightColor')}>
                 <FaHighlighter className="mr-1" />
                 <input
                   type="color"
@@ -1067,7 +1070,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => imageInputRef.current?.click()}
-              title="Insert Image"
+              title={t('insertImage')}
               isActive={false}
             >
               <FaImage />
@@ -1075,23 +1078,23 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().setMath().run()}
-              title="Insérer Équation (Math)"
+              title={t('insertEquation')}
               isActive={editor?.isActive('math')}
             >
               <div className="flex items-center gap-1">
                 <Sigma size={16} />
-                <span className="text-xs font-bold hidden xl:inline">Équation</span>
+                <span className="text-xs font-bold hidden xl:inline">{t('equation')}</span>
               </div>
             </ToolbarButton>
 
             <ToolbarButton
               onClick={() => setShowQuickExerciseModal(true)}
-              title="Créer un Exercice Rapide"
+              title={t('quickExercise')}
               isActive={false}
             >
               <div className="flex items-center gap-1">
                 <FaListOl size={16} />
-                <span className="text-xs font-bold hidden xl:inline">Exercice</span>
+                <span className="text-xs font-bold hidden xl:inline">{t('exercise')}</span>
               </div>
             </ToolbarButton>
 
@@ -1101,7 +1104,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
                 setLinkUrl(previousUrl || '');
                 setShowLinkModal(true);
               }}
-              title="Insert Link"
+              title={t('insertLink')}
               isActive={editorState?.isLink}
             >
               <FaLink />
@@ -1110,7 +1113,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
             {editor?.isActive('link') && (
               <ToolbarButton
                 onClick={() => editor?.chain().focus().unsetLink().run()}
-                title="Remove Link"
+                title={t('removeLink')}
                 isActive={false}
               >
                 <FaUnlink />
@@ -1122,7 +1125,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
             {/* Text Alignment */}
             <ToolbarButton
               onClick={() => editor?.chain().focus().setTextAlign('left').run()}
-              title="Align Left"
+              title={t('alignLeft')}
               isActive={editorState?.isAlignLeft}
             >
               <FaAlignLeft />
@@ -1130,7 +1133,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().setTextAlign('center').run()}
-              title="Align Center"
+              title={t('alignCenter')}
               isActive={editorState?.isAlignCenter}
             >
               <FaAlignCenter />
@@ -1138,7 +1141,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().setTextAlign('right').run()}
-              title="Align Right"
+              title={t('alignRight')}
               isActive={editorState?.isAlignRight}
             >
               <FaAlignRight />
@@ -1146,7 +1149,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().setTextAlign('justify').run()}
-              title="Align Justify"
+              title={t('alignJustify')}
               isActive={editorState?.isAlignJustify}
             >
               <FaAlignJustify />
@@ -1157,7 +1160,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
             {/* Lists */}
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleBulletList().run()}
-              title="Bullet List"
+              title={t('bulletList')}
               isActive={editorState?.isBulletList}
             >
               <FaListUl />
@@ -1165,7 +1168,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-              title="Numbered List"
+              title={t('numberedList')}
               isActive={editorState?.isOrderedList}
             >
               <FaListOl />
@@ -1173,7 +1176,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-              title="Blockquote"
+              title={t('blockquote')}
               isActive={editorState?.isBlockquote}
             >
               <FaQuoteLeft />
@@ -1181,7 +1184,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().toggleCodeBlock().run()}
-              title="Code Block"
+              title={t('codeBlock')}
               isActive={editorState?.isCodeBlock}
             >
               <FaCode />
@@ -1189,7 +1192,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().setHorizontalRule().run()}
-              title="Horizontal Rule"
+              title={t('horizontalRule')}
               isActive={false}
             >
               <FaMinus />
@@ -1205,7 +1208,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
                   editor?.chain().focus().sinkListItem('listItem').run();
                 }
               }}
-              title="Indent (Tab)"
+              title={t('indent')}
               isActive={false}
             >
               <FaIndent />
@@ -1218,7 +1221,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
                   editor?.chain().focus().liftListItem('listItem').run();
                 }
               }}
-              title="Outdent (Shift + Tab)"
+              title={t('outdent')}
               isActive={false}
             >
               <FaOutdent />
@@ -1229,7 +1232,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
             {/* History */}
             <ToolbarButton
               onClick={() => editor?.chain().focus().undo().run()}
-              title="Undo (Ctrl + Z)"
+              title={t('undo')}
               isActive={false}
             >
               <FaUndo />
@@ -1237,7 +1240,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
 
             <ToolbarButton
               onClick={() => editor?.chain().focus().redo().run()}
-              title="Redo (Ctrl + Shift + Z)"
+              title={t('redo')}
               isActive={false}
             >
               <FaRedo />
@@ -1278,16 +1281,18 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
         {/* Status Bar - Zoom & Info */}
         <div className="h-10 flex-none bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between px-6 text-xs text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-4">
-            <span className="font-medium">XCCM Editor</span>
+            <span className="font-medium">{t('editorName')}</span>
             <div className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
-            <span>A4 Layout</span>
+            <span>{t('a4Layout')}</span>
           </div>
 
-          <div className="flex items-center gap-6">n
+          <div className="flex items-center gap-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={handleZoomOut}
+                title={t('zoomOut')}
+                aria-label={t('zoomOut')}
                 className="hover:text-purple-600 transition-colors"
               >
                 <FaSearchMinus size={14} />
@@ -1306,6 +1311,8 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
               <button
                 type="button"
                 onClick={handleZoomIn}
+                title={t('zoomIn')}
+                aria-label={t('zoomIn')}
                 className="hover:text-purple-600 transition-colors"
               >
                 <FaSearchPlus size={14} />
@@ -1316,7 +1323,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
               type="button"
               onClick={handleZoomReset}
               className="min-w-[45px] font-bold hover:text-purple-600 transition-colors text-right"
-              title="Reset Zoom (100%)"
+              title={t('resetZoom')}
             >
               {zoom}%
             </button>
@@ -1327,7 +1334,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
       {showLinkModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-96">
-            <h3 className="text-lg font-semibold mb-4 dark:text-white">Insert Link</h3>
+            <h3 className="text-lg font-semibold mb-4 dark:text-white">{t('insertLink')}</h3>
             <input
               type="url"
               value={linkUrl}
@@ -1342,7 +1349,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
                 onClick={() => setShowLinkModal(false)}
                 className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-600 hover:bg-gray-300"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 type="button"
@@ -1355,7 +1362,7 @@ export const MainEditor = React.forwardRef<MainEditorRef, MainEditorProps>(({
                 }}
                 className="px-4 py-2 rounded bg-purple-600 text-white hover:bg-purple-700"
               >
-                Insert
+                {t('insert')}
               </button>
             </div>
           </div>

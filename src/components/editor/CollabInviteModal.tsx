@@ -30,6 +30,7 @@ import { CourseInvitationControllerService } from '@/lib/services/CourseInvitati
 import { EnrollmentControllerService } from '@/lib/services/EnrollmentControllerService';
 import type { User } from '@/lib/models/User';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 
 interface CollabInviteModalProps {
     isOpen: boolean;
@@ -56,6 +57,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
     onResetSession,
     canInvite,
 }) => {
+    const t = useTranslations('editor.collabInvite');
     const [copied, setCopied] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [inviteEmail, setInviteEmail] = useState('');
@@ -69,7 +71,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
 
     const buildTeacherDisplayName = (teacher?: User) => {
         const fullName = `${teacher?.firstName || ''} ${teacher?.lastName || ''}`.trim();
-        return fullName || teacher?.email || 'cet enseignant';
+        return fullName || teacher?.email || t('thisTeacher');
     };
 
     const findTeacherMatch = (teachers: User[], rawQuery: string) => {
@@ -87,7 +89,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
 
     const handleInviteEmail = async () => {
         if (!canInvite) {
-            toast.error("Seul l'auteur du cours peut inviter d'autres enseignants pour l'instant.");
+            toast.error(t('onlyAuthorInvite'));
             return;
         }
 
@@ -96,7 +98,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
         setIsInviting(true);
         try {
             if (!courseId) {
-                toast.error("Veuillez sauvegarder le cours avant d'inviter des collaborateurs");
+                toast.error(t('saveFirst'));
                 return;
             }
 
@@ -107,7 +109,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
             const foundTeacher = findTeacherMatch(matchedTeachers, query);
 
             if (!foundTeacher?.email) {
-                toast.error("Aucun enseignant trouvé sur la plateforme avec ces informations");
+                toast.error(t('noTeacherFound'));
                 return;
             }
 
@@ -116,11 +118,11 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                 courseId,
             });
 
-            toast.success(`Invitation envoyée avec succès à ${buildTeacherDisplayName(foundTeacher)}`);
+            toast.success(t('invitationSent', { name: buildTeacherDisplayName(foundTeacher) }));
             setInviteEmail('');
         } catch (error: any) {
             console.error('Erreur invitation:', error);
-            const errorMsg = error.body?.message || error.message || "Erreur lors de l'envoi de l'invitation";
+            const errorMsg = error.body?.message || error.message || t('invitationError');
             toast.error(errorMsg);
         } finally {
             setIsInviting(false);
@@ -149,7 +151,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
 
     const handleCopyLink = async () => {
         if (!canInvite) {
-            toast.error("Seul l'auteur du cours peut partager un lien d'invitation.");
+            toast.error(t('onlyAuthorShare'));
             return;
         }
 
@@ -170,7 +172,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
 
     const handleRegenerateLink = () => {
         if (!canInvite) {
-            toast.error("Seul l'auteur du cours peut regenerer un lien d'invitation.");
+            toast.error(t('onlyAuthorRegenerate'));
             return;
         }
 
@@ -184,11 +186,11 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
 
     const handleRevokeLink = () => {
         if (!canInvite) {
-            toast.error("Seul l'auteur du cours peut revoquer un lien d'invitation.");
+            toast.error(t('onlyAuthorRevoke'));
             return;
         }
 
-        if (confirm('Révoquer le lien invalidera l\'accès actuel. Continuer ?')) {
+        if (confirm(t('revokeConfirm'))) {
             onResetSession();
             setCopied(false);
         }
@@ -213,16 +215,16 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                 <MdGroup className="text-xl" />
                             </div>
                             <div>
-                                <h2 className="text-base font-semibold">Travail collaboratif</h2>
+                                <h2 className="text-base font-semibold">{t('title')}</h2>
                                 <p className="text-xs text-white/75 truncate max-w-xs">
-                                    {courseTitle || 'Nouveau cours'}
+                                    {courseTitle || t('newCourse')}
                                 </p>
                             </div>
                         </div>
                         <button
                             onClick={onClose}
                             className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                            title="Fermer"
+                            title={t('close')}
                         >
                             <FaTimes />
                         </button>
@@ -236,8 +238,8 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                             <div className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
                             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                                 {isConnected
-                                    ? `En direct (WebSocket actif)`
-                                    : 'Déconnecté / Hors-ligne'}
+                                    ? t('live')
+                                    : t('offline')}
                             </span>
                         </div>
 
@@ -245,7 +247,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                         <div className="space-y-2">
                             <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                 <FaLink className="inline mr-1.5 text-purple-500" />
-                                Lien d&apos;invitation
+                                {t('inviteLink')}
                             </label>
 
                             <div className="flex gap-2">
@@ -254,7 +256,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                         ref={linkInputRef}
                                         type="text"
                                         readOnly
-                                        value={!canInvite ? 'Lien reserve a l auteur du cours' : (isGenerating ? 'Génération en cours…' : (shareUrl || 'Aucun lien généré'))}
+                                        value={!canInvite ? t('linkAuthorOnly') : (isGenerating ? t('generating') : (shareUrl || t('noLink')))}
                                         className="w-full text-sm py-2.5 px-3 pr-10 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 font-mono truncate focus:outline-none focus:ring-2 focus:ring-purple-500/50 cursor-default"
                                         onClick={() => linkInputRef.current?.select()}
                                         title={shareUrl || ''}
@@ -274,17 +276,17 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                         ? 'bg-green-500 text-white'
                                         : 'bg-purple-600 hover:bg-purple-700 text-white disabled:opacity-40 disabled:cursor-not-allowed'
                                         }`}
-                                    title="Copier le lien"
+                                    title={t('copyLink')}
                                 >
                                     {copied ? (
                                         <>
                                             <FaCheck className="text-xs" />
-                                            <span>Copié !</span>
+                                            <span>{t('copied')}</span>
                                         </>
                                     ) : (
                                         <>
                                             <FaCopy className="text-xs" />
-                                            <span>Copier</span>
+                                            <span>{t('copy')}</span>
                                         </>
                                     )}
                                 </button>
@@ -293,8 +295,8 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                             {/* Instructions */}
                             <p className="text-xs text-gray-500 dark:text-gray-400">
                                 {canInvite
-                                    ? 'Partagez ce lien avec les personnes que vous souhaitez inviter à co-éditer ce cours. Toute personne possédant ce lien pourra rejoindre la session.'
-                                    : 'Le lien d invitation est reserve a l auteur du cours.'}
+                                    ? t('shareHint')
+                                    : t('linkAuthorOnlyHint')}
                             </p>
                         </div>
 
@@ -304,10 +306,10 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                 onClick={handleRegenerateLink}
                                 disabled={!canInvite || isGenerating}
                                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 border border-gray-200 dark:border-gray-600 transition-colors disabled:opacity-40"
-                                title="Générer un nouveau lien"
+                                title={t('generateNew')}
                             >
                                 <FaSync className={`text-xs ${isGenerating ? 'animate-spin' : ''}`} />
-                                Nouveau lien
+                                {t('newLink')}
                             </button>
 
                             {sessionId && (
@@ -315,10 +317,10 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                     onClick={handleRevokeLink}
                                     disabled={!canInvite}
                                     className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-200 dark:border-red-800 border-opacity-60 transition-colors"
-                                    title="Révoquer le lien actuel"
+                                    title={t('revokeCurrent')}
                                 >
                                     <FaTrash className="text-xs" />
-                                    Révoquer
+                                    {t('revoke')}
                                 </button>
                             )}
                         </div>
@@ -330,19 +332,19 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                         <div className="space-y-3">
                             {!canInvite && (
                                 <p className="text-xs text-amber-600 dark:text-amber-400">
-                                    Seul l&apos;auteur du cours peut inviter d&apos;autres enseignants pour le moment.
+                                    {t('onlyAuthorInviteNow')}
                                 </p>
                             )}
                             <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                 <FaUserPlus className="inline mr-1.5 text-blue-500" />
-                                Inviter un co-éditeur
+                                {t('inviteCoEditor')}
                             </label>
 
                             <div className="flex gap-2">
                                 <div className="relative flex-1">
                                     <input
                                         type="text"
-                                        placeholder="Saisissez un nom d'utilisateur ou email..."
+                                        placeholder={t('invitePlaceholder')}
                                         className="w-full text-sm py-2.5 px-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                                         value={inviteEmail}
                                         onChange={(e) => setInviteEmail(e.target.value)}
@@ -359,10 +361,10 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                         ? 'bg-blue-400/50 dark:bg-blue-900/50 text-white cursor-not-allowed'
                                         : 'bg-blue-600 hover:bg-blue-700 text-white'
                                         }`}
-                                    title="Envoyer l'invitation sur la plateforme XCCM"
+                                    title={t('sendInviteTitle')}
                                 >
                                     {isInviting ? <FaSync className="animate-spin text-xs" /> : <FaPaperPlane className="text-xs" />}
-                                    <span className="hidden sm:inline">Inviter</span>
+                                    <span className="hidden sm:inline">{t('invite')}</span>
                                 </button>
                             </div>
                         </div>
@@ -375,7 +377,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                             <div className="flex items-center justify-between">
                                 <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                     <FaUsers className="inline mr-1.5 text-indigo-500" />
-                                    Collaborateurs actifs
+                                    {t('activeCollaborators')}
                                     {onlineCollaborators.length > 0 && (
                                         <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs">
                                             {onlineCollaborators.length}
@@ -388,10 +390,10 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                 <div className="text-center py-6 px-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-200 dark:border-gray-600">
                                     <FaUserPlus className="text-2xl text-gray-300 dark:text-gray-600 mx-auto mb-2" />
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        Personne n&apos;a encore rejoint la session
+                                        {t('nobodyYet')}
                                     </p>
                                     <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                                        Partagez le lien ci-dessus pour inviter des collaborateurs
+                                        {t('shareAbove')}
                                     </p>
                                 </div>
                             ) : (
@@ -408,13 +410,13 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
-                                                    {collab.firstName || ''} {collab.lastName || ''}{collab.isSelf ? ' (vous)' : ''}
+                                                    {collab.firstName || ''} {collab.lastName || ''}{collab.isSelf ? t('you') : ''}
                                                 </p>
                                                 <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                                                     {collab.email}
                                                 </p>
                                             </div>
-                                            <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0 animate-pulse" title="En direct" />
+                                            <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0 animate-pulse" title={t('liveDot')} />
                                         </div>
                                     ))}
                                 </div>
@@ -428,7 +430,7 @@ const CollabInviteModal: React.FC<CollabInviteModalProps> = ({
                             onClick={onClose}
                             className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                         >
-                            Fermer
+                            {t('close')}
                         </button>
                     </div>
                 </div>

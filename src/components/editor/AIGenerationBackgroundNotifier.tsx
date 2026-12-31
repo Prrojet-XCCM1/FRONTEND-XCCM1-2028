@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import { Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import { useAIGeneration } from '@/contexts/AIGenerationContext';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import {
@@ -15,6 +16,7 @@ const TOAST_SUCCESS_ID = 'ai-generation-complete';
 const TOAST_ERROR_ID = 'ai-generation-error';
 
 export default function AIGenerationBackgroundNotifier() {
+  const tn = useTranslations('aiGeneration.notifier');
   const {
     isGenerating,
     isInBackground,
@@ -70,13 +72,13 @@ export default function AIGenerationBackgroundNotifier() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                Cours généré avec succès
+                {tn('success')}
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 truncate">
                 « {result.title} »
               </p>
               <p className="text-xs text-purple-600 dark:text-purple-400 mt-1.5 font-medium">
-                Cliquez pour voir et insérer le cours
+                {tn('successHint')}
               </p>
             </div>
           </button>
@@ -88,7 +90,7 @@ export default function AIGenerationBackgroundNotifier() {
     if (!hasUnreadCompletion) {
       notifiedCompletionRef.current = false;
     }
-  }, [hasUnreadCompletion, result, handleOpenModal]);
+  }, [hasUnreadCompletion, result, handleOpenModal, tn]);
 
   useEffect(() => {
     if (hasUnreadError && error && !notifiedErrorRef.current) {
@@ -110,13 +112,13 @@ export default function AIGenerationBackgroundNotifier() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                Échec de la génération IA
+                {tn('failure')}
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">
                 {error}
               </p>
               <p className="text-xs text-red-600 dark:text-red-400 mt-1.5 font-medium">
-                Cliquez pour voir les détails
+                {tn('failureHint')}
               </p>
             </div>
           </button>
@@ -128,7 +130,7 @@ export default function AIGenerationBackgroundNotifier() {
     if (!hasUnreadError) {
       notifiedErrorRef.current = false;
     }
-  }, [hasUnreadError, error, handleOpenModal]);
+  }, [hasUnreadError, error, handleOpenModal, tn]);
 
   if (!mounted || !isInBackground || !isGenerating) return null;
 
@@ -139,7 +141,7 @@ export default function AIGenerationBackgroundNotifier() {
       <Loader2 className="h-4 w-4 animate-spin text-purple-500 flex-none" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-gray-900 dark:text-white">
-          Génération IA en cours
+          {tn('running')}
         </p>
         {lastStep && (
           <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
@@ -152,7 +154,7 @@ export default function AIGenerationBackgroundNotifier() {
         onClick={handleOpenModal}
         className="text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline flex-none"
       >
-        Voir
+        {tn('view')}
       </button>
     </div>
   );

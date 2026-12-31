@@ -22,7 +22,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface AppUser {
   id: string;
@@ -37,6 +37,7 @@ interface AppUser {
 
 export default function SubmissionDetailsPage() {
   const t = useTranslations('submissionDetails');
+  const locale = useLocale();
   const params = useParams();
   const router = useRouter();
   const submissionId = parseInt(params?.submissionId as string);
@@ -94,7 +95,7 @@ export default function SubmissionDetailsPage() {
     if (!dateString) return t('notAvailable');
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
+      return date.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -107,10 +108,10 @@ export default function SubmissionDetailsPage() {
   };
 
   const calculateTimeSpent = () => {
-    if (!submission?.timeSpent) return t('timeNotRecorded');
+    if (!submission?.timeSpent) return t('generalInfo.notRecorded');
     const minutes = Math.floor(submission.timeSpent / 60);
     const seconds = submission.timeSpent % 60;
-    return t('timeFormat', { minutes, seconds });
+    return t('generalInfo.timeSpentValue', { minutes, seconds });
   };
 
   const getScoreColor = (score?: number, maxScore?: number) => {
@@ -137,7 +138,7 @@ export default function SubmissionDetailsPage() {
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto" />
-          <p className="mt-4 text-gray-600 dark:text-gray-300">{t('loadingSubmission')}</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-300">{t('loading')}</p>
         </div>
       </div>
     );
@@ -148,9 +149,9 @@ export default function SubmissionDetailsPage() {
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
         <div className="text-center max-w-md p-6">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('notFound.title')}</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('notFoundTitle')}</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            {submissionError?.message || t('notFound.message')}
+            {submissionError?.message || t('notFoundDesc')}
           </p>
           <div className="space-y-3">
             <button
@@ -173,7 +174,7 @@ export default function SubmissionDetailsPage() {
   }
 
   const displayName = `${user.firstName} ${user.lastName}`;
-  const userLevel = user.specialization || user.grade || t('studentDefault');
+  const userLevel = user.specialization || user.grade || t('studentInfo.defaultLevel');
   const exerciseTitle = submission.exerciseTitle || t('exerciseLabel');
 
   return (
@@ -223,7 +224,7 @@ export default function SubmissionDetailsPage() {
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
               <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                {t('status.title')}
+                {t('generalInfo.statusTitle')}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -233,25 +234,25 @@ export default function SubmissionDetailsPage() {
                       {submission.score !== undefined ? (
                         <>
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span className="font-medium text-green-600">{t('status.graded')}</span>
+                          <span className="font-medium text-green-600">{t('generalInfo.graded')}</span>
                         </>
                       ) : (
                         <>
                           <Clock className="w-5 h-5 text-yellow-500" />
-                          <span className="font-medium text-yellow-600">{t('status.pending')}</span>
+                          <span className="font-medium text-yellow-600">{t('generalInfo.pending')}</span>
                         </>
                       )}
                     </div>
                     {submission.gradedAt && (
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {t('status.gradedOn', { date: formatDate(submission.gradedAt) })}
-                        {submission.gradedBy && t('status.gradedBy', { name: submission.gradedBy })}
+                        {t('generalInfo.gradedAt', { date: formatDate(submission.gradedAt) })}
+                        {submission.gradedBy && t('generalInfo.gradedBy', { name: submission.gradedBy })}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <div className="text-sm text-gray-500 mb-1">{t('score')}</div>
+                    <div className="text-sm text-gray-500 mb-1">{t('generalInfo.scoreLabel')}</div>
                     <div className="flex items-baseline gap-2">
                       <span className={`text-3xl font-bold ${getScoreColor(submission.score, submission.maxScore)}`}>
                         {submission.score !== undefined ? submission.score : '--'}
@@ -271,7 +272,7 @@ export default function SubmissionDetailsPage() {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <Calendar className="w-5 h-5 text-blue-500" />
-                      <span className="font-medium text-gray-700">{t('submittedOn')}</span>
+                      <span className="font-medium text-gray-700">{t('generalInfo.submittedOn')}</span>
                     </div>
                     <p className="text-gray-800 dark:text-gray-200">
                       {formatDate(submission.submittedAt)}
@@ -281,7 +282,7 @@ export default function SubmissionDetailsPage() {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <Timer className="w-5 h-5 text-blue-500" />
-                      <span className="font-medium text-gray-700">{t('timeSpent')}</span>
+                      <span className="font-medium text-gray-700">{t('generalInfo.timeSpent')}</span>
                     </div>
                     <p className="text-gray-800 dark:text-gray-200">
                       {calculateTimeSpent()}
@@ -295,7 +296,7 @@ export default function SubmissionDetailsPage() {
               <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 p-6">
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
                   <FileText className="w-5 h-5 text-blue-500" />
-                  {t('feedback.title')}
+                  {t('feedbackTitle')}
                 </h3>
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-4">
                   <p className="text-gray-700 dark:text-gray-300 whitespace-pre-line">
@@ -307,7 +308,7 @@ export default function SubmissionDetailsPage() {
 
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
               <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                {t('answers.title')}
+                {t('answersTitle')}
               </h3>
 
               {submission.answers && submission.answers.length > 0 ? (
@@ -321,10 +322,10 @@ export default function SubmissionDetailsPage() {
                           </div>
                           <div>
                             <span className="font-medium text-gray-800 dark:text-gray-200">
-                              {t('answers.question', { number: index + 1 })}
+                              {t('questionLabel', { id: index + 1 })}
                             </span>
                             <div className="text-sm text-gray-600 dark:text-gray-400">
-                              {t('answers.id', { id: answer.questionId })}
+                              {t('answerId', { id: answer.questionId })}
                             </div>
                           </div>
                         </div>
@@ -337,17 +338,17 @@ export default function SubmissionDetailsPage() {
                       </div>
 
                       <div className="mb-3">
-                        <div className="text-sm text-gray-500 mb-1">{t('answers.yourAnswer')}</div>
+                        <div className="text-sm text-gray-500 mb-1">{t('yourAnswer')}</div>
                         <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
                           <p className="text-gray-800 dark:text-gray-200 whitespace-pre-line">
-                            {answer.answer || t('answers.noAnswer')}
+                            {answer.answer || t('noAnswer')}
                           </p>
                         </div>
                       </div>
 
                       {answer.feedback && (
                         <div className="mt-3 pt-3 border-t border-gray-200">
-                          <div className="text-sm text-gray-500 mb-1">{t('feedback.comment')}</div>
+                          <div className="text-sm text-gray-500 mb-1">{t('feedbackLabel')}</div>
                           <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-3">
                             <p className="text-gray-700 dark:text-gray-300 text-sm">
                               {answer.feedback}
@@ -362,7 +363,7 @@ export default function SubmissionDetailsPage() {
                 <div className="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg">
                   <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600 dark:text-gray-400">
-                    {t('answers.noAnswers')}
+                    {t('noAnswersAvailable')}
                   </p>
                 </div>
               )}
@@ -401,7 +402,7 @@ export default function SubmissionDetailsPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <Award className="w-4 h-4 text-gray-500" />
-                    <span className="text-sm text-gray-500">{t('studentInfo.id')}</span>
+                    <span className="text-sm text-gray-500">{t('studentInfo.studentId')}</span>
                   </div>
                   <p className="text-gray-800 dark:text-gray-200 font-mono text-sm">
                     {submission.studentId}

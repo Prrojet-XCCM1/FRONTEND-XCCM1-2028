@@ -32,6 +32,7 @@ import { ExerciseService } from '@/lib3/services/ExerciseService';
 import { ClassesDeCoursService } from '@/lib/services/ClassesDeCoursService';
 import { Exercise as BaseExercise } from '@/types/exercise';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLocale, useTranslations } from 'next-intl';
 
 // Étendre le type Exercise pour inclure 'DRAFT'
 type Exercise = BaseExercise & { status: 'PUBLISHED' | 'DRAFT' | 'CLOSED' | 'ARCHIVED'; courseId?: number };
@@ -53,14 +54,16 @@ export default function ClassExercisesPage() {
   const params = useParams();
   const router = useRouter();
   const { user } = useAuth();
+  const t = useTranslations('teacherDashboard.classExercises');
+  const locale = useLocale();
 
   // On garde param.courseId car c'est le nom du dossier dans Next.js, mais contextuellement c'est le classId
   const classId = params?.courseId ? parseInt(params.courseId as string) : 0;
 
   const [classInfo, setClassInfo] = useState<CourseClass>({
     id: classId,
-    name: `Classe #${classId}`,
-    description: 'Chargement...',
+    name: t('classFallback', { id: classId }),
+    description: t('loading'),
     theme: '',
     status: 'OPEN',
     studentCount: 0,
@@ -75,7 +78,7 @@ export default function ClassExercisesPage() {
 
   useEffect(() => {
     if (!user) {
-      toast.error('Veuillez vous connecter');
+      toast.error(t('loginRequired'));
       router.push('/login');
       return;
     }
@@ -92,16 +95,16 @@ export default function ClassExercisesPage() {
         <div className="text-center">
           <FileText className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
-            Classe non trouvée
+            {t('classNotFound')}
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            L'URL de la page est incorrecte.
+            {t('badUrl')}
           </p>
           <button
             onClick={() => router.push('/profdashboard')}
             className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
-            Retour au tableau de bord
+            {t('backToDashboard')}
           </button>
         </div>
       </div>
@@ -125,11 +128,11 @@ export default function ClassExercisesPage() {
           setLoading(false);
         }
       } else {
-        toast.error('Impossible de charger les informations de la classe');
+        toast.error(t('classLoadError'));
       }
     } catch (error: any) {
       console.error('Erreur chargement infos classe:', error);
-      toast.error(error.message || 'Impossible de charger les informations de la classe');
+      toast.error(error.message || t('classLoadError'));
     } finally {
       setLoadingClass(false);
     }
@@ -152,7 +155,7 @@ export default function ClassExercisesPage() {
       setExercises(allExercises);
     } catch (error: any) {
       console.error('Erreur chargement exercices:', error);
-      toast.error(error.message || 'Impossible de charger les exercices');
+      toast.error(error.message || t('exercisesLoadError'));
       setExercises([]);
     } finally {
       setLoading(false);
@@ -160,56 +163,56 @@ export default function ClassExercisesPage() {
   };
 
   const handleDeleteExercise = async (exerciseId: number, exerciseTitle: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer l'exercice "${exerciseTitle}" ?`)) {
+    if (!confirm(t('deleteConfirm', { title: exerciseTitle }))) {
       return;
     }
 
     try {
       const success = await ExerciseService.deleteExercise(exerciseId);
       if (success) {
-        toast.success('✅ Exercice supprimé avec succès');
+        toast.success(t('deleted'));
         loadClassInfo(); // Recharger la liste
       } else {
-        toast.error('❌ Erreur lors de la suppression');
+        toast.error(t('deleteError'));
       }
     } catch (error: any) {
       console.error('Erreur suppression:', error);
-      toast.error(error.message || 'Erreur lors de la suppression');
+      toast.error(error.message || t('deleteError'));
     }
   };
 
   const handleDuplicateExercise = async (exerciseId: number, originalCourseId: number) => {
     try {
-      toast.loading('Duplication en cours...');
+      toast.loading(t('duplicating'));
       const result = await ExerciseService.duplicateExercise(exerciseId, originalCourseId);
 
       toast.dismiss();
 
       if (result.success) {
-        toast.success('✅ Exercice dupliqué avec succès');
+        toast.success(t('duplicated'));
         loadClassInfo(); // Recharger la liste
       } else {
-        toast.error(result.message || '❌ Erreur lors de la duplication');
+        toast.error(result.message || t('duplicateError'));
       }
     } catch (error: any) {
       toast.dismiss();
       console.error('Erreur duplication:', error);
-      toast.error(error.message || 'Erreur lors de la duplication');
+      toast.error(error.message || t('duplicateError'));
     }
   };
 
   const formatDate = (dateString?: string) => {
-    if (!dateString) return 'Non définie';
+    if (!dateString) return t('noDate');
 
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
+      return date.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'short',
         year: 'numeric'
       });
     } catch {
-      return 'Date invalide';
+      return t('invalidDate');
     }
   };
 
@@ -231,14 +234,14 @@ export default function ClassExercisesPage() {
   };
 
   const getStatusText = (status?: string) => {
-    if (!status) return 'Inconnu';
+    if (!status) return t('status.unknown');
 
     switch (status) {
       case 'PUBLISHED':
-      case 'OPEN': return 'Publié';
-      case 'DRAFT': return 'Brouillon';
-      case 'CLOSED': return 'Fermé';
-      case 'ARCHIVED': return 'Archivé';
+      case 'OPEN': return t('status.published');
+      case 'DRAFT': return t('status.draft');
+      case 'CLOSED': return t('status.closed');
+      case 'ARCHIVED': return t('status.archived');
       default: return status;
     }
   };
@@ -274,7 +277,7 @@ export default function ClassExercisesPage() {
       <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 pt-20 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-purple-600 animate-spin mx-auto mb-4" />
-          <p className="mt-4 text-gray-600 dark:text-gray-300">Chargement des informations de la classe...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-300">{t('loadingClass')}</p>
         </div>
       </div>
     );
@@ -290,7 +293,7 @@ export default function ClassExercisesPage() {
               href="/profdashboard"
               className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
             >
-              Dashboard
+              {t('breadcrumbDashboard')}
             </Link>
             <ChevronRight size={16} className="mx-2" />
             <span className="text-gray-800 dark:text-gray-200 font-medium">
@@ -298,7 +301,7 @@ export default function ClassExercisesPage() {
             </span>
             <ChevronRight size={16} className="mx-2" />
             <span className="text-gray-800 dark:text-gray-200 font-medium">
-              Exercices
+              {t('breadcrumbExercises')}
             </span>
           </div>
 
@@ -308,7 +311,7 @@ export default function ClassExercisesPage() {
               className="flex items-center gap-2 text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
             >
               <ArrowLeft size={20} />
-              Retour au tableau de bord
+              {t('backToDashboard')}
             </button>
           </div>
         </div>
@@ -332,7 +335,7 @@ export default function ClassExercisesPage() {
                       </span>
                     </div>
                     <p className="text-gray-600 dark:text-gray-400 mb-4">
-                      {classInfo.description || 'Aucune description.'}
+                      {classInfo.description || t('noDescription')}
                     </p>
                     {classInfo.theme && (
                       <div className="flex items-center gap-2">
@@ -341,7 +344,7 @@ export default function ClassExercisesPage() {
                         </span>
                         {classInfo.createdAt && (
                           <span className="text-sm text-gray-500 dark:text-gray-400">
-                            Créée le {formatDate(classInfo.createdAt)}
+                            {t('createdOn', { date: formatDate(classInfo.createdAt) })}
                           </span>
                         )}
                       </div>
@@ -359,7 +362,7 @@ export default function ClassExercisesPage() {
                           {stats.totalExercises}
                         </div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">
-                          Exercices Totaux
+                          {t('statTotal')}
                         </div>
                       </div>
                     </div>
@@ -373,7 +376,7 @@ export default function ClassExercisesPage() {
                           {classInfo.studentCount || 0}
                         </div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">
-                          Étudiants
+                          {t('statStudents')}
                         </div>
                       </div>
                     </div>
@@ -387,7 +390,7 @@ export default function ClassExercisesPage() {
                           {classInfo.courses?.length || 0}
                         </div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">
-                          Cours liés
+                          {t('statCourses')}
                         </div>
                       </div>
                     </div>
@@ -401,7 +404,7 @@ export default function ClassExercisesPage() {
                           {stats.averageScore || '--'}
                         </div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">
-                          Moyenne Globale
+                          {t('statAverage')}
                         </div>
                       </div>
                     </div>
@@ -420,7 +423,7 @@ export default function ClassExercisesPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <input
                   type="text"
-                  placeholder="Rechercher un exercice..."
+                  placeholder={t('searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent"
@@ -434,10 +437,10 @@ export default function ClassExercisesPage() {
                 onChange={(e) => setFilterStatus(e.target.value)}
                 className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               >
-                <option value="all">Tous les statuts</option>
-                <option value="published">Publiés</option>
-                <option value="draft">Brouillons</option>
-                <option value="closed">Fermés/Archivés</option>
+                <option value="all">{t('filterAll')}</option>
+                <option value="published">{t('filterPublished')}</option>
+                <option value="draft">{t('filterDraft')}</option>
+                <option value="closed">{t('filterClosed')}</option>
               </select>
 
               <button
@@ -446,7 +449,8 @@ export default function ClassExercisesPage() {
                   setFilterStatus('all');
                 }}
                 className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                title="Réinitialiser les filtres"
+                title={t('resetFilters')}
+                aria-label={t('resetFilters')}
               >
                 <Filter size={18} />
               </button>
@@ -460,10 +464,10 @@ export default function ClassExercisesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">
-                  Exercices de la classe
+                  {t('listTitle')}
                 </h2>
                 <p className="text-gray-600 dark:text-gray-400 mt-1">
-                  {filteredExercises.length} exercice{filteredExercises.length !== 1 ? 's' : ''} trouvé{filteredExercises.length !== 1 ? 's' : ''} provenant de {classInfo.courses?.length || 0} cours.
+                  {t('listCount', { count: filteredExercises.length, courses: classInfo.courses?.length || 0 })}
                 </p>
               </div>
 
@@ -472,19 +476,19 @@ export default function ClassExercisesPage() {
                   <button
                     disabled
                     className="px-4 py-2 bg-gray-300 text-white rounded-lg cursor-not-allowed flex items-center gap-2"
-                    title="Ajoutez d'abord un cours à cette classe"
+                    title={t('addCourseFirst')}
                   >
                     <PlusCircle size={18} />
-                    Créer un exercice
+                    {t('createExercise')}
                   </button>
                 ) : (
                   <Link
                     href={`/profdashboard/exercises/${classInfo.courses[0].id}/create`}
                     className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all flex items-center gap-2"
-                    title={`Créer un exercice dans ${classInfo.courses[0].title}`}
+                    title={t('createIn', { title: classInfo.courses[0].title })}
                   >
                     <PlusCircle size={18} />
-                    Nouvel exercice
+                    {t('newExercise')}
                   </Link>
                 )}
               </div>
@@ -495,7 +499,7 @@ export default function ClassExercisesPage() {
             {loading ? (
               <div className="text-center py-12">
                 <Loader2 className="w-12 h-12 text-purple-600 animate-spin mx-auto mb-4" />
-                <p className="mt-4 text-gray-600 dark:text-gray-300">Chargement des exercices...</p>
+                <p className="mt-4 text-gray-600 dark:text-gray-300">{t('loadingExercises')}</p>
               </div>
             ) : filteredExercises.length === 0 ? (
               <div className="text-center py-12">
@@ -503,12 +507,12 @@ export default function ClassExercisesPage() {
                   <FileText className="w-10 h-10 text-gray-400 dark:text-gray-500" />
                 </div>
                 <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Aucun exercice trouvé
+                  {t('none')}
                 </h3>
                 <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto mb-6">
                   {(!classInfo.courses || classInfo.courses.length === 0)
-                    ? 'Ajoutez d\'abord un cours à cette classe pour pouvoir y attacher des exercices.'
-                    : 'Aucun exercice n\'a été créé dans les cours de cette classe.'
+                    ? t('noneNoCourse')
+                    : t('noneYet')
                   }
                 </p>
                 {(classInfo.courses && classInfo.courses.length > 0) && (
@@ -517,7 +521,7 @@ export default function ClassExercisesPage() {
                     className="px-5 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium inline-flex items-center gap-2"
                   >
                     <PlusCircle size={18} />
-                    Créer un exercice
+                    {t('createExercise')}
                   </Link>
                 )}
               </div>
@@ -553,19 +557,19 @@ export default function ClassExercisesPage() {
                             <div className="flex flex-wrap gap-3 text-sm">
                               <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
                                 <Calendar size={14} />
-                                <span>Échéance: {formatDate(exercise.dueDate)}</span>
+                                <span>{t('dueDate', { date: formatDate(exercise.dueDate) })}</span>
                               </div>
                               <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
                                 <Award size={14} />
-                                <span>{exercise.maxScore} points</span>
+                                <span>{t('points', { count: exercise.maxScore })}</span>
                               </div>
                               <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
                                 <Users size={14} />
-                                <span>{exercise.submissionCount || exercise.submissionCount || 0} soumissions</span>
+                                <span>{t('submissions', { count: exercise.submissionCount || 0 })}</span>
                               </div>
                               <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
                                 <FileText size={14} />
-                                <span>{exercise.questions?.length || 0} questions</span>
+                                <span>{t('questions', { count: exercise.questions?.length || 0 })}</span>
                               </div>
                             </div>
                           </div>
@@ -577,7 +581,8 @@ export default function ClassExercisesPage() {
                           <button
                             onClick={() => handleDuplicateExercise(exercise.id, exercise.courseId as number)}
                             className="p-2 text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                            title="Dupliquer"
+                            title={t('duplicate')}
+                            aria-label={t('duplicate')}
                           >
                             <Copy size={18} />
                           </button>
@@ -586,7 +591,8 @@ export default function ClassExercisesPage() {
                         <Link
                           href={`/profdashboard/exercises/${exercise.courseId || classId}/view/${exercise.id}`}
                           className="p-2 text-gray-500 hover:text-purple-600 dark:text-gray-400 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-lg transition-colors"
-                          title="Voir"
+                          title={t('view')}
+                          aria-label={t('view')}
                         >
                           <Eye size={18} />
                         </Link>
@@ -594,7 +600,8 @@ export default function ClassExercisesPage() {
                         <Link
                           href={`/profdashboard/exercises/${exercise.courseId || classId}/update/${exercise.id}`}
                           className="p-2 text-gray-500 hover:text-green-600 dark:text-gray-400 dark:hover:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
-                          title="Modifier"
+                          title={t('edit')}
+                          aria-label={t('edit')}
                         >
                           <Edit size={18} />
                         </Link>
@@ -602,7 +609,8 @@ export default function ClassExercisesPage() {
                         <button
                           onClick={() => handleDeleteExercise(exercise.id, exercise.title)}
                           className="p-2 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                          title="Supprimer"
+                          title={t('delete')}
+                          aria-label={t('delete')}
                         >
                           <Trash2 size={18} />
                         </button>

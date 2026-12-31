@@ -61,9 +61,9 @@ function AdminsListContent() {
             
             if (!res) {
                 console.error("❌ No response from AdminService.getAllUsers()");
-                setError("Aucune réponse du serveur");
+                setError(t('errors.noResponse'));
                 setAdmins([]);
-                toast.error("Impossible de se connecter au serveur");
+                toast.error(t('errors.cannotConnect'));
                 return;
             }
             
@@ -136,16 +136,16 @@ function AdminsListContent() {
             if (error.response) {
                 console.error("❌ Error response status:", error.response.status);
                 console.error("❌ Error response data:", error.response.data);
-                setError(`Erreur serveur: ${error.response.status} - ${JSON.stringify(error.response.data)}`);
+                setError(t('errors.server', { status: error.response.status, data: JSON.stringify(error.response.data) }));
             } else if (error.request) {
                 console.error("❌ No response received:", error.request);
-                setError("Pas de réponse du serveur. Vérifiez votre connexion.");
+                setError(t('errors.noReply'));
             } else {
                 console.error("❌ Error setting up request:", error.message);
-                setError(`Erreur: ${error.message}`);
+                setError(t('errors.generic', { message: error.message }));
             }
             
-            toast.error("Impossible de charger les administrateurs");
+            toast.error(t('errors.loadFailed'));
             setAdmins([]);
         } finally {
             console.log("🏁 fetchAdmins completed");
@@ -186,36 +186,36 @@ function AdminsListContent() {
     }, [admins]);
 
     const handleDelete = async (userId: string) => {
-        toast((t) => (
+        toast((notif) => (
             <div className="flex flex-col gap-3">
-                <p className="font-bold">Êtes-vous sûr de vouloir supprimer cet administrateur ?</p>
+                <p className="font-bold">{t('deleteConfirm')}</p>
                 <div className="flex gap-2">
                     <button
-                        onClick={() => toast.dismiss(t.id)}
+                        onClick={() => toast.dismiss(notif.id)}
                         className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-lg font-bold"
                     >
-                        Annuler
+                        {t('cancel')}
                     </button>
                     <button
                         onClick={async () => {
-                            toast.dismiss(t.id);
+                            toast.dismiss(notif.id);
                             try {
                                 startLoading();
                                 console.log("🗑️ Deleting user:", userId);
                                 await AdminService.deleteUser(userId);
-                                toast.success("Administrateur supprimé avec succès");
+                                toast.success(t('deleted'));
                                 // Rafraîchir après suppression
                                 setTimeout(() => fetchAdmins(), 1000);
                             } catch (error: any) {
                                 console.error("❌ Error deleting admin:", error);
-                                toast.error(getApiErrorMessage(error, "Erreur lors de la suppression"));
+                                toast.error(getApiErrorMessage(error, t('errors.deleteFailed')));
                             } finally {
                                 stopLoading();
                             }
                         }}
                         className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold"
                     >
-                        Supprimer
+                        {t('delete')}
                     </button>
                 </div>
             </div>
@@ -226,7 +226,7 @@ function AdminsListContent() {
         e.preventDefault();
 
         if (formData.password !== formData.confirmPassword) {
-            toast.error("Les mots de passe ne correspondent pas");
+            toast.error(t('errors.mismatch'));
             return;
         }
 
@@ -251,7 +251,7 @@ function AdminsListContent() {
             const result = await AdminService.createAdmin(adminData);
             console.log("✅ Admin created successfully:", result);
             
-            toast.success("Administrateur ajouté avec succès");
+            toast.success(t('created'));
             setIsModalOpen(false);
             setFormData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
 
@@ -264,7 +264,7 @@ function AdminsListContent() {
             console.error("❌ Error creating admin:", error);
             console.error("❌ Full error object:", JSON.stringify(error, null, 2));
             
-            toast.error(getApiErrorMessage(error, "Erreur lors de la création"));
+            toast.error(getApiErrorMessage(error, t('errors.createFailed')));
         } finally {
             setIsSubmitting(false);
             stopLoading();
@@ -296,15 +296,15 @@ function AdminsListContent() {
                         <FaUserShield size={20} />
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold dark:text-white">Administrateurs</h1>
+                        <h1 className="text-xl font-bold dark:text-white">{t('title')}</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {isFetching ? (
                                 <span className="flex items-center gap-2">
                                     <FaSpinner className="animate-spin" />
-                                    Chargement...
+                                    {t('loading')}
                                 </span>
                             ) : (
-                                `${admins.length} administrateur(s)`
+                                t('count', { count: admins.length })
                             )}
                         </p>
                     </div>
@@ -319,7 +319,7 @@ function AdminsListContent() {
                         disabled={isFetching}
                     >
                         <FaPlus size={14} />
-                        <span>Ajouter</span>
+                        <span>{t('add')}</span>
                     </button>
                 </div>
             </div>
@@ -329,7 +329,7 @@ function AdminsListContent() {
                 <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400" />
                 <input
                     type="text"
-                    placeholder="Rechercher un administrateur..."
+                    placeholder={t('searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all shadow-sm disabled:opacity-50"
@@ -342,9 +342,9 @@ function AdminsListContent() {
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-slate-50 dark:bg-slate-800/50">
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nom</th>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Email</th>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Actions</th>
+                            <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('colName')}</th>
+                            <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('colEmail')}</th>
+                            <th className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">{t('colActions')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -353,8 +353,7 @@ function AdminsListContent() {
                                 <td colSpan={3} className="px-6 py-12 text-center">
                                     <div className="flex flex-col items-center justify-center space-y-3">
                                         <FaSpinner className="animate-spin text-2xl text-purple-600" />
-                                        <p className="text-slate-500">Chargement des administrateurs...</p>
-                                        <p className="text-xs text-slate-400">Vérification des logs de la console...</p>
+                                        <p className="text-slate-500">{t('loadingList')}</p>
                                     </div>
                                 </td>
                             </tr>
@@ -363,13 +362,13 @@ function AdminsListContent() {
                                 <td colSpan={3} className="px-6 py-12 text-center">
                                     <div className="flex flex-col items-center justify-center space-y-3">
                                         <FaExclamationTriangle className="text-2xl text-red-500" />
-                                        <p className="text-red-600 font-medium">Erreur de chargement</p>
+                                        <p className="text-red-600 font-medium">{t('loadError')}</p>
                                         <p className="text-sm text-slate-500 max-w-md">{error}</p>
                                         <button
                                             onClick={handleTestRefresh}
                                             className="mt-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                                         >
-                                            Réessayer
+                                            {t('retry')}
                                         </button>
                                     </div>
                                 </td>
@@ -382,20 +381,20 @@ function AdminsListContent() {
                                         <div>
                                             <p className="text-slate-600 font-medium">
                                                 {admins.length === 0 ? 
-                                                    "Aucun administrateur trouvé dans le système" : 
-                                                    "Aucun résultat correspondant à votre recherche"
+                                                    t('noneInSystem') :
+                                                    t('noMatch')
                                                 }
                                             </p>
                                             {admins.length === 0 && (
                                                 <>
                                                     <p className="text-sm text-slate-400 mt-1">
-                                                        Créez votre premier administrateur
+                                                        {t('createFirst')}
                                                     </p>
                                                     <button
                                                         onClick={() => setIsModalOpen(true)}
                                                         className="mt-3 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                                                     >
-                                                        Créer un administrateur
+                                                        {t('create')}
                                                     </button>
                                                 </>
                                             )}
@@ -428,7 +427,8 @@ function AdminsListContent() {
                                                 if (admin.id) handleDelete(admin.id);
                                             }}
                                             className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
-                                            title="Supprimer"
+                                            title={t('delete')}
+                                            aria-label={t('delete')}
                                             disabled={isFetching}
                                         >
                                             <FaTrash />
@@ -469,7 +469,7 @@ function AdminsListContent() {
                                         </div>
                                         <span>{t('modal.title')}</span>
                                     </h2>
-                                    <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Fermer" className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                                    <button type="button" onClick={() => setIsModalOpen(false)} aria-label={t('close')} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
                                         <FaTimes size={20} />
                                     </button>
                                 </div>
@@ -487,7 +487,7 @@ function AdminsListContent() {
                                                     value={formData.firstName}
                                                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                                                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
-                                                    placeholder="Jean"
+                                                    placeholder={t('placeholders.firstName')}
                                                 />
                                             </div>
                                         </div>
@@ -502,7 +502,7 @@ function AdminsListContent() {
                                                     value={formData.lastName}
                                                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                                                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
-                                                    placeholder="Dupont"
+                                                    placeholder={t('placeholders.lastName')}
                                                 />
                                             </div>
                                         </div>
@@ -539,7 +539,7 @@ function AdminsListContent() {
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                                                aria-label={showPassword ? t('hide') : t('show')}
                                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-600 transition-colors"
                                             >
                                                 {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -564,7 +564,7 @@ function AdminsListContent() {
                                             <button
                                                 type="button"
                                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                                aria-label={showConfirmPassword ? 'Masquer' : 'Afficher'}
+                                                aria-label={showConfirmPassword ? t('hide') : t('show')}
                                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-600 transition-colors"
                                             >
                                                 {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
@@ -624,7 +624,7 @@ function AdminsListContent() {
                                             <p className="text-purple-600 dark:text-purple-400 font-medium">{t('details.role')}</p>
                                         </div>
                                     </div>
-                                    <button type="button" onClick={() => setIsDetailsOpen(false)} aria-label="Fermer" className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-400">
+                                    <button type="button" onClick={() => setIsDetailsOpen(false)} aria-label={t('close')} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-400">
                                         <FaTimes size={20} />
                                     </button>
                                 </div>
@@ -682,12 +682,13 @@ function AdminsListContent() {
 
 // Composant principal avec Suspense
 export default function AdminsPage() {
+    const t = useTranslations('adminDashboard.admins');
     return (
         <Suspense fallback={
             <div className="flex items-center justify-center min-h-screen">
                 <div className="text-center space-y-4">
                     <FaSpinner className="animate-spin text-3xl text-purple-600 mx-auto" />
-                    <p className="text-lg text-slate-600 dark:text-slate-400">Initialisation des administrateurs...</p>
+                    <p className="text-lg text-slate-600 dark:text-slate-400">{t('initializing')}</p>
                 </div>
             </div>
         }>

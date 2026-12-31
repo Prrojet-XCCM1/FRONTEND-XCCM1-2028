@@ -5,6 +5,7 @@ import { Client } from '@stomp/stompjs';
 import { useSocket } from '@/hooks/useSocket';
 import { useAuth } from '@/contexts/AuthContext';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 
 export interface Collaborator {
     id: string;
@@ -37,6 +38,7 @@ export const CollaborationProvider = ({
 }) => {
     const { stompClient, isConnected } = useSocket(courseId);
     const { user } = useAuth();
+    const t = useTranslations('editor.collabSession');
     const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
 
     const selfCollaborator = useMemo<Collaborator | null>(() => {
@@ -95,7 +97,7 @@ export const CollaborationProvider = ({
                 if (known?.status === 'ONLINE') return prev;
                 if (announce) {
                     setTimeout(() => {
-                        toast.success(`${firstName} a rejoint la session`, { id: `join-${userEmail}` });
+                        toast.success(t('joined', { name: firstName }), { id: `join-${userEmail}` });
                     }, 0);
                 }
                 const collaborator: Collaborator = { id: userEmail, email: userEmail, firstName, lastName: '', status: 'ONLINE' };
@@ -142,9 +144,9 @@ export const CollaborationProvider = ({
                 const error = JSON.parse(message.body);
                 // Un élément verrouillé est montré dans l'éditeur par CollaborationSync
                 if (error.nodeKey) return;
-                toast.error('Erreur de collaboration : ' + (error.content || error.message || 'Action non autorisée'));
+                toast.error(t('error', { message: error.content || error.message || t('notAllowed') }));
             } catch (e) {
-                toast.error('Erreur non autorisée lors de la collaboration.');
+                toast.error(t('unexpected'));
             }
         });
 
@@ -154,7 +156,7 @@ export const CollaborationProvider = ({
             subscription.unsubscribe();
             errorSub.unsubscribe();
         };
-    }, [stompClient, isConnected, courseId, user, selfCollaborator]);
+    }, [stompClient, isConnected, courseId, user, selfCollaborator, t]);
 
     useEffect(() => {
         if (isConnected) return;

@@ -6,7 +6,7 @@ import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLoading } from '@/contexts/LoadingContext';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface FAQItem {
   id: string;
@@ -27,6 +27,7 @@ interface TicketStatus {
 
 export default function SupportTechniquePage() {
   const t = useTranslations('pages.support');
+  const locale = useLocale();
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null);
@@ -49,70 +50,23 @@ export default function SupportTechniquePage() {
       stopLoading();
     }
   }, [isSubmitting, startLoading, stopLoading]);
-  const [userTickets] = useState<TicketStatus[]>([
-    { id: 'TKT-001', title: 'Problème de connexion à l\'éditeur', status: 'in-progress', priority: 'high', date: '15 Jan 2024', lastUpdate: 'Aujourd\'hui, 10:30' },
-    { id: 'TKT-002', title: 'Question sur l\'export PDF', status: 'open', priority: 'medium', date: '14 Jan 2024', lastUpdate: 'Hier, 16:45' },
-    { id: 'TKT-003', title: 'Demande de fonctionnalité', status: 'resolved', priority: 'low', date: '10 Jan 2024', lastUpdate: '12 Jan 2024' },
-  ]);
+  // Demandes de démonstration (rien n'est lu sur le serveur)
+  const jour = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  const userTickets: TicketStatus[] = [
+    { id: 'TKT-001', title: t('demoTickets.t1'), status: 'in-progress', priority: 'high', date: jour('2024-01-15'), lastUpdate: t('demoTickets.todayAt', { time: '10:30' }) },
+    { id: 'TKT-002', title: t('demoTickets.t2'), status: 'open', priority: 'medium', date: jour('2024-01-14'), lastUpdate: t('demoTickets.yesterdayAt', { time: '16:45' }) },
+    { id: 'TKT-003', title: t('demoTickets.t3'), status: 'resolved', priority: 'low', date: jour('2024-01-10'), lastUpdate: jour('2024-01-12') },
+  ];
 
-  const [faqItems] = useState<FAQItem[]>([
-    {
-      id: 'faq-1',
-      question: 'Comment créer mon premier cours sur la plateforme ?',
-      answer: 'Pour créer votre premier cours : 1) Connectez-vous à votre compte, 2) Cliquez sur "Créer un cours" dans votre tableau de bord, 3) Donnez un titre à votre cours, 4) Utilisez l\'éditeur visuel pour ajouter du contenu, 5) Organisez votre cours en chapitres et sections, 6) Publiez votre cours quand il est prêt. Vous pouvez également importer des documents existants (PDF, Word, PowerPoint).',
-      category: 'general',
-      popularity: 95
-    },
-    {
-      id: 'faq-2',
-      question: 'Comment fonctionne l\'éditeur de contenu ?',
-      answer: 'Notre éditeur utilise une approche WYSIWYG (What You See Is What You Get) : - Glissez-déposez des éléments (texte, images, vidéos) - Mise en forme riche avec la barre d\'outils - Support des équations mathématiques (LaTeX) - Insertion de quiz interactifs - Prévisualisation en temps réel. L\'éditeur sauvegarde automatiquement toutes les 30 secondes.',
-      category: 'technique',
-      popularity: 88
-    },
-    {
-      id: 'faq-3',
-      question: 'Comment collaborer avec d\'autres enseignants ?',
-      answer: 'La collaboration se fait via les espaces collaboratifs : 1) Rejoignez ou créez un espace collaboratif, 2) Invitez vos collègues par email, 3) Partagez vos cours en mode "lecture seule" ou "édition", 4) Utilisez le chat intégré pour discuter, 5) Suivez les modifications avec l\'historique des versions. Vous pouvez également dupliquer des cours existants pour les adapter.',
-      category: 'general',
-      popularity: 76
-    },
-    {
-      id: 'faq-4',
-      question: 'Quels formats d\'export sont disponibles ?',
-      answer: 'Nous supportons plusieurs formats d\'export : - PDF (avec mise en page optimisée) - DOCX (compatible Microsoft Word) - HTML (pour intégration web) - SCORM (pour LMS externes) - EPUB (pour liseuses). Chaque format inclut les métadonnées, la table des matières et les ressources multimédias adaptées.',
-      category: 'technique',
-      popularity: 72
-    },
-    {
-      id: 'faq-5',
-      question: 'Comment réinitialiser mon mot de passe ?',
-      answer: 'Si vous avez oublié votre mot de passe : 1) Cliquez sur "Mot de passe oublié" sur la page de connexion, 2) Entrez votre adresse email, 3) Suivez le lien dans l\'email que vous recevrez, 4) Créez un nouveau mot de passe (minimum 8 caractères avec majuscule, minuscule et chiffre). Si vous ne recevez pas l\'email, vérifiez vos spams ou contactez-nous.',
-      category: 'compte',
-      popularity: 65
-    },
-    {
-      id: 'faq-6',
-      question: 'Comment gérer les abonnements et les paiements ?',
-      answer: 'Gérez votre abonnement depuis "Paramètres du compte" > "Abonnement" : - Passez à un plan supérieur - Annulez votre abonnement - Téléchargez vos factures - Mettez à jour vos informations de paiement. Les paiements sont sécurisés via Stripe et vous recevez une confirmation par email après chaque transaction.',
-      category: 'paiement',
-      popularity: 59
-    },
-    {
-      id: 'faq-7',
-      question: 'La plateforme est-elle accessible sur mobile ?',
-      answer: 'Oui, la plateforme est entièrement responsive et fonctionne sur tous les appareils : - Application web mobile optimisée - Applications natives iOS et Android disponibles - Synchronisation en temps réel entre appareils - Fonctionnalités adaptées à l\'écran tactile. Certaines fonctionnalités avancées de l\'éditeur sont optimisées pour le bureau.',
-      category: 'technique',
-      popularity: 54
-    },
-    {
-      id: 'faq-8',
-      question: 'Comment signaler un problème technique ?',
-      answer: 'Pour signaler un problème : 1) Utilisez le formulaire de contact sur cette page, 2) Décrivez le problème en détail avec les étapes pour le reproduire, 3) Ajoutez des captures d\'écran si possible, 4) Indiquez votre navigateur et système d\'exploitation. Notre équipe technique répond dans les 24 heures ouvrables.',
-      category: 'technique',
-      popularity: 48
-    },
-  ]);
+  // Questions fréquentes : textes dans pages.support.faqItems.<id>
+  const faqItems: FAQItem[] = ([
+    ['faq-1', 'general', 95], ['faq-2', 'technique', 88], ['faq-3', 'general', 76], ['faq-4', 'technique', 72],
+    ['faq-5', 'compte', 65], ['faq-6', 'paiement', 59], ['faq-7', 'technique', 54], ['faq-8', 'technique', 48],
+  ] as const).map(([id, category, popularity]) => ({
+    id, category, popularity,
+    question: t(`faqItems.${id}.question`),
+    answer: t(`faqItems.${id}.answer`),
+  }));
 
   const categories = [
     { id: 'all', label: t('quickLinks.allCategories', { defaultValue: 'Toutes les questions' }), count: faqItems.length },
@@ -450,10 +404,10 @@ export default function SupportTechniquePage() {
                     </label>
                     <div className="flex flex-wrap gap-3">
                       {[
-                        { value: 'low', label: 'Basse', icon: '🟢' },
-                        { value: 'medium', label: 'Moyenne', icon: '🟡' },
-                        { value: 'high', label: 'Haute', icon: '🟠' },
-                        { value: 'urgent', label: 'Urgente', icon: '🔴' },
+                        { value: 'low', label: t('priority.low'), icon: '🟢' },
+                        { value: 'medium', label: t('priority.medium'), icon: '🟡' },
+                        { value: 'high', label: t('priority.high'), icon: '🟠' },
+                        { value: 'urgent', label: t('priority.urgent'), icon: '🔴' },
                       ].map((level) => (
                         <label
                           key={level.value}
@@ -536,9 +490,7 @@ export default function SupportTechniquePage() {
                       <div className="flex justify-between items-start mb-2">
                         <h4 className="font-medium text-gray-900 dark:text-white">{ticket.title}</h4>
                         <span className={`text-xs px-2 py-1 rounded-full ${getPriorityColor(ticket.priority)}`}>
-                          {ticket.priority === 'urgent' ? 'Urgent' :
-                            ticket.priority === 'high' ? 'Haute' :
-                              ticket.priority === 'medium' ? 'Moyenne' : 'Basse'}
+                          {t(`priority.${ticket.priority}`)}
                         </span>
                       </div>
 
@@ -549,9 +501,7 @@ export default function SupportTechniquePage() {
 
                       <div className="flex justify-between items-center">
                         <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(ticket.status)}`}>
-                          {ticket.status === 'open' ? 'Ouvert' :
-                            ticket.status === 'in-progress' ? 'En cours' :
-                              ticket.status === 'resolved' ? 'Résolu' : 'Fermé'}
+                          {t(`ticketStatus.${ticket.status}`)}
                         </span>
                         <span className="text-xs text-gray-500 dark:text-gray-400">
                           {t('lastUpdate', { time: ticket.lastUpdate })}
@@ -573,7 +523,7 @@ export default function SupportTechniquePage() {
             {/* Contact Information */}
             <section>
               <div className="bg-gradient-to-br from-purple-700 to-purple-600 dark:from-purple-800 dark:to-purple-700 rounded-xl shadow-lg dark:shadow-gray-900/50 p-6">
-                <h3 className="text-lg font-bold text-white mb-6">Informations de contact</h3>
+                <h3 className="text-lg font-bold text-white mb-6">{t('contactInfoTitle')}</h3>
 
                 <div className="space-y-4">
                   <div className="flex items-start space-x-3">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAuthToken } from '@/utils/authHelpers';
+import { useTranslations } from 'next-intl';
 
 export interface AIGenerateRequest {
   description: string;
@@ -62,6 +63,7 @@ function isDonePayload(data: unknown): data is AIGenerateResult {
 }
 
 export function useAIGenerate() {
+  const tg = useTranslations('aiGeneration');
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isInBackground, setIsInBackground] = useState(false);
@@ -131,7 +133,7 @@ export function useAIGenerate() {
       if (payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string') {
         throw new Error(payload.error);
       }
-      throw new Error(`Erreur HTTP ${response.status}`);
+      throw new Error(tg('httpError', { status: response.status }));
     }
 
     if (payload && typeof payload === 'object' && 'data' in payload) {
@@ -139,13 +141,13 @@ export function useAIGenerate() {
     }
 
     return payload as T;
-  }, []);
+  }, [tg]);
 
   const handleJobSnapshot = useCallback((job: AIGenerationJobResponse) => {
     if (job.jobId !== activeJobIdRef.current) return;
 
     const progressEvent = job.progressEvent || 'progress';
-    const progressMessage = job.progressMessage?.trim() || 'Génération en cours...';
+    const progressMessage = job.progressMessage?.trim() || tg('inProgress');
     const stepSignature = `${job.status}:${progressEvent}:${progressMessage}:${job.progressPercent ?? ''}`;
 
     if (job.status === 'PENDING' || job.status === 'RUNNING') {
@@ -162,7 +164,7 @@ export function useAIGenerate() {
       setResult(job.result);
       setResultJobId(job.jobId);
       setError(null);
-      addStep('done', `Cours généré en ${(durationMs / 1000).toFixed(1)}s`);
+      addStep('done', tg('done', { seconds: (durationMs / 1000).toFixed(1) }));
       if (isInBackgroundRef.current) {
         setHasUnreadCompletion(true);
       }
@@ -171,7 +173,7 @@ export function useAIGenerate() {
     }
 
     if (job.status === 'COMPLETED') {
-      setError('La génération est terminée mais le résultat est incomplet.');
+      setError(tg('incomplete'));
       if (isInBackgroundRef.current) {
         setHasUnreadError(true);
       }
@@ -180,14 +182,14 @@ export function useAIGenerate() {
     }
 
     if (job.status === 'FAILED') {
-      const message = job.errorMessage?.trim() || 'La génération IA a échoué.';
+      const message = job.errorMessage?.trim() || tg('failed');
       setError(message);
       if (isInBackgroundRef.current) {
         setHasUnreadError(true);
       }
       finalizeJob(job.jobId);
     }
-  }, [addStep, finalizeJob]);
+  }, [addStep, finalizeJob, tg]);
 
   const pollJob = useCallback(async (jobId: string) => {
     const token = getAuthToken();
@@ -212,14 +214,14 @@ export function useAIGenerate() {
     } catch (e: unknown) {
       if (activeJobIdRef.current !== jobId) return;
 
-      const message = e instanceof Error ? e.message : 'Erreur de connexion';
+      const message = e instanceof Error ? e.message : tg('connectionError');
       setError(message);
       if (isInBackgroundRef.current) {
         setHasUnreadError(true);
       }
       finalizeJob(jobId);
     }
-  }, [finalizeJob, handleJobSnapshot, parseApiResponse]);
+  }, [finalizeJob, handleJobSnapshot, parseApiResponse, tg]);
 
   useEffect(() => {
     pollJobRef.current = pollJob;
@@ -272,17 +274,17 @@ export function useAIGenerate() {
 
       const created = await parseApiResponse<AIGenerationJobCreatedResponse>(response);
       setTrackedJobId(created.jobId);
-      addStep('queued', 'Job de génération créé.');
+      addStep('queued', tg('queued'));
       void pollJob(created.jobId);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : 'Erreur de connexion';
+      const message = e instanceof Error ? e.message : tg('connectionError');
       setError(message);
       if (isInBackgroundRef.current) {
         setHasUnreadError(true);
       }
       setIsGenerating(false);
     }
-  }, [addStep, clearPolling, parseApiResponse, pollJob, setTrackedJobId]);
+  }, [addStep, clearPolling, parseApiResponse, pollJob, setTrackedJobId, tg]);
 
   useEffect(() => {
     let storedJobId: string | null = null;
@@ -302,14 +304,14 @@ export function useAIGenerate() {
     setActiveJobId(storedJobId);
     setIsGenerating(true);
     setIsInBackground(true);
-    setSteps([{ event: 'resume', message: 'Reprise du suivi de la génération en cours...' }]);
+    setSteps([{ event: 'resume', message: tg('resume') }]);
 
     void pollJob(storedJobId);
 
     return () => {
       clearPolling();
     };
-  }, [clearPolling, pollJob]);
+  }, [clearPolling, pollJob, tg]);
 
   const reset = useCallback(() => {
     clearPolling();

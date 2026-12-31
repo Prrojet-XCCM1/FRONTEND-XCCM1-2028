@@ -9,11 +9,13 @@ import { EnrollmentService } from '@/utils/enrollmentService';
 import { useCourses } from '@/hooks/useCourses';
 import { EnrichedCourse } from '@/types/enrollment';
 import toast from 'react-hot-toast';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useLoading } from '@/contexts/LoadingContext';
 
 export default function StudentCourses() {
   const t = useTranslations('studentCourses');
+  const locale = useLocale();
+  const tCommon = useTranslations('common');
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { isLoading: globalLoading, startLoading, stopLoading } = useLoading();
   const [loading, setLoading] = useState(true);
@@ -96,7 +98,7 @@ export default function StudentCourses() {
   const formatDate = (dateString: string): string => {
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
+      return date.toLocaleDateString(locale, {
         day: 'numeric',
         month: 'short',
         year: 'numeric'
@@ -137,7 +139,7 @@ export default function StudentCourses() {
             onClick={() => window.location.reload()}
             className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors font-semibold"
           >
-            {t('common.retry')}
+            {tCommon('retry')}
           </button>
         </div>
       </div>

@@ -18,7 +18,7 @@ import CourseContentRenderer from './CourseContentRenderer';
 import confetti from 'canvas-confetti';
 import TeacherLink from '@/components/TeacherLink';
 import { useEnrollment } from '@/hooks/useEnrollment';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { afficherCours } from '@/lib/coursAffiche';
 import { extractTextFromContent } from '@/utils/lectureCours';
 import { sansTitreRepete } from '@/utils/export/contenu';
@@ -155,6 +155,7 @@ const renderSousSection = (paragraph: Paragraph) => {
 
 const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleLike, incrementDownload }) => {
   const t = useTranslations('pages.course');
+  const locale = useLocale();
   const { user } = useAuth();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -353,15 +354,15 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
   const handleOrientationSelect = (orientation: 'p' | 'l') => {
     setShowDownloadModal(false);
     setPdfGenerating(true);
-    const toastId = toast.loading('Génération du PDF en cours…');
+    const toastId = toast.loading(t('downloadToast.pdfGenerating'));
     (async () => {
       try {
         await incrementDownload(courseData.id);
-        const ok = await downloadCourseAsPDF(courseData, orientation);
-        if (ok) toast.success('PDF téléchargé', { id: toastId });
-        else toast.error('Échec de la génération du PDF', { id: toastId });
+        const ok = await downloadCourseAsPDF(courseData, orientation, locale);
+        if (ok) toast.success(t('downloadToast.pdfDone'), { id: toastId });
+        else toast.error(t('downloadToast.pdfFailed'), { id: toastId });
       } catch (e) {
-        toast.error('Échec de la génération du PDF', { id: toastId });
+        toast.error(t('downloadToast.pdfFailed'), { id: toastId });
       } finally { setPdfGenerating(false); }
     })();
   };
@@ -369,14 +370,14 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
   const handleDownloadDocx = () => {
     setShowDownloadModal(false);
     setDocxGenerating(true);
-    const toastId = toast.loading('Génération du document Word en cours…');
+    const toastId = toast.loading(t('downloadToast.wordGenerating'));
     (async () => {
       try {
         await incrementDownload(courseData.id);
-        await downloadCourseAsDocx(courseData);
-        toast.success('Document Word téléchargé', { id: toastId });
+        await downloadCourseAsDocx(courseData, locale);
+        toast.success(t('downloadToast.wordDone'), { id: toastId });
       } catch (e) {
-        toast.error('Échec de la génération du document', { id: toastId });
+        toast.error(t('downloadToast.wordFailed'), { id: toastId });
       } finally { setDocxGenerating(false); }
     })();
   };
@@ -395,7 +396,7 @@ const Course: React.FC<CourseProps> = ({ courseData, isLiked, likeCount, toggleL
     setIsCertifying(true);
     try {
       const name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email || t('studentStr');
-      await downloadCertificationPDF(courseData, name);
+      await downloadCertificationPDF(courseData, name, locale);
       confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
     } catch (e) { }
     finally { setIsCertifying(false); }

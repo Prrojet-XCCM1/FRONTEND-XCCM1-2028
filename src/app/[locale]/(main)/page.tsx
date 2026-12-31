@@ -74,25 +74,25 @@ export default function HomePage() {
           initials: 'MD',
           name: 'Marie Anne',
           role: 'Enseignante en informatique',
-          date: '15 decembre 2024',
+          date: '15 décembre 2024',
           likeCount: 24,
-          comment: "La plateforme a transforme ma facon d'enseigner. L'interface intuitive et les outils de collaboration m'ont permis de creer des cours plus engageants pour mes etudiants."
+          comment: "La plateforme a transformé ma façon d'enseigner. L'interface intuitive et les outils de collaboration m'ont permis de créer des cours plus engageants pour mes étudiants."
         },
         {
           initials: 'TB',
           name: 'Thomas Bernard',
           role: 'Professeur universitaire',
-          date: '18 decembre 2024',
+          date: '18 décembre 2024',
           likeCount: 18,
-          comment: 'Excellent support pedagogique. La qualite des ressources et la facilite de partage sont remarquables.'
+          comment: 'Excellent support pédagogique. La qualité des ressources et la facilité de partage sont remarquables.'
         },
         {
           initials: 'SL',
           name: 'Sophie Laurent',
           role: 'Formatrice professionnelle',
-          date: '20 decembre 2024',
+          date: '20 décembre 2024',
           likeCount: 31,
-          comment: "Un outil indispensable pour la formation moderne. La personnalisation des contenus et le suivi de progression sont particulierement appreciables."
+          comment: "Un outil indispensable pour la formation moderne. La personnalisation des contenus et le suivi de progression sont particulièrement appréciables."
         }
       ]
     : [

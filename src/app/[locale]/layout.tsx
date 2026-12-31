@@ -26,6 +26,10 @@ export const dynamic = 'force-dynamic';
 
 import { LoadingProvider } from '@/contexts/LoadingContext';
 
+// Applique le thème choisi (localStorage « theme », sinon le réglage du système) avant le premier affichage,
+// sur toutes les pages : avant, seules les pages avec la barre du haut le faisaient, et après coup.
+const scriptTheme = `try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}`;
+
 export default async function RootLayout({
   children,
 }: {
@@ -35,7 +39,10 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
+      </head>
       <body className="antialiased font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <div className="min-h-screen flex flex-col">

@@ -10,7 +10,7 @@ import { downloadCourseAsDocx } from '@/utils/DownloadDocx';
 import type { NotionContentData } from '@/types/course';
 import { sansTitreRepete } from '@/utils/export/contenu';
 import { toast } from 'react-hot-toast';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface PdfPreviewProps {
     content: any; // TipTap JSON
@@ -20,6 +20,7 @@ interface PdfPreviewProps {
 
 const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick }) => {
     const t = useTranslations('pdfPreview');
+    const locale = useLocale();
     const notionLabel = 'Notion';
     const [scale, setScale] = useState(0.8);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -96,18 +97,18 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
         }
     }, [content, title]);
 
-    const previewTitle = courseData?.title || title || "Aperçu PDF";
+    const previewTitle = courseData?.title || title || t('title');
 
     const handleDownloadPDF = async (orientation: 'p' | 'l') => {
         setPdfGenerating(true);
         try {
             if (courseData) {
-                await downloadCourseAsPDF(courseData, orientation);
-                toast.success("PDF généré avec succès");
+                await downloadCourseAsPDF(courseData, orientation, locale);
+                toast.success(t('pdfSuccess'));
             }
         } catch (error) {
             console.error("Error generating PDF:", error);
-            toast.error("Erreur lors de la génération du PDF");
+            toast.error(t('pdfError'));
         } finally {
             setPdfGenerating(false);
             setShowDownloadModal(false);
@@ -118,12 +119,12 @@ const PdfPreview: React.FC<PdfPreviewProps> = ({ content, title, onElementClick 
         setDocxGenerating(true);
         try {
             if (courseData) {
-                await downloadCourseAsDocx(courseData);
-                toast.success("Document Word généré avec succès");
+                await downloadCourseAsDocx(courseData, locale);
+                toast.success(t('docxSuccess'));
             }
         } catch (error) {
             console.error("Error generating Word document:", error);
-            toast.error("Erreur lors de la génération du document Word");
+            toast.error(t('docxError'));
         } finally {
             setDocxGenerating(false);
             setShowDownloadModal(false);

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, School, Plus, Trash2, CheckCircle, Loader2 } from 'lucide-react';
 import { ClassesDeCoursService } from '@/lib/services/ClassesDeCoursService';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 
 interface ClassItem {
     id: number;
@@ -27,6 +28,7 @@ export default function AssignCourseToClassModal({
     courseTitle,
     onUpdated,
 }: AssignCourseToClassModalProps) {
+    const t = useTranslations('teacherDashboard.assignToClass');
     const [classes, setClasses] = useState<ClassItem[]>([]);
     const [loading, setLoading] = useState(false);
     const [actionLoading, setActionLoading] = useState<number | null>(null);
@@ -54,7 +56,7 @@ export default function AssignCourseToClassModal({
                 const hasCourse = coursesInClass.some((c: any) => Number(c.id) === Number(courseId));
                 return {
                     id: cls.id,
-                    name: cls.name || `Classe #${cls.id}`,
+                    name: cls.name || t('classFallback', { id: cls.id }),
                     theme: cls.theme,
                     hasCourse,
                 };
@@ -62,7 +64,7 @@ export default function AssignCourseToClassModal({
             setClasses(enriched);
         } catch (error) {
             console.error('Erreur chargement classes:', error);
-            toast.error('Impossible de charger les classes');
+            toast.error(t('loadError'));
         } finally {
             setLoading(false);
         }
@@ -74,10 +76,10 @@ export default function AssignCourseToClassModal({
         try {
             if (cls.hasCourse) {
                 await ClassesDeCoursService.removeCourse(cls.id, courseId);
-                toast.success(`Cours retiré de « ${cls.name} »`);
+                toast.success(t('removed', { name: cls.name }));
             } else {
                 await ClassesDeCoursService.addCourse(cls.id, courseId);
-                toast.success(`Cours affecté à « ${cls.name} »`);
+                toast.success(t('assigned', { name: cls.name }));
             }
             // Optimistic update
             setClasses(prev =>
@@ -86,7 +88,7 @@ export default function AssignCourseToClassModal({
             onUpdated?.();
         } catch (error) {
             console.error(error);
-            toast.error('Erreur lors de l\'opération');
+            toast.error(t('error'));
         } finally {
             setActionLoading(null);
         }
@@ -101,10 +103,11 @@ export default function AssignCourseToClassModal({
                 <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                         <School className="text-purple-600 dark:text-purple-400" />
-                        Affecter à une classe
+                        {t('title')}
                     </h3>
                     <button
                         onClick={onClose}
+                        aria-label={t('close')}
                         className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
                     >
                         <X size={24} className="text-gray-500 dark:text-gray-400" />
@@ -113,7 +116,7 @@ export default function AssignCourseToClassModal({
 
                 {courseTitle && (
                     <p className="text-sm text-purple-600 dark:text-purple-400 font-medium mb-5 bg-purple-50 dark:bg-purple-900/20 rounded-lg px-3 py-2">
-                        Cours : <span className="font-bold">{courseTitle}</span>
+                        {t.rich('course', { title: courseTitle, b: (x) => <span className="font-bold">{x}</span> })}
                     </p>
                 )}
 
@@ -124,7 +127,7 @@ export default function AssignCourseToClassModal({
                         </div>
                     ) : classes.length === 0 ? (
                         <p className="text-sm text-gray-500 italic text-center py-8">
-                            Vous n'avez pas encore créé de classe. Créez d'abord une classe dans l'onglet « Classes ».
+                            {t('noClass')}
                         </p>
                     ) : (
                         <div className="space-y-3">
@@ -143,7 +146,7 @@ export default function AssignCourseToClassModal({
                                         )}
                                         {cls.hasCourse && (
                                             <span className="inline-flex items-center gap-1 text-xs text-green-600 dark:text-green-400 mt-1">
-                                                <CheckCircle size={12} /> Déjà affecté
+                                                <CheckCircle size={12} /> {t('alreadyAssigned')}
                                             </span>
                                         )}
                                     </div>
@@ -158,9 +161,9 @@ export default function AssignCourseToClassModal({
                                         {actionLoading === cls.id ? (
                                             <Loader2 size={16} className="animate-spin" />
                                         ) : cls.hasCourse ? (
-                                            <><Trash2 size={16} /> Retirer</>
+                                            <><Trash2 size={16} /> {t('remove')}</>
                                         ) : (
-                                            <><Plus size={16} /> Affecter</>
+                                            <><Plus size={16} /> {t('assign')}</>
                                         )}
                                     </button>
                                 </div>
@@ -174,7 +177,7 @@ export default function AssignCourseToClassModal({
                         onClick={onClose}
                         className="px-5 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold transition-colors"
                     >
-                        Fermer
+                        {t('close')}
                     </button>
                 </div>
             </div>

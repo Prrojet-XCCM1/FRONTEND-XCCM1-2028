@@ -20,6 +20,7 @@ import { Editor } from '@tiptap/react';
 import RemoteCursor from './RemoteCursor';
 import throttle from 'lodash.throttle';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import { Transaction } from '@tiptap/pm/state';
 import {
     ElementLock, elementAt, elementKey, elementLocksKey, elementLocksPlugin, findLock, touchedElements,
@@ -61,8 +62,8 @@ const LOCK_RENEWAL_MS = 40_000;
 
 const COLORS = ['#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#3B82F6', '#EC4899'];
 
-const showRefusal = (lock: ElementLock) => {
-    toast.error(`${lock.userName} modifie cet élément`, { id: 'element-verrouille' });
+const showRefusal = (message: string) => {
+    toast.error(message, { id: 'element-verrouille' });
 };
 
 interface CollaborationSyncProps {
@@ -74,6 +75,10 @@ interface CollaborationSyncProps {
 export default function CollaborationSync({ editorInstance, annoncesSeulement = false }: CollaborationSyncProps) {
     const { stompClient, isConnected, courseId } = useCollaboration();
     const { user } = useAuth();
+    const t = useTranslations('editor.collabLocks');
+    /** Les écouteurs posés une fois lisent la langue du moment. */
+    const tRef = useRef(t);
+    useEffect(() => { tRef.current = t; }, [t]);
 
     const safePublish = (opts: { destination: string; body: string }) => {
         try {
@@ -106,7 +111,7 @@ export default function CollaborationSync({ editorInstance, annoncesSeulement = 
             const lock: ElementLock = {
                 nodeId,
                 nodeKey: message.nodeKey,
-                userName: (lockInfo.userName || '').trim() || 'Un collaborateur',
+                userName: (lockInfo.userName || '').trim() || tRef.current('someone'),
                 color: lockInfo.color || '#A855F7',
                 until: Date.now() + (message.expiresIn ?? DEFAULT_LOCK_SECONDS) * 1000,
             };
@@ -160,7 +165,7 @@ export default function CollaborationSync({ editorInstance, annoncesSeulement = 
                 const error = JSON.parse(message.body);
                 if (!error.nodeKey || annoncesSeulement) return;
                 addLock(error);
-                toast.error(`${error.payload?.userName || 'Un collaborateur'} modifie cet élément`, { id: 'element-verrouille' });
+                showRefusal(tRef.current('editing', { name: error.payload?.userName || tRef.current('someone') }));
             } catch (e) { console.error(e); }
         });
 
@@ -183,7 +188,7 @@ export default function CollaborationSync({ editorInstance, annoncesSeulement = 
     // Un élément verrouillé par un autre ne se modifie pas ici
     useEffect(() => {
         if (!editorInstance || annoncesSeulement) return;
-        editorInstance.registerPlugin(elementLocksPlugin(() => lockedNodesRef.current, showRefusal));
+        editorInstance.registerPlugin(elementLocksPlugin(() => lockedNodesRef.current, (lock) => showRefusal(tRef.current('editing', { name: lock.userName }))));
         return () => {
             if (!editorInstance.isDestroyed) editorInstance.unregisterPlugin(elementLocksKey);
         };
@@ -290,7 +295,7 @@ export default function CollaborationSync({ editorInstance, annoncesSeulement = 
           position: relative !important;
       }
       ${element}::before {
-          content: ${JSON.stringify(`🔒 Edité par ${lock.userName}`)};
+          content: ${JSON.stringify(`🔒 ${t('editedBy', { name: lock.userName })}`)};
           position: absolute;
           top: -12px;
           right: 20px;
