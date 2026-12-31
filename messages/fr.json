@@ -492,7 +492,16 @@
   "auth": {
     "motDePasse": {
       "tropFaible": "Le mot de passe doit contenir au moins 8 caractères, une majuscule, un chiffre et un caractère spécial",
-      "tropLong": "Le mot de passe est trop long"
+      "tropLong": "Le mot de passe est trop long",
+      "titreCriteres": "Critères du mot de passe",
+      "rempli": "rempli",
+      "manquant": "manquant",
+      "criteres": {
+        "longueur": "8 caractères minimum",
+        "majuscule": "Une majuscule",
+        "chiffre": "Un chiffre",
+        "special": "Un caractère spécial (!, ?, #…)"
+      }
     },
     "login": {
       "title": "Connexion",
@@ -2233,6 +2242,22 @@
         "passwordMismatch": "Les mots de passe ne correspondent pas",
         "createSuccess": "Étudiant ajouté avec succès",
         "createError": "Erreur lors de la création"
+      }
+    },
+    "admins": {
+      "modal": {
+        "title": "Nouvel administrateur"
+      },
+      "actions": {
+        "creating": "Création...",
+        "addAdmin": "Ajouter l'administrateur"
+      },
+      "details": {
+        "role": "Administrateur",
+        "registrationDate": "Inscrit le"
+      },
+      "placeholders": {
+        "email": "admin@exemple.com"
       }
     },
     "teachers": {

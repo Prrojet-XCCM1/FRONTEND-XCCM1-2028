@@ -492,7 +492,16 @@
   "auth": {
     "motDePasse": {
       "tropFaible": "Password must contain at least 8 characters, an uppercase letter, a digit and a special character",
-      "tropLong": "Password is too long"
+      "tropLong": "Password is too long",
+      "titreCriteres": "Password requirements",
+      "rempli": "met",
+      "manquant": "missing",
+      "criteres": {
+        "longueur": "At least 8 characters",
+        "majuscule": "An uppercase letter",
+        "chiffre": "A digit",
+        "special": "A special character (!, ?, #…)"
+      }
     },
     "login": {
       "title": "Sign in",
@@ -2232,6 +2241,22 @@
         "passwordMismatch": "Passwords do not match",
         "createSuccess": "Student added successfully",
         "createError": "Error while creating"
+      }
+    },
+    "admins": {
+      "modal": {
+        "title": "New administrator"
+      },
+      "actions": {
+        "creating": "Creating...",
+        "addAdmin": "Add administrator"
+      },
+      "details": {
+        "role": "Administrator",
+        "registrationDate": "Registered on"
+      },
+      "placeholders": {
+        "email": "admin@example.com"
       }
     },
     "teachers": {
