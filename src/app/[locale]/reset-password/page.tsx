@@ -6,8 +6,12 @@ import { FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import { AuthControllerService } from '@/lib';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
+import { getApiErrorMessage } from '@/utils/apiError';
+import { erreurMotDePasse } from '@/utils/motDePasse';
 
 export default function ResetPasswordPage() {
+    const tMotDePasse = useTranslations('auth.motDePasse');
     const searchParams = useSearchParams();
     const router = useRouter();
     const [token, setToken] = useState('');
@@ -26,8 +30,9 @@ export default function ResetPasswordPage() {
 
     const validate = () => {
         const errs: Record<string, string> = {};
+        const erreurPassword = erreurMotDePasse(password);
         if (!password) errs.password = 'Le mot de passe est requis.';
-        else if (password.length < 8) errs.password = 'Minimum 8 caractères.';
+        else if (erreurPassword) errs.password = tMotDePasse(erreurPassword);
         if (password !== confirm) errs.confirm = 'Les mots de passe ne correspondent pas.';
         setErrors(errs);
         return Object.keys(errs).length === 0;
@@ -42,12 +47,12 @@ export default function ResetPasswordPage() {
         }
         setIsSubmitting(true);
         try {
-            await AuthControllerService.resetPassword({ token, newPassword: password } as any);
+            await AuthControllerService.resetPassword({ token, newPassword: password, confirmPassword: confirm });
             setDone(true);
             toast.success('Mot de passe réinitialisé !');
             setTimeout(() => router.push('/login'), 2500);
-        } catch (err: any) {
-            const msg = err?.body?.message || err?.message || 'Lien invalide ou expiré.';
+        } catch (err: unknown) {
+            const msg = getApiErrorMessage(err, 'Lien invalide ou expiré.');
             toast.error(msg);
             setErrors({ submit: msg });
         } finally {
@@ -71,7 +76,7 @@ export default function ResetPasswordPage() {
                         Nouveau mot de passe
                     </h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                        Choisissez un nouveau mot de passe sécurisé (minimum 8 caractères).
+                        8 caractères minimum, avec une majuscule, un chiffre et un caractère spécial.
                     </p>
 
                     {done ? (
