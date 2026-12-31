@@ -68,6 +68,7 @@ function SidebarLayoutInner({ children, role }: Props) {
             const tab = searchParams?.get('tab');
             if (tab) return tab;
             if (pathname.includes('/inscriptions')) return 'inscriptions';
+            if (pathname.includes('/etudiants')) return 'etudiants';
             if (pathname.includes('/exercises')) return 'exercices';
             if (pathname.includes('/classes')) return 'classes';
             if (pathname.includes('/compositions')) return 'compositions';

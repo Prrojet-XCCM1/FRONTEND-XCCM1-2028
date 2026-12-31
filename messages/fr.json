@@ -245,7 +245,8 @@
       "exercises": "Mes exercices",
       "compositions": "Mes cours",
       "notifications": "Notifications",
-      "projects": "Mes projets"
+      "projects": "Mes projets",
+      "students": "Étudiants"
     },
     "menu": "Menu",
     "closeMenu": "Fermer le menu"
@@ -2910,6 +2911,56 @@
         "newOrder": "Nouvel ordre",
         "movedFrom": "venu de « {title} »",
         "movedTo": "déplacé dans « {title} »"
+      }
+    },
+    "students": {
+      "title": "Étudiants",
+      "subtitle": "Trouvez un étudiant, consultez son profil et invitez-le à l'un de vos cours.",
+      "searchPlaceholder": "Rechercher un nom, une université, une spécialité…",
+      "filters": {
+        "university": "Toutes les universités",
+        "specialization": "Toutes les spécialités",
+        "city": "Toutes les villes"
+      },
+      "fields": {
+        "university": "Université",
+        "specialization": "Spécialité",
+        "city": "Ville",
+        "email": "E-mail",
+        "registrationDate": "Inscrit le"
+      },
+      "count": "{count, plural, =0 {Aucun étudiant} one {# étudiant} other {# étudiants}}",
+      "reset": "Effacer les filtres",
+      "loading": "Chargement des étudiants…",
+      "loadingProfile": "Chargement du profil…",
+      "loadError": "Impossible de charger ces informations. Vérifiez votre connexion et réessayez.",
+      "notFound": "Cet étudiant est introuvable.",
+      "retry": "Réessayer",
+      "noResults": "Aucun étudiant ne correspond à votre recherche.",
+      "empty": "Aucun étudiant n'est encore inscrit sur la plateforme.",
+      "showMore": "Afficher plus",
+      "viewProfile": "Voir le profil",
+      "viewProfileOf": "Voir le profil de {name}",
+      "inviteShort": "Inviter",
+      "inviteName": "Inviter {name}",
+      "inviteLong": "Inviter à un cours",
+      "back": "Retour aux étudiants",
+      "role": "Étudiant",
+      "unnamed": "Étudiant sans nom",
+      "notProvided": "Non renseigné",
+      "invite": {
+        "title": "Inviter {name}",
+        "subtitle": "Choisissez l'un de vos cours publiés.",
+        "loading": "Chargement de vos cours…",
+        "loadError": "Impossible de charger vos cours. Fermez cette fenêtre et réessayez.",
+        "noCourses": "Vous n'avez aucun cours publié. Publiez un cours pour pouvoir inviter un étudiant.",
+        "untitled": "Cours sans titre",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "send": "Envoyer l'invitation",
+        "sending": "Envoi…",
+        "success": "Invitation envoyée à {name}",
+        "error": "L'invitation n'a pas pu être envoyée. Réessayez."
       }
     }
   },

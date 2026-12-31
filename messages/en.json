@@ -245,7 +245,8 @@
       "exercises": "My exercises",
       "compositions": "My courses",
       "notifications": "Notifications",
-      "projects": "My projects"
+      "projects": "My projects",
+      "students": "Students"
     },
     "menu": "Menu",
     "closeMenu": "Close the menu"
@@ -2908,6 +2909,56 @@
         "newOrder": "New order",
         "movedFrom": "from “{title}”",
         "movedTo": "moved to “{title}”"
+      }
+    },
+    "students": {
+      "title": "Students",
+      "subtitle": "Find a student, view their profile and invite them to one of your courses.",
+      "searchPlaceholder": "Search a name, university or field…",
+      "filters": {
+        "university": "All universities",
+        "specialization": "All fields of study",
+        "city": "All cities"
+      },
+      "fields": {
+        "university": "University",
+        "specialization": "Field of study",
+        "city": "City",
+        "email": "Email",
+        "registrationDate": "Registered on"
+      },
+      "count": "{count, plural, =0 {No students} one {# student} other {# students}}",
+      "reset": "Clear filters",
+      "loading": "Loading students…",
+      "loadingProfile": "Loading profile…",
+      "loadError": "This information could not be loaded. Check your connection and try again.",
+      "notFound": "This student could not be found.",
+      "retry": "Try again",
+      "noResults": "No student matches your search.",
+      "empty": "No student has registered on the platform yet.",
+      "showMore": "Show more",
+      "viewProfile": "View profile",
+      "viewProfileOf": "View {name}'s profile",
+      "inviteShort": "Invite",
+      "inviteName": "Invite {name}",
+      "inviteLong": "Invite to a course",
+      "back": "Back to students",
+      "role": "Student",
+      "unnamed": "Unnamed student",
+      "notProvided": "Not provided",
+      "invite": {
+        "title": "Invite {name}",
+        "subtitle": "Choose one of your published courses.",
+        "loading": "Loading your courses…",
+        "loadError": "Your courses could not be loaded. Close this window and try again.",
+        "noCourses": "You have no published course. Publish a course to invite a student.",
+        "untitled": "Untitled course",
+        "cancel": "Cancel",
+        "close": "Close",
+        "send": "Send invitation",
+        "sending": "Sending…",
+        "success": "Invitation sent to {name}",
+        "error": "The invitation could not be sent. Try again."
       }
     }
   },

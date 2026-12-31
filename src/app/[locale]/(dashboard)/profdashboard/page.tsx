@@ -9,6 +9,7 @@ import InscriptionsView from '@/components/dashboard/teacher/InscriptionsView';
 import ExercisesView from '@/components/dashboard/teacher/ExercisesView';
 import NotificationsView from '@/components/dashboard/teacher/NotificationsView';
 import ProjetsView from '@/components/dashboard/teacher/ProjetsView';
+import StudentsView from '@/components/dashboard/teacher/StudentsView';
 import DashboardSkeleton from '@/components/professor/DashboardSkeleton';
 
 export default function ProfDashboardSPA() {
@@ -42,6 +43,8 @@ export default function ProfDashboardSPA() {
             return <ClassesView mode="classes" />;
         case 'inscriptions':
             return <InscriptionsView />;
+        case 'etudiants':
+            return <StudentsView />;
         case 'exercices':
             return <ExercisesView />;
         case 'compositions':

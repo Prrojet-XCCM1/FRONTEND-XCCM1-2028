@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, User, BookOpen, Calendar, Users as LucideUsers, FileText, FolderOpen, FolderGit2, Bell, School, X } from 'lucide-react';
+import { Home, User, BookOpen, Calendar, Users as LucideUsers, FileText, FolderOpen, FolderGit2, Bell, School, GraduationCap, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { usePendingCount } from '@/hooks/usePendingCount';
@@ -55,6 +55,7 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab, ouve
   const professorMenuItems = [
     { id: 'accueil', label: t('teacher.home'), icon: Home, href: '/profdashboard?tab=accueil' },
     { id: 'inscriptions', label: t('teacher.enrollments'), icon: LucideUsers, href: '/profdashboard?tab=inscriptions' },
+    { id: 'etudiants', label: t('teacher.students'), icon: GraduationCap, href: '/profdashboard?tab=etudiants' },
     { id: 'classes', label: t('teacher.classes'), icon: FolderOpen, href: '/profdashboard?tab=classes' },
     { id: 'exercices', label: t('teacher.exercises'), icon: FileText, href: '/profdashboard?tab=exercices' },
     { id: 'compositions', label: t('teacher.compositions'), icon: BookOpen, href: '/profdashboard?tab=compositions' },
