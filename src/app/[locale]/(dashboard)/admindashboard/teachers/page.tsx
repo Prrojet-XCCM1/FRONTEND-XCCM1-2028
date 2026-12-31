@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
+import { erreurMotDePasse } from '@/utils/motDePasse';
 
 interface User {
     id?: string;
@@ -33,6 +34,7 @@ interface User {
 }
 function TeachersList() {
     const t = useTranslations('adminDashboard.teachers');
+    const tMotDePasse = useTranslations('auth.motDePasse');
     const [teachers, setTeachers] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -120,6 +122,12 @@ function TeachersList() {
             return;
         }
 
+        const erreurPassword = erreurMotDePasse(formData.password);
+        if (erreurPassword) {
+            toast.error(tMotDePasse(erreurPassword));
+            return;
+        }
+
         setIsSubmitting(true);
         try {
             // On envoie uniquement les propriétés connues par l'interface TeacherRegisterRequest
@@ -146,7 +154,7 @@ function TeachersList() {
             setTimeout(() => fetchTeachers(), 500);
         } catch (error: unknown) {
             console.error(error);
-            toast.error(error instanceof Error ? error.message : t('toast.createError'));
+            toast.error(getApiErrorMessage(error, t('toast.createError')));
         } finally {
             setIsSubmitting(false);
         }

@@ -490,6 +490,10 @@
     }
   },
   "auth": {
+    "motDePasse": {
+      "tropFaible": "Password must contain at least 8 characters, an uppercase letter, a digit and a special character",
+      "tropLong": "Password is too long"
+    },
     "login": {
       "title": "Sign in",
       "emailPlaceholder": "Your email address",
@@ -563,9 +567,9 @@
         "emailRequired": "Email is required",
         "emailInvalid": "Email is not valid",
         "passwordRequired": "Password is required",
-        "passwordTooShort": "Password must contain at least 8 characters",
         "confirmPasswordRequired": "Please confirm your password",
         "passwordMismatch": "Passwords do not match",
+        "required": "Required field",
         "gradeRequired": "Please select your grade"
       },
       "messages": {

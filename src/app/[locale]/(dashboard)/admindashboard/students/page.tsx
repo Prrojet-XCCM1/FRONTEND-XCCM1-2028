@@ -10,9 +10,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
+import { erreurMotDePasse } from '@/utils/motDePasse';
 
 function StudentsList() {
     const t = useTranslations('adminDashboard.students');
+    const tMotDePasse = useTranslations('auth.motDePasse');
     const [students, setStudents] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -101,6 +103,12 @@ function StudentsList() {
             return;
         }
 
+        const erreurPassword = erreurMotDePasse(formData.password);
+        if (erreurPassword) {
+            toast.error(tMotDePasse(erreurPassword));
+            return;
+        }
+
         setIsSubmitting(true);
         try {
             // Suppression de 'role' car StudentRegisterRequest ne l'accepte pas
@@ -123,7 +131,7 @@ function StudentsList() {
 
             setTimeout(() => fetchStudents(), 500);
         } catch (error: unknown) {
-            toast.error(error instanceof Error ? error.message : t('toast.createError'));
+            toast.error(getApiErrorMessage(error, t('toast.createError')));
         } finally {
             setIsSubmitting(false);
         }
