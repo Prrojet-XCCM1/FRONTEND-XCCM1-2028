@@ -11,6 +11,7 @@ import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { erreurMotDePasse } from '@/utils/motDePasse';
+import CriteresMotDePasse from '@/components/common/CriteresMotDePasse';
 
 function StudentsList() {
     const t = useTranslations('adminDashboard.students');
@@ -323,6 +324,7 @@ function StudentsList() {
                                                 {showPassword ? <FaEyeSlash /> : <FaEye />}
                                             </button>
                                         </div>
+                                        <CriteresMotDePasse motDePasse={formData.password} className="pt-1" />
                                     </div>
 
                                     <div className="space-y-1.5">

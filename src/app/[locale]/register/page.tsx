@@ -29,6 +29,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import ImageUploader from '@/components/upload/ImageUploader';
 import { useTranslations, useLocale } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import CriteresMotDePasse from '@/components/common/CriteresMotDePasse';
 
 type FormData = {
   email: string;
@@ -335,6 +336,7 @@ const SignupPage = () => {
               {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
             </button>
           </div>
+          <CriteresMotDePasse motDePasse={formData.password} className="mt-2" />
           {errors.password && (
             <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.password}</p>
           )}

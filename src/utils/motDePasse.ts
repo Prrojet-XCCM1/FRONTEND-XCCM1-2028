@@ -7,17 +7,25 @@
 const LONGUEUR_MIN = 8;
 const OCTETS_MAX = 72;
 
+/** Les quatre critères, dans l'ordre où ils s'affichent sous le champ (clés sous « auth.motDePasse.criteres »). */
+export const CRITERES = ['longueur', 'majuscule', 'chiffre', 'special'] as const;
+export type Critere = (typeof CRITERES)[number];
+
+/** Chaque critère, rempli ou non, et si le mot de passe dépasse la limite de BCrypt. */
+export const criteresMotDePasse = (motDePasse: string): Record<Critere, boolean> & { tropLong: boolean } => ({
+  longueur: motDePasse.length >= LONGUEUR_MIN,
+  majuscule: /\p{Uppercase}/u.test(motDePasse),
+  chiffre: /\p{Nd}/u.test(motDePasse),
+  special: /[^\p{L}\p{Nd}\s]/u.test(motDePasse),
+  tropLong: new TextEncoder().encode(motDePasse).length > OCTETS_MAX,
+});
+
 /** Clé du message à afficher, sous « auth.motDePasse » dans les traductions. */
 export type ErreurMotDePasse = 'tropFaible' | 'tropLong';
 
 /** La raison du refus, ou null si le mot de passe convient. */
 export const erreurMotDePasse = (motDePasse: string): ErreurMotDePasse | null => {
-  if (new TextEncoder().encode(motDePasse).length > OCTETS_MAX) return 'tropLong';
-
-  const fort =
-    motDePasse.length >= LONGUEUR_MIN &&
-    /\p{Uppercase}/u.test(motDePasse) &&
-    /\p{Nd}/u.test(motDePasse) &&
-    /[^\p{L}\p{Nd}\s]/u.test(motDePasse);
-  return fort ? null : 'tropFaible';
+  const c = criteresMotDePasse(motDePasse);
+  if (c.tropLong) return 'tropLong';
+  return CRITERES.every((k) => c[k]) ? null : 'tropFaible';
 };

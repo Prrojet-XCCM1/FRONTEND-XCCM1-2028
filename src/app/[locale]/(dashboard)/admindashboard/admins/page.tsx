@@ -8,13 +8,18 @@ import type { User } from '@/lib/models/User';
 import toast, { Toaster } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLoading } from '@/contexts/LoadingContext';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { erreurMotDePasse } from '@/utils/motDePasse';
+import CriteresMotDePasse from '@/components/common/CriteresMotDePasse';
 
 // Composant principal avec la logique
 function AdminsListContent() {
     const tMotDePasse = useTranslations('auth.motDePasse');
+    // Les libellés des champs sont ceux de la page des étudiants ; le reste est propre aux administrateurs
+    const tChamps = useTranslations('adminDashboard.students.fields');
+    const t = useTranslations('adminDashboard.admins');
+    const locale = useLocale();
     const [admins, setAdmins] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -436,20 +441,213 @@ function AdminsListContent() {
                 </table>
             </div>
 
-            {/* Create Admin Modal - Keep as before */}
+            {/* Création d'un administrateur */}
             <AnimatePresence>
                 {isModalOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                        {/* Modal content... */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsModalOpen(false)}
+                            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+                        />
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="titre-nouvel-admin"
+                            className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl z-[101] overflow-hidden max-h-[90vh] overflow-y-auto"
+                        >
+                            <div className="p-8">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h2 id="titre-nouvel-admin" className="text-2xl font-bold dark:text-white flex items-center space-x-2">
+                                        <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
+                                            <FaUserShield />
+                                        </div>
+                                        <span>{t('modal.title')}</span>
+                                    </h2>
+                                    <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Fermer" className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+                                        <FaTimes size={20} />
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleCreate} className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="admin-firstName" className="text-sm font-bold text-slate-700 dark:text-slate-300">{tChamps('firstName')}</label>
+                                            <div className="relative">
+                                                <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                                <input
+                                                    id="admin-firstName"
+                                                    type="text"
+                                                    required
+                                                    value={formData.firstName}
+                                                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
+                                                    placeholder="Jean"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label htmlFor="admin-lastName" className="text-sm font-bold text-slate-700 dark:text-slate-300">{tChamps('lastName')}</label>
+                                            <div className="relative">
+                                                <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                                <input
+                                                    id="admin-lastName"
+                                                    type="text"
+                                                    required
+                                                    value={formData.lastName}
+                                                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
+                                                    placeholder="Dupont"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="admin-email" className="text-sm font-bold text-slate-700 dark:text-slate-300">{tChamps('email')}</label>
+                                        <div className="relative">
+                                            <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                            <input
+                                                id="admin-email"
+                                                type="email"
+                                                required
+                                                value={formData.email}
+                                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
+                                                placeholder={t('placeholders.email')}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="admin-password" className="text-sm font-bold text-slate-700 dark:text-slate-300">{tChamps('password')}</label>
+                                        <div className="relative">
+                                            <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                            <input
+                                                id="admin-password"
+                                                type={showPassword ? "text" : "password"}
+                                                required
+                                                value={formData.password}
+                                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                                className="w-full pl-10 pr-12 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
+                                                placeholder="••••••••"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(!showPassword)}
+                                                aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-600 transition-colors"
+                                            >
+                                                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                                            </button>
+                                        </div>
+                                        <CriteresMotDePasse motDePasse={formData.password} className="pt-1" />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="admin-confirmPassword" className="text-sm font-bold text-slate-700 dark:text-slate-300">{tChamps('confirmPassword')}</label>
+                                        <div className="relative">
+                                            <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                            <input
+                                                id="admin-confirmPassword"
+                                                type={showConfirmPassword ? "text" : "password"}
+                                                required
+                                                value={formData.confirmPassword}
+                                                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                                                className="w-full pl-10 pr-12 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all text-sm"
+                                                placeholder="••••••••"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                aria-label={showConfirmPassword ? 'Masquer' : 'Afficher'}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-600 transition-colors"
+                                            >
+                                                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={isSubmitting}
+                                        className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-purple-500/30 disabled:opacity-50 mt-4"
+                                    >
+                                        {isSubmitting ? t('actions.creating') : t('actions.addAdmin')}
+                                    </button>
+                                </form>
+                            </div>
+                        </motion.div>
                     </div>
                 )}
             </AnimatePresence>
 
-            {/* Details Modal - Keep as before */}
+            {/* Détails d'un administrateur */}
             <AnimatePresence>
                 {isDetailsOpen && selectedUser && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                        {/* Modal content... */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setIsDetailsOpen(false)}
+                            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+                        />
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="titre-details-admin"
+                            className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl z-[101] overflow-hidden"
+                        >
+                            <div className="p-8">
+                                <div className="flex justify-between items-center mb-8">
+                                    <div className="flex items-center space-x-4">
+                                        <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center text-purple-600 dark:text-purple-400 overflow-hidden">
+                                            {selectedUser.photoUrl ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img src={selectedUser.photoUrl} alt="" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <FaUserShield size={30} />
+                                            )}
+                                        </div>
+                                        <div>
+                                            <h2 id="titre-details-admin" className="text-2xl font-bold dark:text-white">
+                                                {selectedUser.firstName} {selectedUser.lastName}
+                                            </h2>
+                                            <p className="text-purple-600 dark:text-purple-400 font-medium">{t('details.role')}</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" onClick={() => setIsDetailsOpen(false)} aria-label="Fermer" className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-400">
+                                        <FaTimes size={20} />
+                                    </button>
+                                </div>
+
+                                <dl className="space-y-5">
+                                    <div>
+                                        <dt className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tChamps('email')}</dt>
+                                        <dd className="text-slate-700 dark:text-slate-200 font-medium flex items-center mt-1">
+                                            <FaEnvelope className="mr-2 text-slate-400" />
+                                            {selectedUser.email}
+                                        </dd>
+                                    </div>
+                                    {selectedUser.registrationDate && (
+                                        <div>
+                                            <dt className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('details.registrationDate')}</dt>
+                                            <dd className="text-slate-700 dark:text-slate-200 font-medium mt-1">
+                                                {new Date(selectedUser.registrationDate).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+                                            </dd>
+                                        </div>
+                                    )}
+                                </dl>
+                            </div>
+                        </motion.div>
                     </div>
                 )}
             </AnimatePresence>

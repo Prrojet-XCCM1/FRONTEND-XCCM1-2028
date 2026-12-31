@@ -9,6 +9,7 @@ import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { erreurMotDePasse } from '@/utils/motDePasse';
+import CriteresMotDePasse from '@/components/common/CriteresMotDePasse';
 
 interface User {
     id?: string;
@@ -341,6 +342,7 @@ function TeachersList() {
                                                 {showPassword ? <FaEyeSlash /> : <FaEye />}
                                             </button>
                                         </div>
+                                        <CriteresMotDePasse motDePasse={formData.password} className="pt-1" />
                                     </div>
 
                                     <div className="space-y-1.5">

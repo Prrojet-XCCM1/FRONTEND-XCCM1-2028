@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessage } from '@/utils/apiError';
 import { erreurMotDePasse } from '@/utils/motDePasse';
+import CriteresMotDePasse from '@/components/common/CriteresMotDePasse';
 
 export default function ResetPasswordPage() {
     const tMotDePasse = useTranslations('auth.motDePasse');
@@ -76,7 +77,7 @@ export default function ResetPasswordPage() {
                         Nouveau mot de passe
                     </h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                        8 caractères minimum, avec une majuscule, un chiffre et un caractère spécial.
+                        Choisissez un nouveau mot de passe sécurisé.
                     </p>
 
                     {done ? (
@@ -108,6 +109,7 @@ export default function ResetPasswordPage() {
                                     {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
                                 </button>
                             </div>
+                            <CriteresMotDePasse motDePasse={password} />
                             {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
 
                             {/* Confirmation */}
