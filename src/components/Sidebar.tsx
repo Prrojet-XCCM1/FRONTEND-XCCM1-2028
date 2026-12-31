@@ -66,7 +66,7 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab, ouve
   const contenu = (ids: boolean) => (
     <>
       {/* Logo */}
-      <div className="flex items-center gap-3 mb-8">
+      <Link href="/" onClick={onFermer} className="flex items-center gap-3 mb-8">
         <div className="w-12 h-12 flex items-center justify-center relative bg-white dark:bg-gray-700 rounded-lg shadow-sm border border-purple-100 dark:border-gray-600 overflow-hidden">
           <Image
             src="/images/Capture.png"
@@ -80,7 +80,7 @@ export default function Sidebar({ userRole, userName, userLevel, activeTab, ouve
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">XCCM</h1>
           <p className="text-xs text-purple-600 dark:text-purple-400">{t('online')}</p>
         </div>
-      </div>
+      </Link>
 
       {/* User Profile */}
       <div id={ids ? 'user-profile' : undefined} className="bg-white dark:bg-gray-800 rounded-lg p-4 mb-6 shadow-sm dark:shadow-gray-900/50 border border-purple-200 dark:border-gray-700">
