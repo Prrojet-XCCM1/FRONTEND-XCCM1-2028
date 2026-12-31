@@ -172,14 +172,18 @@ const SignupPage = () => {
     return Object.keys(newErrors).length === 0;
   }, [formData, resolvedGrade, t, tMotDePasse]);
 
-  const validateStep2 = () => {
+  // Mêmes champs que ceux exigés par le backend à l'inscription (groupe InscriptionPublique)
+  const validateStep2 = useCallback(() => {
     const newErrors: Record<string, string> = {};
-    (['firstName', 'lastName', 'university'] as const).forEach((field) => {
+    const obligatoires = formData.role === 'student'
+      ? (['firstName', 'lastName', 'city', 'university', 'specialization'] as const)
+      : (['firstName', 'lastName', 'city', 'university'] as const);
+    obligatoires.forEach((field) => {
       if (!formData[field]?.trim()) newErrors[field] = t('validation.required');
     });
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [formData, t]);
 
   const handleNext = useCallback(() => {
     if (currentStep === 1 && validateStep1()) {
@@ -209,7 +213,7 @@ const SignupPage = () => {
     });
   };
 
-  const addCustomSubject = () => {
+  const addCustomSubject = useCallback(() => {
     const trimmed = customSubject.trim();
     if (!trimmed) return;
     setFormData(prev => {
@@ -218,7 +222,7 @@ const SignupPage = () => {
       return { ...prev, subjects: [...currentSubjects, trimmed] };
     });
     setCustomSubject('');
-  };
+  }, [customSubject]);
 
   const handleSubmit = useCallback(async () => {
     if (!validateStep2()) return;
@@ -282,7 +286,7 @@ const SignupPage = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, registerStudent, registerTeacher, resolvedGrade, t]);
+  }, [formData, registerStudent, registerTeacher, resolvedGrade, t, validateStep2]);
 
   const renderStep1 = useMemo(() => (
     <motion.div
@@ -458,7 +462,7 @@ const SignupPage = () => {
         </Link>
       </div>
     </motion.div>
-  ), [errors, formData, grades, handleNext, showConfirmPassword, showPassword, t]);
+  ), [customGrade, errors, formData, grades, handleNext, resolvedGrade, showConfirmPassword, showPassword, t]);
 
   const renderStep2 = useMemo(() => (
     <motion.div
@@ -514,6 +518,7 @@ const SignupPage = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
+          <div>
           <div className="relative">
             <FaMapMarkerAlt className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
@@ -521,8 +526,10 @@ const SignupPage = () => {
               placeholder={t('placeholders.city')}
               value={formData.city}
               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+              className={`w-full rounded-lg border ${errors.city && !formData.city.trim() ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'} bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all`}
             />
+          </div>
+            {errors.city && !formData.city.trim() && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.city}</p>}
           </div>
           <div>
           <div className="relative">
@@ -540,6 +547,7 @@ const SignupPage = () => {
         </div>
 
         {formData.role === 'student' ? (
+          <div>
           <div className="relative">
             <FaBook className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
@@ -547,8 +555,10 @@ const SignupPage = () => {
               placeholder={t('placeholders.specialization')}
               value={formData.specialization || ''}
               onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all"
+              className={`w-full rounded-lg border ${errors.specialization && !formData.specialization?.trim() ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'} bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-3 pl-10 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/30 transition-all`}
             />
+          </div>
+            {errors.specialization && !formData.specialization?.trim() && <p className="text-red-500 dark:text-red-400 text-sm mt-1">{errors.specialization}</p>}
           </div>
         ) : (
           <>
@@ -638,7 +648,7 @@ const SignupPage = () => {
 
       {/* Toaster - Supprimé car géré au niveau global RootLayout */}
     </motion.div>
-  ), [formData, handlePhotoUploadComplete, handlePhotoUploadError, handleSubmit, isSubmitting, photoPreview, showSubjectDropdown, subjects, t]);
+  ), [addCustomSubject, customSubject, errors, formData, handlePhotoUploadComplete, handlePhotoUploadError, handleSubmit, isSubmitting, photoPreview, showSubjectDropdown, subjects, t]);
 
   return (
     <div
