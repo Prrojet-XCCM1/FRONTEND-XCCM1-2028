@@ -277,7 +277,8 @@
     "myAccount": "Mon Espace",
     "logout": "Deconnexion",
     "login": "Connexion",
-    "register": "Inscription"
+    "register": "Inscription",
+    "teachers": "Enseignants"
   },
   "notebook": {
     "title": "Carnets IA",
@@ -2944,7 +2945,41 @@
     "loadErrorToast": "Erreur de chargement du profil",
     "loginRequiredTitle": "Connexion requise",
     "loginRequiredDescription": "Connectez-vous pour voir le profil de cet enseignant et ses cours.",
-    "login": "Se connecter"
+    "login": "Se connecter",
+    "backToTeachers": "Tous les enseignants",
+    "notFoundDescriptionServer": "Le profil n'a pas pu être chargé. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "verified": "Profil vérifié"
+  },
+  "teacherDirectory": {
+    "title": "Enseignants",
+    "subtitle": "Trouvez un enseignant par son nom, sa matière, son université ou sa ville, et découvrez ses cours.",
+    "searchLabel": "Rechercher un enseignant",
+    "searchPlaceholder": "Nom, matière, université, ville…",
+    "filterSubject": "Matière",
+    "filterUniversity": "Université",
+    "filterCity": "Ville",
+    "allSubjects": "Toutes les matières",
+    "allUniversities": "Toutes les universités",
+    "allCities": "Toutes les villes",
+    "loading": "Chargement des enseignants",
+    "totalCount": "{count, plural, =0 {Aucun enseignant} one {# enseignant} other {# enseignants}}",
+    "resultsCount": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}} sur {total}",
+    "resetFilters": "Effacer la recherche",
+    "emptyTitle": "Aucun enseignant pour le moment",
+    "emptyDescription": "Les enseignants inscrits sur XCCM apparaîtront ici.",
+    "noResultsTitle": "Aucun enseignant ne correspond",
+    "noResultsDescription": "Essayez un autre mot ou retirez un filtre.",
+    "errorTitle": "Impossible de charger les enseignants",
+    "errorDescription": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "loginRequiredTitle": "Connexion requise",
+    "loginRequiredDescription": "Connectez-vous pour consulter la liste des enseignants et leurs profils.",
+    "login": "Se connecter",
+    "unnamedTeacher": "Enseignant",
+    "verified": "Profil vérifié",
+    "moreSubjects": "+{count}",
+    "viewProfile": "Voir le profil"
   },
   "downloadOptions": {
     "title": "Télécharger le cours",

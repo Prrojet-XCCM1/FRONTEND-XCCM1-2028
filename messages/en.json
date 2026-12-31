@@ -277,7 +277,8 @@
     "myAccount": "My Space",
     "logout": "Log out",
     "login": "Sign in",
-    "register": "Sign up"
+    "register": "Sign up",
+    "teachers": "Teachers"
   },
   "notebook": {
     "title": "AI Notebooks",
@@ -2942,7 +2943,41 @@
     "loadErrorToast": "Error while loading profile",
     "loginRequiredTitle": "Sign-in required",
     "loginRequiredDescription": "Sign in to see this teacher's profile and courses.",
-    "login": "Sign in"
+    "login": "Sign in",
+    "backToTeachers": "All teachers",
+    "notFoundDescriptionServer": "The profile could not be loaded. Check your connection, then try again.",
+    "retry": "Try again",
+    "verified": "Verified profile"
+  },
+  "teacherDirectory": {
+    "title": "Teachers",
+    "subtitle": "Find a teacher by name, subject, university or city, and explore their courses.",
+    "searchLabel": "Search for a teacher",
+    "searchPlaceholder": "Name, subject, university, city…",
+    "filterSubject": "Subject",
+    "filterUniversity": "University",
+    "filterCity": "City",
+    "allSubjects": "All subjects",
+    "allUniversities": "All universities",
+    "allCities": "All cities",
+    "loading": "Loading teachers",
+    "totalCount": "{count, plural, =0 {No teachers} one {# teacher} other {# teachers}}",
+    "resultsCount": "{count, plural, =0 {No results} one {# result} other {# results}} out of {total}",
+    "resetFilters": "Clear search",
+    "emptyTitle": "No teachers yet",
+    "emptyDescription": "Teachers registered on XCCM will appear here.",
+    "noResultsTitle": "No teacher matches",
+    "noResultsDescription": "Try another word or remove a filter.",
+    "errorTitle": "Unable to load teachers",
+    "errorDescription": "The server is not responding. Check your connection, then try again.",
+    "retry": "Try again",
+    "loginRequiredTitle": "Sign-in required",
+    "loginRequiredDescription": "Sign in to browse teachers and their profiles.",
+    "login": "Sign in",
+    "unnamedTeacher": "Teacher",
+    "verified": "Verified profile",
+    "moreSubjects": "+{count}",
+    "viewProfile": "View profile"
   },
   "downloadOptions": {
     "title": "Download course",

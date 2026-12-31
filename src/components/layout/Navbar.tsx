@@ -127,6 +127,13 @@ const Navbar = () => {
   };
 
 
+  // Annuaire des enseignants, pour les utilisateurs connectés (les profils demandent une connexion)
+  const teachersNavLink = {
+    href: '/enseignants',
+    label: t('teachers'),
+    icon: <FaChalkboardTeacher className="w-5 h-5" />
+  };
+
   // Lien "Éditer" seulement pour les enseignants
   const teacherNavLink = {
     href: '/editor',
@@ -153,6 +160,8 @@ const Navbar = () => {
       }
     } else {
       // Cas : Utilisateur CONNECTÉ
+      links.push(teachersNavLink);
+
       const isEditorPage = pathname?.includes('/editor');
       if (!isEditorPage) {
         links.push(notebookNavLink);

@@ -4,7 +4,9 @@ import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { BookOpen, Users, GraduationCap, MapPin, Building2, Award, Heart, Eye, Download, LayoutTemplate, ChevronRight, BookUp } from 'lucide-react';
+import { BookOpen, Users, GraduationCap, MapPin, Building2, Award, Heart, Eye, Download, LayoutTemplate, ChevronRight, ChevronLeft, BookUp, BadgeCheck } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
+import TeacherAvatar from '@/components/teacher/TeacherAvatar';
 import { useLoading } from '@/contexts/LoadingContext';
 import { CourseControllerService } from '@/lib/services/CourseControllerService';
 import { GestionDesUtilisateursService } from '@/lib/services/GestionDesUtilisateursService';
@@ -27,6 +29,7 @@ interface Teacher {
   certification?: string;
   subjects?: string[];
   activities?: string[];
+  verified?: boolean;
 }
 
 interface Course {
@@ -65,6 +68,36 @@ interface TeacherStats {
 }
 
 const CONNEXION_REQUISE = 'connexion-requise';
+const INTROUVABLE = 'introuvable';
+const ERREUR_CHARGEMENT = 'erreur-chargement';
+
+const sameId = (a: unknown, b: string) => a !== undefined && a !== null && String(a) === String(b);
+
+/**
+ * Cours publiés de l'enseignant. On demande d'abord ses seuls cours au backend ; si cet appel échoue, on retombe
+ * sur la liste de tous les cours, filtrée ici, comme le faisait la page auparavant.
+ */
+async function loadPublishedCourses(teacherId: string): Promise<Course[]> {
+  try {
+    const response = await CourseControllerService.getCoureByStatusForAuthor(teacherId, 'PUBLISHED');
+    if (response?.success && Array.isArray(response.data)) {
+      return (response.data as any[]).filter(c => !c.status || c.status === 'PUBLISHED') as Course[];
+    }
+  } catch {
+    // on essaie la liste complète ci-dessous
+  }
+  try {
+    const response = await CourseControllerService.getAllCourses();
+    if (response?.success && Array.isArray(response.data)) {
+      return (response.data as any[]).filter(
+        c => sameId(c.author?.id ?? c.authorId, teacherId) && c.status === 'PUBLISHED',
+      ) as Course[];
+    }
+  } catch {
+    // aucun cours affiché plutôt qu'une page d'erreur
+  }
+  return [];
+}
 
 export default function TeacherProfilePage() {
   const t = useTranslations('teacherProfile');
@@ -105,37 +138,30 @@ export default function TeacherProfilePage() {
       const teacherResponse = await GestionDesUtilisateursService.getTeacherById1(teacherId);
 
       if (!teacherResponse.success || !teacherResponse.data) {
-        throw new Error(t('notFoundTitle'));
+        setError(INTROUVABLE);
+        return;
       }
 
       const teacherData = teacherResponse.data as Teacher;
       setTeacher(teacherData);
 
-      // 2. Charger et filtrer les classes (comparaison robuste)
-      const classesResponse = await ClassesDeCoursService.getAllOpenClasses();
+      // 2. Classes ouvertes et cours publiés, chargés en parallèle : l'échec de l'un n'empêche pas d'afficher le profil
+      const [classesResult, authorCourses] = await Promise.all([
+        ClassesDeCoursService.getAllOpenClasses().catch(() => null),
+        loadPublishedCourses(teacherId),
+      ]);
+
+      // Le backend ne filtre pas les classes par enseignant : on garde les siennes parmi les classes ouvertes
       let filteredClasses: CourseClass[] = [];
       let totalStudents = 0;
-
-      if (classesResponse.data && Array.isArray(classesResponse.data)) {
-        filteredClasses = (classesResponse.data as any[]).filter(c => {
+      if (classesResult?.data && Array.isArray(classesResult.data)) {
+        filteredClasses = (classesResult.data as any[]).filter(c => {
           const classTeacherId = c.teacher?.id || c.teacherId;
           return String(classTeacherId) === String(teacherId);
         });
         totalStudents = filteredClasses.reduce((acc, cls) => acc + (cls.studentCount || 0), 0);
       }
       setCourseClasses(filteredClasses);
-
-      // 3. Charger et filtrer les cours (comparaison robuste)
-      // On utilise getAllCourses pour plus de fiabilité si getAuthorCourses échoue ou est incomplet
-      const coursesResponse = await CourseControllerService.getAllCourses();
-      let authorCourses: any[] = [];
-
-      if (coursesResponse.success && Array.isArray(coursesResponse.data)) {
-        authorCourses = (coursesResponse.data as any[]).filter(c => {
-          const courseAuthorId = c.author?.id || c.authorId;
-          return String(courseAuthorId) === String(teacherId) && c.status === 'PUBLISHED';
-        });
-      }
 
       // Identifier les cours qui ne sont pas dans une classe filtrée
       const coursesInClassesIds = new Set(filteredClasses.flatMap(cls => cls.courses?.map(c => c.id) || []));
@@ -154,8 +180,13 @@ export default function TeacherProfilePage() {
         setError(CONNEXION_REQUISE);
         return;
       }
-      console.error('❌ Erreur chargement profil enseignant:', err);
-      setError(err.message || t('loadError'));
+      if (err?.status === 404 || err?.status === 400) {
+        setError(INTROUVABLE);
+        return;
+      }
+      console.error('Erreur de chargement du profil enseignant :', err);
+      // Jamais le message technique (« Failed to fetch ») : un texte clair et un bouton pour réessayer
+      setError(ERREUR_CHARGEMENT);
       toast.error(t('loadErrorToast'));
     } finally {
       setLoading(false);
@@ -175,40 +206,54 @@ export default function TeacherProfilePage() {
     return null; // Le LoadingProvider gère l'affichage
   }
 
-  if (error === CONNEXION_REQUISE) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center pt-16 px-4">
-        <div className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md border border-purple-100 dark:border-gray-700">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('loginRequiredTitle')}</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">{t('loginRequiredDescription')}</p>
-          <button
-            onClick={() => router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`)}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors font-semibold"
-          >
-            {t('login')}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   if (error || !teacher) {
+    const loginRequired = error === CONNEXION_REQUISE;
+    const serverError = error === ERREUR_CHARGEMENT;
+    const title = loginRequired ? t('loginRequiredTitle') : serverError ? t('loadError') : t('notFoundTitle');
+    const description = loginRequired
+      ? t('loginRequiredDescription')
+      : serverError
+        ? t('notFoundDescriptionServer')
+        : t('notFoundDescription');
+
     return (
-      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white dark:from-gray-900 dark:to-gray-800 flex items-center justify-center pt-16 px-4">
-        <div className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md border border-red-100 dark:border-red-900/30">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            {t('notFoundTitle')}
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
-            {error || t('notFoundDescription')}
-          </p>
-          <button
-            onClick={() => router.push('/bibliotheque')}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors font-semibold"
-          >
-            {t('backToLibrary')}
-          </button>
-        </div>
+      <div className="min-h-screen flex flex-col bg-gradient-to-b from-purple-50 to-white dark:from-gray-900 dark:to-gray-800">
+        <Navbar />
+        <main className="grow flex items-center justify-center pt-24 pb-12 px-4">
+          <div className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md border border-purple-100 dark:border-gray-700">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{title}</h1>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">{description}</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {loginRequired && (
+                <button
+                  onClick={() => router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`)}
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors font-semibold"
+                >
+                  {t('login')}
+                </button>
+              )}
+              {serverError && (
+                <button
+                  onClick={loadTeacherData}
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors font-semibold"
+                >
+                  {t('retry')}
+                </button>
+              )}
+              {!loginRequired && (
+                <button
+                  onClick={() => router.push('/enseignants')}
+                  className={`px-6 py-2 rounded-lg transition-colors font-semibold ${serverError
+                    ? 'border border-purple-200 dark:border-gray-600 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-gray-700'
+                    : 'bg-purple-600 hover:bg-purple-700 text-white'}`}
+                >
+                  {t('backToTeachers')}
+                </button>
+              )}
+            </div>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -226,21 +271,28 @@ export default function TeacherProfilePage() {
             <Image src="/images/ima5.jpg" alt="Biblio" fill className="object-cover opacity-30 mix-blend-overlay dark:opacity-20" priority />
             <div className="absolute inset-0 bg-gradient-to-t from-purple-900/90 to-transparent" />
           </div>
-          <div className="relative z-10 container mx-auto px-4 h-full flex flex-col justify-end pb-8">
+          <div className="relative z-10 container mx-auto px-4 h-full flex flex-col justify-between pt-6 pb-8">
+            <Link
+              href="/enseignants"
+              className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-white/90 hover:text-white hover:underline"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              {t('backToTeachers')}
+            </Link>
             <div className="flex items-end gap-6">
-              {/* Photo de profil */}
-              <div className="relative w-36 h-36 rounded-2xl border-4 border-white dark:border-gray-800 shadow-2xl overflow-hidden bg-white mb-[-40px]">
-                <Image
-                  src={teacher.photoUrl || '/images/prof.jpeg'}
-                  alt={displayName}
-                  fill
-                  className="object-cover"
-                />
+              {/* Photo de profil, ou initiales : plus de photo d'exemple pour un enseignant qui n'en a pas mis */}
+              {/* Plus petite sur mobile ; plus de marge négative, qui faisait couper la photo par le bas de la bannière */}
+              <div className="rounded-3xl border-4 border-white dark:border-gray-800 shadow-2xl bg-white dark:bg-gray-800">
+                <div className="sm:hidden"><TeacherAvatar teacher={teacher} size={88} /></div>
+                <div className="hidden sm:block"><TeacherAvatar teacher={teacher} size={128} /></div>
               </div>
 
               {/* Infos principales */}
               <div className="text-white pb-2 flex-grow">
-                <h1 className="text-4xl font-black mb-2 drop-shadow-md">{displayName}</h1>
+                <h1 className="flex items-center gap-2 text-4xl font-black mb-2 drop-shadow-md">
+                  {displayName}
+                  {teacher.verified && <BadgeCheck className="w-7 h-7 flex-shrink-0" aria-label={t('verified')} />}
+                </h1>
                 <div className="flex flex-wrap items-center gap-4 text-white/90">
                   <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium">
                     <GraduationCap className="w-4 h-4" />
@@ -303,13 +355,15 @@ export default function TeacherProfilePage() {
                     <div className="pt-2">
                       <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider mb-3">{t('expertiseDomains')}</p>
                       <div className="flex flex-wrap gap-2">
+                        {/* Chaque matière mène aux autres enseignants de cette matière */}
                         {teacher.subjects.map((subject, idx) => (
-                          <span
+                          <Link
                             key={idx}
-                            className="px-3 py-1.5 bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/40 dark:to-purple-800/40 text-purple-700 dark:text-purple-300 rounded-lg text-xs font-bold border border-purple-200/50 dark:border-purple-700/50 shadow-sm"
+                            href={`/enseignants?matiere=${encodeURIComponent(subject)}`}
+                            className="px-3 py-1.5 bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/40 dark:to-purple-800/40 text-purple-700 dark:text-purple-300 rounded-lg text-xs font-bold border border-purple-200/50 dark:border-purple-700/50 shadow-sm hover:border-purple-400 hover:underline"
                           >
                             {subject}
-                          </span>
+                          </Link>
                         ))}
                       </div>
                     </div>
