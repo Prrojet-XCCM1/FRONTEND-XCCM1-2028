@@ -503,6 +503,24 @@
         "special": "A special character (!, ?, #…)"
       }
     },
+    "changementMotDePasse": {
+      "titre": "Change my password",
+      "description": "For your security, first enter your current password.",
+      "champs": {
+        "actuel": "Current password",
+        "nouveau": "New password",
+        "confirmation": "Confirm new password"
+      },
+      "valider": "Change password",
+      "envoi": "Changing...",
+      "succes": "Password changed",
+      "echec": "The password could not be changed",
+      "obligatoire": "Required field",
+      "identique": "The new password must be different from the current one",
+      "differents": "Passwords do not match",
+      "afficher": "Show password",
+      "masquer": "Hide password"
+    },
     "login": {
       "title": "Sign in",
       "emailPlaceholder": "Your email address",

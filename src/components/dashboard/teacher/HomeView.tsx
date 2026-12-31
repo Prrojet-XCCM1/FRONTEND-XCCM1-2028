@@ -10,6 +10,7 @@ import ManageClassCoursesModal from '@/components/professor/ManageClassCoursesMo
 import { useTeacherDashboard, parseId } from '@/hooks/useTeacherDashboard';
 import toast from 'react-hot-toast';
 import { X, BookOpen } from 'lucide-react';
+import ChangementMotDePasse from '@/components/common/ChangementMotDePasse';
 
 export default function HomeView() {
   const t = useTranslations('teacherDashboard');
@@ -259,6 +260,7 @@ export default function HomeView() {
             professor={professor}
             coursesStats={coursesStatsForProfile}
           />
+          <ChangementMotDePasse />
         </div>
 
         {/* Colonne droite : Actions et Stats secondaires */}

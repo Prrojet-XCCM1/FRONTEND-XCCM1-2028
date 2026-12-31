@@ -7,6 +7,7 @@ import { Award, BookOpen, Clock } from 'lucide-react';
 import { OpenAPI } from '@/lib/core/OpenAPI';
 import { useTranslations } from 'next-intl';
 import { useLoading } from '@/contexts/LoadingContext';
+import ChangementMotDePasse from '@/components/common/ChangementMotDePasse';
 
 interface User {
   id: string;
@@ -472,6 +473,8 @@ export default function StudentProfile() {
                 </div>
               </div>
             )}
+
+            <ChangementMotDePasse />
           </div>
         </div>
       </div>

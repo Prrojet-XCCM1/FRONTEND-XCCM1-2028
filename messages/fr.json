@@ -503,6 +503,24 @@
         "special": "Un caractère spécial (!, ?, #…)"
       }
     },
+    "changementMotDePasse": {
+      "titre": "Changer mon mot de passe",
+      "description": "Pour votre sécurité, saisissez d’abord votre mot de passe actuel.",
+      "champs": {
+        "actuel": "Mot de passe actuel",
+        "nouveau": "Nouveau mot de passe",
+        "confirmation": "Confirmer le nouveau mot de passe"
+      },
+      "valider": "Changer le mot de passe",
+      "envoi": "Changement...",
+      "succes": "Mot de passe changé",
+      "echec": "Le mot de passe n’a pas pu être changé",
+      "obligatoire": "Champ obligatoire",
+      "identique": "Le nouveau mot de passe doit être différent de l’actuel",
+      "differents": "Les mots de passe ne correspondent pas",
+      "afficher": "Afficher le mot de passe",
+      "masquer": "Masquer le mot de passe"
+    },
     "login": {
       "title": "Connexion",
       "emailPlaceholder": "Votre adresse email",

@@ -8,6 +8,7 @@ import { OpenAPI } from '@/lib/core/OpenAPI';
 import toast, { Toaster } from 'react-hot-toast';
 import { useLoading } from '@/contexts/LoadingContext';
 import { useTranslations } from 'next-intl';
+import ChangementMotDePasse from '@/components/common/ChangementMotDePasse';
 
 interface AdminUser {
     id: string;
@@ -388,6 +389,7 @@ export default function AdminProfile() {
                     </div>
                 </div>
             </div>
+            <ChangementMotDePasse />
             <Toaster position="top-right" />
         </div>
     );
